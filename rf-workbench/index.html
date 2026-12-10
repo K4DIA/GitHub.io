@@ -302,6 +302,10 @@ svg text{font-family:var(--f-mono)}
   .search kbd{display:none}
 }
 </style>
+<style>/* Dimension labels drawn over the light circuit-board fill stay readable in the dark theme */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg .dt,:root:not([data-theme="light"]) svg .dt2{paint-order:stroke;stroke:rgba(8,12,16,.85);stroke-width:3px;stroke-linejoin:round}}
+:root[data-theme="dark"] svg .dt,:root[data-theme="dark"] svg .dt2{paint-order:stroke;stroke:rgba(8,12,16,.85);stroke-width:3px;stroke-linejoin:round}
+</style>
 </head>
 <body>
 
@@ -1630,8 +1634,8 @@ def({id:'stub',cat:'match',wide:true,title:'Single-Stub Tuner',
     return {d1:fmt(outs[0].d),l1:fmt(outs[0].l),d2:fmt(outs[1].d),l2:fmt(outs[1].l),_lamG:lamG,_o:outs};},
   viz(v,r){if(!r._o)return '';const o=r._o[0],W=440,H=160,y=60,x0=30,load=W-40,sx=load-90;
     let s=`${SC.t(x0,y,'Z₀','end')}${SC.w(x0,y,sx,y)}${SC.dot(sx,y)}${SC.w(sx,y,load,y)}<rect class="blk" x="${load-6}" y="${y-16}" width="34" height="32" rx="3"/><text class="sl" x="${load+11}" y="${y+4}" text-anchor="middle">Z<tspan dy="3" font-size="8">L</tspan></text>`;
-    s+=`${SC.w(sx,y,sx,y+56)}<rect class="blk" x="${sx-16}" y="${y+56}" width="32" height="18" rx="2"/><text class="sl" x="${sx}" y="${y+68}" text-anchor="middle">${v.st===0?'short':'open'}</text>`;
-    s+=`<text class="dt" x="${(sx+load)/2}" y="${y-10}" text-anchor="middle">d = ${fmtNum(o.d,4)} λ</text><text class="dt" x="${sx+22}" y="${y+40}">stub ${fmtNum(o.l,4)} λ</text>`;
+    s+=`${SC.w(sx,y,sx,y+56)}<rect class="blk" x="${sx-21}" y="${y+56}" width="42" height="18" rx="2"/><text class="sl" x="${sx}" y="${y+68}" text-anchor="middle">${v.st===0?'short':'open'}</text>`;
+    s+=`<text class="dt" x="${(sx+load)/2}" y="${y-22}" text-anchor="middle">d = ${fmtNum(o.d,4)} λ</text><text class="dt" x="${sx+22}" y="${y+40}">stub ${fmtNum(o.l,4)} λ</text>`;
     return SC.svg(W,H,s,'Single-stub tuner');},
   fx:['Place a shunt stub a distance d from the load where the line admittance is Y = Y₀(1 + jb)','Stub susceptance −b cancels the imaginary part','Short stub: b = −cot(2πℓ/λ);  open stub: b = tan(2πℓ/λ)'],
   notes:'Lengths are in guided wavelengths (λ·VF). Two spacing/length pairs match any load; the one with the shorter lengths usually gives the wider bandwidth. Verify on the Smith Chart card.'
