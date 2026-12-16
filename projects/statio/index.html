@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STATIO, SIGNUM and STATIO VNA | K4DIA</title>
+<meta name="description" content="STATIO is a station operating system for emergency communications and field operating, SIGNUM is the dashboard that runs it from one screen, and STATIO VNA is new firmware for the DeepVNA 101. All three work with no Internet and are free and open source.">
+<link rel="canonical" href="https://k4dia.com/projects/statio/">
+<meta property="og:site_name" content="K4DIA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A radio station you can carry. No Internet required.">
+<meta property="og:description" content="A station operating system that works with no Internet, the dashboard that runs it, and new firmware for a handheld VNA. Free and open source.">
+<meta property="og:url" content="https://k4dia.com/projects/statio/">
+<meta property="og:image" content="https://k4dia.com/brand/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="../../brand/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../brand/favicon-180.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead" id="top">
+  <a class="brand" href="../../">
+    <img class="brand-logo" src="../../brand/logo.png" width="640" height="166"
+         alt="K4DIA" fetchpriority="high" decoding="async">
+    <span class="brand-lines"><span>Field &middot; Build &middot; Learn</span><span>Radio brings people together</span></span>
+  </a>
+  <nav class="mainnav" aria-label="Primary">
+    <a href="../../learn/">Learn</a>
+    <a href="../../#projects" class="is-here">Projects</a>
+    <a href="../../#tools">Tools</a>
+    <a href="../../downloads/">Downloads</a>
+    <a href="../../#articles">Articles</a>
+    <a href="../../#notes">Notes</a>
+  </nav>
+  <div class="masthead-tag"><strong>Amateur Radio</strong><span>Curiosity &middot; Experimentation &middot; Real connections</span></div>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav-mobile" aria-label="Open menu"><span></span><span></span><span></span></button>
+</header>
+<nav class="mainnav-mobile" id="mainnav-mobile" aria-label="Primary, small screens">
+  <a href="../../learn/"><i>01</i> Learn</a>
+  <a href="../../#projects"><i>02</i> Projects</a>
+  <a href="../../#tools"><i>03</i> Tools</a>
+  <a href="../../downloads/"><i>04</i> Downloads</a>
+  <a href="../../#articles"><i>05</i> Articles</a>
+  <a href="../../#notes"><i>06</i> Notes</a>
+  <a href="../../about/"><i>07</i> About</a>
+</nav>
+
+<main id="main">
+  <section class="pagehead">
+    <p class="crumb"><a href="../../#projects">Projects</a> <span aria-hidden="true">/</span> STATIO, SIGNUM and STATIO VNA <span class="crumb-sep" aria-hidden="true">&middot;</span> <a class="crumb-discuss" href="#discuss">Discuss on GitHub</a></p>
+    <p class="pagestat"><span class="cstat-inline">Beta</span> <span class="cstat-inline"><a href="#release">Source release coming</a></span></p>
+    <h1>A radio station you can carry.<br>No Internet required.</h1>
+    <p class="pagelede">STATIO is a station operating system for emergency
+      communications and field operating. SIGNUM is the dashboard that runs
+      the whole station from one screen. STATIO VNA is new firmware that
+      turns a handheld analyzer into a field instrument. Three projects, one
+      look, all free and open source.</p>
+    <p class="byline"><span>Built by <a href="../../about/">Tony Pelfanio, K4DIA</a></span><span>Free and open source</span><span>SIGNUM was RF Pi</span></p>
+  </section>
+
+  <section class="section photosec">
+    <figure class="photo full">
+      <img src="statio-desktop.webp" width="1600" height="900"
+           alt="The STATIO desktop: a dark screen with a topographic contour wallpaper and the round signal mark in the centre. A crawl along the top gives band conditions, sunrise and sunset, UTC and station weather. A system panel in the top right corner shows the radio link, CPU, memory, storage and the Field Wi-Fi network."
+           fetchpriority="high" decoding="async">
+      <figcaption><strong>The STATIO desktop.</strong> Band conditions,
+        sunrise and sunset, UTC and station weather run in the crawl along
+        the top. The panel on the right shows the radio link and the health
+        of the station.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section sto" id="three">
+    <header class="sec-head">
+      <div><h2>Three projects, one station</h2></div>
+      <p class="sec-note">An operating system<br>A dashboard, an instrument</p>
+    </header>
+    <div class="rulesets">
+      <div class="ruleset">
+        <h3>STATIO, the operating system</h3>
+        <p>Write it to a card or a USB stick, start the computer, and it
+           comes up as a station: your radio found and linked, the ham
+           programs set up with your callsign, offline maps, Winlink, net
+           control and ICS forms.</p>
+        <p class="sto-go"><a href="#statio">More on STATIO <span aria-hidden="true">&darr;</span></a></p>
+      </div>
+      <div class="ruleset">
+        <h3>SIGNUM, the dashboard</h3>
+        <p>The station tools and the one screen that runs them. It runs on
+           STATIO, on a Raspberry Pi, or on a Linux PC, and any phone, tablet
+           or laptop on the station's network can open it in a browser. It
+           was called RF Pi before.</p>
+        <p class="sto-go"><a href="#signum">More on SIGNUM <span aria-hidden="true">&darr;</span></a></p>
+      </div>
+      <div class="ruleset">
+        <h3>STATIO VNA, the instrument</h3>
+        <p>A new interface for the DeepVNA 101 handheld vector network
+           analyzer, built on the open NanoVNA-F firmware. Pick a job, read
+           the answer, move on.</p>
+        <p class="sto-go"><a href="#vna">More on STATIO VNA <span aria-hidden="true">&darr;</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sto" id="statio">
+    <header class="sec-head">
+      <div><h2>STATIO boots into a station</h2></div>
+      <p class="sec-note">ROCK 5C and x86 PC<br>GNU AGPL, version 3</p>
+    </header>
+    <p class="hint">I built this for the operator who gets the call: ARES and
+      RACES members, served-agency volunteers, CERT and Skywarn teams, and
+      anyone who runs a go-kit when the power and the cell towers are down.
+      It is just as at home on a park activation or at field day. This is
+      what it assumes about your day.</p>
+    <div class="rulesets">
+      <div class="ruleset">
+        <h3>No Internet</h3>
+        <p>Every feature works offline. Weather, spots and propagation are
+           fetched when the station has a connection and kept on disk for
+           when it does not, with their age on screen.</p>
+      </div>
+      <div class="ruleset">
+        <h3>No time to fiddle</h3>
+        <p>Plug in the radio and the station finds it. One tap sets up FT8,
+           JS8, Winlink, APRS or voice. The programs already know your
+           callsign, grid and radio.</p>
+      </div>
+      <div class="ruleset">
+        <h3>More than one operator</h3>
+        <p>A served agency's phone can file a message, a second operator can
+           open the dashboard on a laptop, and a group's go-kits can be set
+           up alike from one USB stick.</p>
+      </div>
+    </div>
+    <div class="tablewrap sto-gap">
+      <table class="bom ort-plain prc-two">
+        <caption>The station itself</caption>
+        <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>First start</td><td>A welcome asks for your callsign, radio, Wi-Fi and password. The station account takes your callsign.</td></tr>
+          <tr><td>Display</td><td>Dark, Day and Night (dim red) modes, eight color palettes, 4K and touch screens, and an on-screen keyboard.</td></tr>
+          <tr><td>Field hotspot</td><td>The station makes its own Wi-Fi network when no other is around, so a phone can open the dashboard.</td></tr>
+          <tr><td>Updates</td><td>A signed update file from a USB stick with no Internet, or from GitHub when the station is online. Every update checks its signature, makes a restore point and can be rolled back. Nothing updates on its own.</td></tr>
+          <tr><td>Manuals</td><td>On the station for every program, readable with no Internet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap sto-gap">
+      <table class="bom ort-plain prc-two">
+        <caption>What it runs on</caption>
+        <thead><tr><th scope="col">Computer</th><th scope="col">What to use</th></tr></thead>
+        <tbody>
+          <tr><td>Radxa ROCK 5C</td><td>The STATIO ROCK 5C image. Tested on the 16 GB board. The system runs from an NVMe SSD.</td></tr>
+          <tr><td>64-bit x86 PC, laptop or tablet</td><td>The STATIO PC image, UEFI or BIOS. Tested on a Panasonic Toughbook FZ-G1.</td></tr>
+          <tr><td>Raspberry Pi 4 or Pi 5</td><td>The SIGNUM Pi image, or the installer on Raspberry Pi OS.</td></tr>
+          <tr><td>A Linux PC you already run</td><td>The installer, or the Debian packages for Debian 13.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section sto" id="signum">
+    <header class="sec-head">
+      <div><h2>SIGNUM runs the station</h2></div>
+      <p class="sec-note">Formerly RF Pi<br>Opens in any browser</p>
+    </header>
+    <p class="hint">SIGNUM is the dashboard and the station tools behind it.
+      Each tool also stands on its own and runs from the shell, so anything
+      the dashboard does you can do over SSH.</p>
+    <figure class="photo full">
+      <img src="signum-dashboard.webp" width="1600" height="900"
+           alt="The SIGNUM dashboard in Day mode, with five windows open: Agency Messages, Net Control with fields for the net name, frequency and mode, ICS Forms with print buttons for ICS-214, ICS-309 and ICS-205, the Radio Console, and a Reference window with a repeater list. A status bar along the bottom shows rig, PTT, CAT, GPS, battery and time."
+           loading="lazy" decoding="async">
+      <figcaption>SIGNUM in Day mode: agency messages, net control, ICS
+        forms, the Radio Console and the repeater reference, all open at
+        once. No radio was connected for this screenshot.</figcaption>
+    </figure>
+    <div class="sto-four">
+      <div class="ruleset">
+        <h3>EMCOMM</h3>
+        <ul class="ticks wide">
+          <li>A deployment check before you leave, checked against the station itself.</li>
+          <li>Name the incident and go on duty. The ICS-214 activity log starts itself.</li>
+          <li>Net Control: check stations in, list traffic by precedence, export the sheet.</li>
+          <li>ICS-214, ICS-309, ICS-205 and ICS-213, printed or saved as PDF.</li>
+          <li>Agency messages: the EOC desk hands you an ICS-213 from their own phone on the station's Wi-Fi.</li>
+          <li>Winlink with Pat, over ARDOP on HF, packet through Direwolf, or Telnet.</li>
+          <li>Drill mode for practice nets, marked on every screen.</li>
+        </ul>
+      </div>
+      <div class="ruleset">
+        <h3>The radio</h3>
+        <ul class="ticks wide">
+          <li>A Radio Console with three faces: Desk, Head and Classic, with tuning, memory channels and a band scope.</li>
+          <li>Detect radio finds the rig on its port and checks that it answers. One shared radio link serves every program at once.</li>
+          <li>One-tap modes for FT8, JS8, Winlink, APRS and voice. A mode sets the radio and opens the program. It never transmits.</li>
+          <li>Sound levels for the digital modes, set against a quiet frequency.</li>
+        </ul>
+      </div>
+      <div class="ruleset">
+        <h3>Messaging and awareness</h3>
+        <ul class="ticks wide">
+          <li>APRS messages, and Meshtastic, MeshCore and AREDN in one Mesh page.</li>
+          <li>NOAA Weather Radio alerts over an RTL-SDR dongle, decoded with no Internet.</li>
+          <li>A Radio Recorder that keeps what the radio hears and sends, stamped in UTC, without the dead air.</li>
+          <li>Ops Watch: GPS jamming, FAA flight restrictions, FEMA declarations and NWS alerts, ranked by distance from your station.</li>
+          <li>Propagation in plain words: the best band now and next hour.</li>
+          <li>Street and topo maps held on the station.</li>
+        </ul>
+      </div>
+      <div class="ruleset">
+        <h3>Logging, POTA and the field</h3>
+        <ul class="ticks wide">
+          <li>A logbook with ADIF export and automatic backups. QSOs you log in WSJT-X land in it too.</li>
+          <li>POTA and SOTA activations: several parks at once, with offline park and summit lists.</li>
+          <li>CW and voice keyers that call CQ for you, the voice keyer in your own voice.</li>
+          <li>Field tools: antenna cutting charts, RF Workbench, the Antenna Planner, battery runtime, RF exposure and the band plan for your license class.</li>
+          <li>Diagnostics that start from the symptom: RF on the mic, no CAT, no decodes, a battery that dies early.</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="photo full sto-gap">
+      <img src="signum-deployment-check.webp" width="1600" height="900"
+           alt="The SIGNUM Pack and Check window on its EMCOMM tab. A numbered list of checks, each marked OK, WARN or FAIL: callsign and license class, battery, radio answers on CAT, sound card, Winlink, gateway list, modems, position fix, clock, hotspot, offline maps, NOAA Weather Radio and forecast. The tally reads 7 ok, 5 warn, 1 fail."
+           loading="lazy" decoding="async">
+      <figcaption>The deployment check. Run it in the driveway, not at the
+        shelter.</figcaption>
+    </figure>
+    <div class="warn sto-gap" role="note">
+      <span class="warn-tag">Safety</span>
+      <p><strong>You key the radio, nothing else does.</strong> Nothing in
+         STATIO or SIGNUM keys your transmitter on its own. The dashboard's
+         TX key transmits only while you hold it, lets go after 20 seconds,
+         and lets go the moment the page holding it stops answering. Set your
+         radio's own time-out timer as well: it is the one guard that works
+         when the station is off.</p>
+    </div>
+    <div class="tablewrap sto-gap">
+      <table class="bom ort-plain prc-two">
+        <caption>Radios. I only call a radio verified once it has been keyed and checked on the air with this software.</caption>
+        <thead><tr><th scope="col">Tier</th><th scope="col">Radios</th></tr></thead>
+        <tbody>
+          <tr><td>Verified, checked on the air with SIGNUM</td><td>Icom IC-7100</td></tr>
+          <tr><td>Supported, Hamlib drives it but nobody has checked it on the air with SIGNUM yet</td><td>Icom IC-7300, IC-7300MK2, IC-705, IC-7000, IC-706 family; Yaesu FT-891, FT-991A, FT-710, FTDX10, FT-450, FT-817/818; Elecraft K4, K3, KX3, KX2; Kenwood TS-590SG; Xiegu G90, X6200</td></tr>
+          <tr><td>Waiting, the radio control library cannot drive it yet</td><td>Icom IC-7110, Yaesu FTX-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section sto" id="vna">
+    <header class="sec-head">
+      <div><h2>STATIO VNA: read the answer</h2></div>
+      <p class="sec-note">DeepVNA 101, hardware 3.2<br>Version 1.4.1, GPL-3.0</p>
+    </header>
+    <p class="hint">A new interface for the DeepVNA 101 handheld vector
+      network analyzer, built on the open NanoVNA-F firmware. It turns the
+      analyzer into a field instrument: pick a job, read the answer, move
+      on.</p>
+    <div class="twocol even sto-vnatop">
+      <figure class="photo full">
+        <img src="vna-photo.webp" width="1400" height="766"
+             alt="A DeepVNA 101 handheld analyzer on burlap, running STATIO VNA. The home screen shows six large tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate and Log, with resume, display and settings buttons down the right side."
+             loading="lazy" decoding="async">
+        <figcaption>STATIO VNA running on a DeepVNA 101, Urban palette.</figcaption>
+      </figure>
+      <div class="tablewrap">
+        <table class="bom ort-plain prc-two">
+          <tbody>
+            <tr><td>Hardware</td><td>DeepVNA 101 (HW3.2), STM32F103, Si5351, either display panel</td></tr>
+            <tr><td>Range</td><td>50 kHz to 1350 MHz, 101 points per sweep on screen</td></tr>
+            <tr><td>Languages</td><td>English, Espa&ntilde;ol, Deutsch, Fran&ccedil;ais, &#20013;&#25991;, &#26085;&#26412;&#35486;</td></tr>
+            <tr><td>Colors</td><td>Seven palettes, plus Night (dim red) and Sun (high contrast) over any of them</td></tr>
+            <tr><td>Base</td><td>NanoVNA-F by BH5HNU</td></tr>
+            <tr><td>License</td><td>GPL-3.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tablewrap sto-gap">
+      <table class="bom ort-plain prc-two">
+        <caption>What it does</caption>
+        <thead><tr><th scope="col">Job</th><th scope="col">The answer you get</th></tr></thead>
+        <tbody>
+          <tr><td>Antenna Check</td><td>SWR at the dip, the dip frequency, R + jX, 2:1 bandwidth and SWR at both band edges. Pass or fail against your SWR limit.</td></tr>
+          <tr><td>Trim</td><td>Whether the antenna is too long or too short and how much to cut or add: from each leg of a dipole, at the end of a vertical or wire, or how far to push in or pull out a telescopic whip.</td></tr>
+          <tr><td>Cable Test</td><td>Distance to fault, with the worst fault and up to three faults marked, or one-way cable loss.</td></tr>
+          <tr><td>Band Scan</td><td>Every band in a group with its best SWR and how much of the band is under your limit.</td></tr>
+          <tr><td>Analyzer</td><td>S11 and S21 with three markers: log magnitude, SWR, Smith, phase and R + jX.</td></tr>
+          <tr><td>Calibrate</td><td>Open, short, load and an optional thru, by range or for the sweep on screen. It checks the part on the port before it keeps it.</td></tr>
+          <tr><td>Log</td><td>Results saved as Touchstone (S1P) files.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="twocol even sto-gap sto-field">
+      <figure class="photo full">
+        <img src="vna-field-20m.webp" width="1400" height="814"
+             alt="The DeepVNA 101 held over pine straw, running Antenna Check on 20 meters. The status bar reads CAL THIS SWEEP. SWR at the dip is over 10 in red, marked HIGH SWR and FAIL against a 2.0 limit, and a box at the bottom left reads CUT 5.8 IN, too long, each leg."
+             loading="lazy" decoding="async">
+        <figcaption>In the field on 20 m, calibrated for the sweep. This
+          antenna fails the 2.0 limit, and the box at the bottom left gives
+          the fix: cut 5.8 in from each leg.</figcaption>
+      </figure>
+      <figure class="photo full">
+        <img src="vna-field-33cm.webp" width="1400" height="812"
+             alt="The DeepVNA 101 held over pine straw, running Antenna Check on 33 centimeters, 902 to 928 MHz. SWR at the dip reads 1.66. A yellow banner across the chart reads NO CAL, no saved calibration covers this band."
+             loading="lazy" decoding="async">
+        <figcaption>Antenna Check on 33 cm. The yellow NO CAL banner means
+          no saved calibration covers this band, so this shows the screen,
+          not a measurement to trust.</figcaption>
+      </figure>
+    </div>
+    <figure class="photo full sto-gap">
+      <img src="vna-trim.webp" width="1636" height="504"
+           alt="Two STATIO VNA Trim screens side by side. The left reads TOO LONG, cut from each leg, 12.2 cm, for a dipole on 20 meters. The right reads TOO SHORT, pull out the top section, 13.2 cm, for a telescopic whip."
+           loading="lazy" decoding="async">
+      <figcaption>Trim. It also gives the range of cuts that puts the target
+        under your SWR limit, so the first cut can be the safe one.</figcaption>
+    </figure>
+    <p class="hint sto-gap">Values are typed on a pop-up keypad with kHz, MHz,
+      cm, m and ft keys, so the knob is not worn out spinning in a
+      frequency. The knob and touch both work everywhere.</p>
+    <figure class="photo full">
+      <img src="vna-screens.webp" width="1636" height="1488"
+           alt="Six STATIO VNA screens in the Field palette: the home screen with its six job tiles, Antenna Check with an SWR curve and a reading of 1.06 at the dip, Antenna Check on a Smith chart, the Analyzer keypad with unit keys, Band Scan with a bar for each band from 160 to 6 meters, and Calibrate with its saved ranges."
+           loading="lazy" decoding="async">
+      <figcaption>These screens are drawn by the firmware's own interface
+        code, run in a desktop simulator, so they match the analyzer pixel
+        for pixel.</figcaption>
+    </figure>
+    <p class="caveat">Above 270 MHz the analyzer works on the third harmonic
+      and above 810 MHz on the fifth, with less signal each step up, so
+      readings above 810 MHz are noisier. The range above 900 MHz is new and
+      still being checked against the factory firmware.</p>
+    <p class="hint sto-gap">STATIO VNA stands on other people's work: edy555
+      for the NanoVNA, hugen for the harmonic idea that took it past
+      300 MHz, and BH5HNU for NanoVNA-F. DeepElec makes the DeepVNA 101, and
+      Leon Huang there answered when I asked for help.</p>
+    <p class="hint">STATIO VNA is still my own project and not a DeepElec
+      product. Questions about it come to me, not to DeepElec or
+      BH5HNU.</p>
+  </section>
+
+  <section class="section sto" id="limits">
+    <header class="sec-head">
+      <div><h2>Known limits, from me first</h2></div>
+      <p class="sec-note">Tested on the air<br>or said so</p>
+    </header>
+    <p class="hint">I would rather you hear these from me than find them at a
+      deployment.</p>
+    <ul class="ticks wide">
+      <li>Only the IC-7100 has been tested on the air. Every other radio is Supported or Waiting.</li>
+      <li>Tested so far only in simulation: mesh hardware, NOAA Weather Radio on a real RTL-SDR, the Radio Recorder on a real radio, printing to a real printer, and a signed USB update file.</li>
+      <li>RF near the station. On the first ROCK 5C station, transmitting on 2 m with the antenna about three feet from the board reset the board mid transmission and left the radio keyed. Keep antennas away from the computer, put ferrites on the USB and power leads, shield the board, and set the radio's time-out timer.</li>
+      <li>Drill mode stops SIGNUM from sending, but programs that key the radio themselves (WSJT-X, Fldigi, JS8Call) are not stopped by it.</li>
+      <li>Secure Boot must be off on a PC. The ROCK 5C needs its card or eMMC module left in.</li>
+      <li>Do not update during a deployment. Update at home, test, then deploy.</li>
+      <li>On STATIO VNA, the range above 900 MHz is still being checked.</li>
+    </ul>
+  </section>
+
+  <section class="section terms" id="release">
+    <div>
+      <h2>Where it stands, and where the source will be</h2>
+      <p>STATIO and SIGNUM run as a beta until the first public release.
+        STATIO VNA is at version 1.4.1 and running on my own analyzer. The
+        source for all three is not public yet. When it is, the images, the
+        firmware and the code will be linked from this page.</p>
+      <ul class="ticks wide">
+        <li>STATIO and SIGNUM: GNU Affero General Public License, version 3 or later. There is no key, no trial and no account.</li>
+        <li>STATIO VNA: GPL-3.0, the same as NanoVNA-F.</li>
+        <li>The logos, the signal mark, the wallpaper and the Statio Block font: CC BY-SA 4.0. The names STATIO and SIGNUM stay mine as trademarks.</li>
+      </ul>
+      <p class="fineprint">You are the control operator. Your license and
+        your regulator's rules apply to everything your station sends.</p>
+    </div>
+  </section>
+
+  <section class="section discuss" id="discuss">
+    <div class="discuss-copy">
+      <h2>Discuss this project on GitHub</h2>
+      <p>Built one, measured something different, or found a mistake? The
+         conversation for every page on this site lives in GitHub Discussions,
+         where it stays with the files. A GitHub account is all it takes.
+         Sign with your callsign.</p>
+    </div>
+    <div class="discuss-actions">
+      <a class="btn btn-onink" href="https://github.com/K4DIA/GitHub.io/discussions/new/choose?title=STATIO,%20SIGNUM%20and%20STATIO%20VNA" rel="noopener">Start a discussion <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-onink" href="https://github.com/K4DIA/GitHub.io/discussions" rel="noopener">Read the discussions</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-call">
+    <img class="foot-logo" src="../../brand/logo-light.png" width="640" height="166"
+         alt="K4DIA" loading="lazy" decoding="async">
+    <span>Amateur Radio</span>
+  </div>
+  <p>Projects, code and field notes. Simple equipment, real people, farther together.</p>
+  <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+  <div class="foot-meta">
+    <span><a href="../../about/">About K4DIA</a></span>
+    <span>Contact <span id="k4-mail">tony at k4dia dot com</span></span>
+    <span class="visits" id="k4-visits" hidden>Visits <b></b></span>
+  </div>
+</footer>
+<script src="../../site.js"></script>
+</body>
+</html>
