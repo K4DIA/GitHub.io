@@ -1881,3 +1881,21 @@ table.bom.ort-plain td.ort-mono { font-family: var(--mono); font-size: .9rem; }
 .drawings .caveat + .hint { margin-top: 1.4rem; }
 table.bom.prc-two { min-width: 0; }
 table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--ink); }
+
+/* ------------------------------------------------------ statio project page */
+.photo.full img { max-width: none; aspect-ratio: auto; border: 1px solid var(--paper-line); }
+.sto .ruleset p { margin: 0; font-size: .96rem; color: var(--ink-mid); }
+.sto .ruleset p.sto-go { margin-top: .9rem; }
+.sto .ruleset p.sto-go a {
+  font: 600 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--rust-ink); text-decoration: none;
+}
+.sto .ruleset p.sto-go a:hover { text-decoration: underline; }
+.sto .ruleset .ticks.wide li { font-size: .96rem; }
+.sto-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2rem; }
+.sto-gap { margin-top: 2rem; }
+.sto .photo.full + .hint, .sto .photo.full + .caveat { margin-top: 1.6rem; }
+.sto .hint + .photo.full, .sto .hint + .rulesets, .sto .hint + .ticks { margin-top: 1.4rem; }
+.sto-vnatop { margin-top: 1.4rem; align-items: start; }
+.sto-vnatop table.bom.prc-two td:first-child { width: 30%; }
+@media (max-width: 860px) { .sto-field { grid-template-columns: 1fr; } .sto-four { grid-template-columns: 1fr; } .sto-vnatop { grid-template-columns: 1fr; } }
