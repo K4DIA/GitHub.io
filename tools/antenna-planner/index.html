@@ -587,6 +587,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 </style>
 <script src="a/c05f7c53.js"></script>
 <script src="a/92f9eacf.js"></script>
+<script src="a/model.js"></script>
 <script src="a/963e6377.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K4DIA Field Planner</title>
@@ -704,6 +705,40 @@ textarea.input { min-height: 90px; resize: vertical; }
           </sc-for>
 
           <button class="fp-btn" sc-camel-on-click="{{ on.alignToTarget }}" style="border: 0; background: transparent; color: var(--color-accent-700); font-size: 0.92rem; padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left;">{{ alignLabel }}</button>
+          <h3 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: var(--space-4) 0 var(--space-1);">Wire and ground</h3>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Wire</span>
+            <sc-raw-select value="{{ wireMaterial }}" sc-camel-on-change="{{ on.wire_material }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
+              <sc-for list="{{ materialOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o }}">{{ o }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Size</span>
+            <sc-raw-select value="{{ wireGauge }}" sc-camel-on-change="{{ on.wire_gauge }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
+              <sc-for list="{{ gaugeOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o }}">{{ o }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Jacket</span>
+            <sc-raw-select value="{{ insulation }}" sc-camel-on-change="{{ on.insulation }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
+              <sc-for list="{{ insulationOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o }}">{{ o }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Ground</span>
+            <sc-raw-select value="{{ groundType }}" sc-camel-on-change="{{ on.ground_type }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
+              <sc-for list="{{ groundOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o }}">{{ o }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <p style="font-size: 0.85rem; line-height: 1.45; color: var(--color-neutral-700); margin: var(--space-1) 0 var(--space-2); text-wrap: pretty;">{{ wireNote }}</p>
         </div>
 
         <div>
@@ -713,6 +748,14 @@ textarea.input { min-height: 90px; resize: vertical; }
             <sc-raw-select value="{{ cableName }}" sc-camel-on-change="{{ on.cable_name }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
               <sc-for list="{{ cableOptions }}" as="cable" hint-placeholder-count="5">
                 <option value="{{ cable }}">{{ cable }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Match at feed</span>
+            <sc-raw-select value="{{ matchRatio }}" sc-camel-on-change="{{ on.match_ratio }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 62%;">
+              <sc-for list="{{ matchOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o.value }}">{{ o.label }}</option>
               </sc-for>
             </sc-raw-select>
           </label>
@@ -849,6 +892,95 @@ textarea.input { min-height: 90px; resize: vertical; }
               </div>
             </div>
           </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ───────────── MODEL ───────────── -->
+    <sc-if value="{{ isModel }}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-6) var(--space-8); align-items: start;">
+
+        <div>
+          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--space-2);">NEC model</h2>
+          <p style="font-size: 0.9rem; line-height: 1.45; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">{{ modelNote }}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3);">
+            <button class="fp-btn" sc-camel-on-click="{{ on.runModel }}" style="border: 0; background: var(--fp-cta-bg); color: var(--fp-cta-ink); font-family: var(--font-body); font-size: 1rem; padding: 13px 18px; border-radius: var(--radius-md); min-height: 48px; cursor: pointer;">{{ modelButton }}</button>
+            <sc-if value="{{ hasModel }}" hint-placeholder-val="{{ false }}">
+              <button class="fp-btn" sc-camel-on-click="{{ on.useModelSwr }}" style="border: 1px solid var(--color-accent-300); background: transparent; color: var(--color-accent-800); font-size: 0.95rem; padding: 13px 18px; border-radius: var(--radius-md); min-height: 48px; cursor: pointer;">Use the modelled SWR in the plan</button>
+            </sc-if>
+          </div>
+          <sc-if value="{{ hasModelError }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size: 0.95rem; line-height: 1.45; color: var(--color-accent-2-700); margin: 0 0 var(--space-3);">{{ modelError }}</p>
+          </sc-if>
+          <sc-if value="{{ modelStale }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size: 0.95rem; font-style: italic; color: var(--color-accent-2-700); margin: 0 0 var(--space-3);">The plan has changed since this run. Run the model again.</p>
+          </sc-if>
+          <div style="display: grid; gap: var(--space-2);">
+            <sc-for list="{{ modelRows }}" as="row" hint-placeholder-count="8">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3);">
+                <span style="font-size: 0.98rem; color: var(--color-neutral-800);">{{ row.label }}</span>
+                <span style="font-size: 1.05rem; font-variant-numeric: tabular-nums; text-align: right;">{{ row.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <h3 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; margin: var(--space-6) 0 var(--space-2);">SWR across the band</h3>
+          <canvas ref="{{ swrRef }}" style="height: 240px; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+
+          <h3 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; margin: var(--space-6) 0 var(--space-2);">At the feedpoint and at the radio</h3>
+          <p style="font-size: 0.9rem; line-height: 1.45; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">{{ tableNote }}</p>
+          <div style="display: grid; grid-template-columns: 1.1fr 1.6fr 0.8fr 1.6fr 0.8fr; gap: 2px var(--space-2); font-size: 0.82rem; font-variant-numeric: tabular-nums;">
+            <span style="color: var(--color-neutral-700);">MHz</span><span style="color: var(--color-neutral-700);">R ± jX antenna</span><span style="color: var(--color-neutral-700);">SWR</span><span style="color: var(--color-neutral-700);">R ± jX radio</span><span style="color: var(--color-neutral-700);">SWR</span>
+            <sc-for list="{{ modelTable }}" as="t" hint-placeholder-count="9">
+              <span style="font-weight: {{ t.weight }};">{{ t.f }}</span><span>{{ t.za }}</span><span>{{ t.sa }}</span><span>{{ t.zr }}</span><span>{{ t.sr }}</span>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--space-2);">Smith chart</h2>
+          <p style="font-size: 0.9rem; line-height: 1.45; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">{{ smithNote }}</p>
+          <canvas ref="{{ smithRef }}" style="height: 320px; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+
+          <h3 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; margin: var(--space-6) 0 var(--space-2);">3D pattern</h3>
+          <canvas ref="{{ model3dRef }}" sc-camel-on-pointer-down="{{ on.viewDown }}" sc-camel-on-pointer-move="{{ on.viewMove }}" sc-camel-on-pointer-up="{{ on.viewUp }}" sc-camel-on-pointer-cancel="{{ on.viewUp }}" style="height: 340px; touch-action: none; cursor: grab; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px;">
+            <span style="font-size: 0.95rem;">Azimuth slice at {{ sliceElLabel }}</span>
+            <input type="range" min="0" max="85" step="5" value="{{ sliceEl }}" sc-camel-on-change="{{ on.sliceEl }}" style="width: 45%;">
+          </label>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px;">
+            <span style="font-size: 0.95rem;">Elevation slice toward {{ sliceAzLabel }}</span>
+            <input type="range" min="0" max="355" step="5" value="{{ sliceAz }}" sc-camel-on-change="{{ on.sliceAz }}" style="width: 45%;">
+          </label>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-3);">
+            <canvas ref="{{ sliceAzRef }}" sc-camel-on-pointer-down="{{ on.pickBearing }}" style="height: 250px; cursor: crosshair; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+            <canvas ref="{{ sliceElRef }}" style="height: 250px; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+          </div>
+
+          <h3 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; margin: var(--space-6) 0 var(--space-2);">Currents</h3>
+          <canvas ref="{{ currentsRef }}" style="height: 200px; width: 100%; display: block; background: var(--fig-bg); border-radius: var(--radius-md);"></canvas>
+        </div>
+
+        <div>
+          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--space-2);">Wires</h2>
+          <p style="font-size: 0.9rem; line-height: 1.45; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">Coordinates in feet from the feedpoint, x east, y north, z up. Wire numbers match the currents chart and the CSV.</p>
+          <div style="display: grid; gap: var(--space-2); margin-bottom: var(--space-4);">
+            <sc-for list="{{ wireRows }}" as="row" hint-placeholder-count="5">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3);">
+                <span style="font-size: 0.98rem; color: var(--color-neutral-800);">{{ row.label }}</span>
+                <span style="font-size: 1.05rem; font-variant-numeric: tabular-nums; text-align: right;">{{ row.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--space-2);">Export</h2>
+          <div style="display: grid; gap: var(--space-2);">
+            <sc-for list="{{ exportActions }}" as="action" hint-placeholder-count="3">
+              <button class="fp-btn" sc-camel-on-click="{{ action.run }}" style="text-align: left; border: 1px solid var(--color-neutral-300); background: transparent; color: var(--color-text); font-family: var(--font-body); font-size: 1rem; padding: 14px 16px; border-radius: var(--radius-md); min-height: 54px; cursor: pointer;">
+                <span style="display: block;">{{ action.label }}</span>
+                <span style="display: block; font-size: 0.82rem; color: var(--color-neutral-700); margin-top: 2px;">{{ action.note }}</span>
+              </button>
+            </sc-for>
+          </div>
         </div>
       </div>
     </sc-if>
@@ -1026,8 +1158,8 @@ textarea.input { min-height: 90px; resize: vertical; }
 
   <!-- ───────────── tab bar ───────────── -->
   <div class="fp-noprint" style="position: sticky; bottom: 0; z-index: 20; background: var(--color-bg); padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));">
-    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; max-width: 620px; margin: 0 auto;">
-      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="5">
+    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; max-width: 700px; margin: 0 auto;">
+      <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="6">
         <button class="fp-btn" sc-camel-on-click="{{ tab.select }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: {{ tab.fill }}; color: {{ tab.ink }}; font-family: var(--font-body); font-size: 0.7rem; letter-spacing: 0.04em; padding: 8px 2px; min-height: 56px; border-radius: {{ tab.radius }}; cursor: pointer;">
           <span style="font-family: var(--font-heading); font-size: 1.05rem; line-height: 1; font-weight: 600;">{{ tab.glyph }}</span>
           <span>{{ tab.label }}</span>
@@ -1111,7 +1243,11 @@ class Component extends DCLogic {
       overhead: React.createRef(), elevation: React.createRef(), pattern: React.createRef(),
       elevCut: React.createRef(), coverage: React.createRef(), terrain: React.createRef(),
       sparam: React.createRef(), file: React.createRef(),
+      swr: React.createRef(), smith: React.createRef(), model3d: React.createRef(),
+      sliceAz: React.createRef(), sliceEl: React.createRef(), currents: React.createRef(),
     };
+    this.viewDrag = null;
+    this.view = { yaw: -0.6, pitch: 0.35 };
     this.drag = null;
     this.hits = [];
     this.map = null;
@@ -1134,6 +1270,8 @@ class Component extends DCLogic {
       imported_pattern: [], pattern_source: '',
       network_data: [], network_source: '',
       tiles: [], tilesPersist: true, mast: null, heading: null, compass: 'idle',
+      wire_material: 'Copper', wire_gauge: '14 AWG', insulation: 'Bare', ground_type: 'Average soil', match_ratio: '0',
+      model: null, modelBusy: false, modelError: '', modelKey: '', sliceEl: '15', sliceAz: '90', viewTick: 0,
       f: {
         frequency_mhz: '7.2', target_bearing_deg: '90', wire_azimuth_deg: '0',
         feedpoint_height_ft: '30', endpoint_height_ft: '8',
@@ -1144,6 +1282,7 @@ class Component extends DCLogic {
         remote_distance_km: '50', remote_height_ft: '20',
         tx_antenna_gain_dbi: '2.15', rx_antenna_gain_dbi: '2.15', other_system_loss_db: '0',
         tx_lat: '0', tx_lon: '0', rx_lat: '0', rx_lon: '0',
+        doublet_length_ft: '88', insulation_thickness_mm: '0',
       },
     };
     this.on = this.buildHandlers();
@@ -1281,6 +1420,38 @@ class Component extends DCLogic {
     on.planDown = (event) => this.pointerDown(event);
     on.planMove = (event) => this.pointerMove(event);
     on.planUp = () => { this.drag = null; };
+    for (const key of ['wire_material', 'wire_gauge', 'insulation', 'ground_type', 'match_ratio']) {
+      on[key] = (event) => this.setState({ [key]: event.target.value });
+    }
+    on.runModel = () => this.runModel();
+    on.useModelSwr = () => {
+      const m = this.state.model;
+      if (!m) return;
+      this.setField('swr_at_antenna', m.at.swrFeed.toFixed(2));
+      this.say(`SWR at the antenna set to ${m.at.swrFeed.toFixed(2)}:1 from the model. The feed-line loss now uses it.`);
+    };
+    on.sliceEl = (event) => this.setState({ sliceEl: event.target.value });
+    on.sliceAz = (event) => this.setState({ sliceAz: event.target.value });
+    on.viewDown = (event) => {
+      this.viewDrag = { x: event.clientX, y: event.clientY, yaw: this.view.yaw, pitch: this.view.pitch };
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) { /* older WebKit */ }
+    };
+    on.viewMove = (event) => {
+      if (!this.viewDrag) return;
+      this.view = {
+        yaw: this.viewDrag.yaw + (event.clientX - this.viewDrag.x) * 0.01,
+        pitch: Math.max(-0.2, Math.min(1.45, this.viewDrag.pitch + (event.clientY - this.viewDrag.y) * 0.01)),
+      };
+      this.drawModel3d();
+    };
+    on.viewUp = () => { this.viewDrag = null; };
+    on.pickBearing = (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const dx = event.clientX - rect.left - rect.width / 2;
+      const dy = event.clientY - rect.top - rect.height / 2;
+      const bearing = ((Math.round((Math.atan2(dx, -dy) * 180) / Math.PI / 5) * 5) % 360 + 360) % 360;
+      this.setState({ sliceAz: String(bearing) });
+    };
     return on;
   }
 
@@ -1328,6 +1499,13 @@ class Component extends DCLogic {
       tx_longitude_deg: this.n('tx_lon', 0, -180, 180),
       rx_latitude_deg: this.n('rx_lat', 0, -90, 90),
       rx_longitude_deg: this.n('rx_lon', 0, -180, 180),
+      wire_material: s.wire_material,
+      wire_gauge: s.wire_gauge,
+      insulation: s.insulation,
+      insulation_thickness_mm: this.n('insulation_thickness_mm', 0, 0, 10),
+      ground_type: s.ground_type,
+      doublet_length_ft: this.n('doublet_length_ft', 88, 5, 2000),
+      match_ratio: Number(s.match_ratio) || 0,
     };
   }
 
@@ -1643,6 +1821,9 @@ class Component extends DCLogic {
       terrain_profile: plan.terrain_profile, terrain_source: plan.terrain_source,
       imported_pattern: plan.imported_pattern, pattern_source: plan.pattern_source,
       network_data: plan.network_data, network_source: plan.network_source,
+      wire_material: plan.wire_material || 'Copper', wire_gauge: plan.wire_gauge || '14 AWG',
+      insulation: plan.insulation || 'Bare', ground_type: plan.ground_type || 'Average soil',
+      match_ratio: String(plan.match_ratio || 0), model: null, modelError: '',
       status: options.restored ? '' : `Opened ${fileName}.`,
       f: {
         frequency_mhz: String(plan.frequency_mhz),
@@ -1667,6 +1848,8 @@ class Component extends DCLogic {
         other_system_loss_db: String(plan.other_system_loss_db),
         tx_lat: String(plan.tx_latitude_deg), tx_lon: String(plan.tx_longitude_deg),
         rx_lat: String(plan.rx_latitude_deg), rx_lon: String(plan.rx_longitude_deg),
+        doublet_length_ft: String(plan.doublet_length_ft || 88),
+        insulation_thickness_mm: String(plan.insulation_thickness_mm || 0),
       },
     });
   }
@@ -1754,6 +1937,136 @@ class Component extends DCLogic {
     this.drawCoverage(this._plan, this._result);
     this.drawTerrain(this._plan);
     this.drawSparam(this._plan);
+    this.drawModel();
+  }
+
+  /* ---------- NEC model ---------- */
+
+  modelSignature(plan) {
+    const keep = { ...plan };
+    for (const key of ['site', 'site_objects', 'terrain_profile', 'imported_pattern', 'network_data', 'remote_distance_km',
+      'remote_height_ft', 'rx_antenna_gain_dbi', 'tx_antenna_gain_dbi', 'other_system_loss_db', 'propagation_model',
+      'tx_latitude_deg', 'tx_longitude_deg', 'rx_latitude_deg', 'rx_longitude_deg', 'target_bearing_deg', 'swr_at_antenna',
+      'input_power_w', 'terrain_source', 'pattern_source', 'network_source']) delete keep[key];
+    return JSON.stringify(keep);
+  }
+
+  async runModel() {
+    const M = window.AntennaModel;
+    if (!M || this.state.modelBusy) return;
+    const plan = this.buildPlan();
+    let result;
+    try { result = this.E.calculateDeployment(plan); } catch (error) { this.setState({ modelError: error.message }); return; }
+    if (result.unrealizable) { this.setState({ modelError: 'This geometry has no physical solution at these heights, so there is nothing to model.' }); return; }
+    const deck = M.necDeck(this.E, plan, result);
+    this.setState({ modelBusy: true, modelError: '' });
+    try {
+      const output = await M.runOnStation(deck.text);
+      const parsed = M.parseNec(output);
+      const analysis = M.analyse(this.E, plan, result, parsed);
+      this.setState({
+        model: { ...analysis, wires: deck.geo.wires, source: deck.geo.source, hasGround: deck.hasGround, deck: deck.text, type: plan.antenna_type, f0: plan.frequency_mhz, total_ft: result.total_wire_length_ft },
+        modelKey: this.modelSignature(plan), modelBusy: false,
+        sliceEl: String(Math.max(0, Math.min(85, Math.round((analysis.peak ? analysis.peak.elevation_deg : 15) / 5) * 5))),
+        sliceAz: String(analysis.peak ? Math.round(analysis.peak.bearing_deg / 5) * 5 % 360 : 90),
+      });
+    } catch (error) {
+      this.setState({ modelBusy: false, modelError: error.message });
+    }
+  }
+
+  drawModel() {
+    const M = window.AntennaModel;
+    if (!M || this.state.tab !== 'model') return;
+    const plan = this._plan;
+    const result = this._result;
+    const m = this.state.model;
+    const measured = this.measured(plan, result);
+    let s = this.surface('swr');
+    if (s) M.drawSwr(s.ctx, s.w, s.h, s.C, m ? m.rows : [], plan.frequency_mhz, measured);
+    s = this.surface('smith');
+    if (s) {
+      const sets = [];
+      if (m) sets.push({ label: 'model at the antenna', color: s.C.ink, points: m.rows.map((r) => ({ f: r.frequency_mhz, g: r.gFeed })) });
+      if (m) sets.push({ label: 'model at the radio', color: s.C.accent, points: m.rows.map((r) => ({ f: r.frequency_mhz, g: r.gRadio })) });
+      if (measured.length) sets.push({ label: `measured (${this.state.network_source})`, color: s.C.warn || s.C.accent2, points: measured.map((r) => ({ f: r.frequency_mhz, g: r.gFeed })) });
+      M.drawSmith(s.ctx, s.w, s.h, s.C, sets, plan.frequency_mhz);
+    }
+    this.drawModel3d();
+    const elev = Number(this.state.sliceEl) || 0;
+    const bearing = Number(this.state.sliceAz) || 0;
+    s = this.surface('sliceAz');
+    if (s) {
+      M.drawPolar(s.ctx, s.w, s.h, s.C, m ? M.azimuthSlice(m.pattern, elev) : [], {
+        color: s.C.accent, title: `Azimuth at ${elev}°`, marks: [['N', 0], ['E', 90], ['S', 180], ['W', 270]],
+      });
+    }
+    s = this.surface('sliceEl');
+    if (s) {
+      M.drawPolar(s.ctx, s.w, s.h, s.C, m ? M.elevationSlice(m.pattern, bearing, m.hasGround) : [], {
+        color: s.C.accent2, title: `Elevation toward ${bearing}°`, half: m ? m.hasGround : true,
+        marks: [['up', 0], [`${bearing}°`, 90], [`${(bearing + 180) % 360}°`, 270]],
+      });
+    }
+    s = this.surface('currents');
+    if (s) M.drawCurrents(s.ctx, s.w, s.h, s.C, m ? m.wires : [], m ? m.currents : []);
+  }
+
+  drawModel3d() {
+    const M = window.AntennaModel;
+    if (!M || this.state.tab !== 'model') return;
+    const s = this.surface('model3d');
+    if (!s) return;
+    M.draw3D(s.ctx, s.w, s.h, s.C, this.state.model, {
+      ...this.view, sliceEl: Number(this.state.sliceEl) || 0, sliceAz: Number(this.state.sliceAz) || 0,
+    });
+  }
+
+  measured(plan, result) {
+    const M = window.AntennaModel;
+    if (!M || !plan || !result || !plan.network_data.length) return [];
+    return M.measuredRows(this.E, plan, result, plan.network_data);
+  }
+
+  exportName(ext) {
+    return `${(this.state.planName || 'plan').replace(/[^\w -]/g, '') || 'plan'}.${ext}`;
+  }
+
+  exportCsv() {
+    window.AntennaModel.download(this.exportName('wires.csv'), window.AntennaModel.wireCsv(this.E, this._plan, this._result), 'text/csv');
+    this.say('Wire coordinates saved as CSV.');
+  }
+
+  exportNec() {
+    const deck = window.AntennaModel.necDeck(this.E, this._plan, this._result);
+    window.AntennaModel.download(this.exportName('nec'), deck.text);
+    this.say('NEC model saved. It opens in 4nec2, xnec2c, EZNEC and other NEC-2 programs.');
+  }
+
+  exportReport() {
+    const M = window.AntennaModel;
+    const v = this.renderVals();
+    const m = this.state.model;
+    const shot = (name) => { const c = this.refs2[name].current; try { return c && c.width ? c.toDataURL('image/png') : ''; } catch (error) { return ''; } };
+    const sections = [
+      { title: 'Antenna', rows: [['Type', this._plan.antenna_type], ['Frequency', `${this._plan.frequency_mhz.toFixed(3)} MHz`], ...v.geometryRows.map((r) => [r.label, r.value])] },
+      { title: 'Wire and ground', note: v.wireNote },
+      { title: 'Feed line', rows: v.feedRows.map((r) => [r.label, r.value]) },
+    ];
+    if (m) {
+      sections.push({ title: 'NEC model', rows: v.modelRows.map((r) => [r.label, r.value]) });
+      sections.push({ title: 'Feedpoint and radio end', note: v.tableNote, grid: { head: ['MHz', 'R ± jX antenna', 'SWR', 'R ± jX radio', 'SWR'], rows: v.modelTable.map((t) => [t.f, t.za, t.sa, t.zr, t.sr]) } });
+    }
+    sections.push({ title: 'Wires (feet from the feedpoint)', rows: v.wireRows.map((r) => [r.label, r.value]) });
+    if (v.warnings.length) sections.push({ title: 'Warnings', rows: v.warnings.map((w, i) => [String(i + 1), typeof w === 'string' ? w : (w.text || '')]) });
+    const images = [
+      { src: shot('elevation'), caption: 'Side elevation' }, { src: shot('overhead'), caption: 'Site plan' },
+      { src: shot('swr'), caption: 'SWR across the band' }, { src: shot('smith'), caption: 'Smith chart' },
+      { src: shot('model3d'), caption: '3D pattern and currents' }, { src: shot('sliceAz'), caption: 'Azimuth slice' },
+      { src: shot('sliceEl'), caption: 'Elevation slice' }, { src: shot('currents'), caption: 'Currents' },
+    ];
+    M.printHtml(M.reportHtml(`${this.state.planName} · ${this._plan.antenna_type} · ${this._plan.frequency_mhz.toFixed(3)} MHz`, sections, images));
+    this.say('Report opened for printing. Choose Save as PDF in the print window.');
   }
 
   drawOverhead(plan, result) {
@@ -1827,6 +2140,15 @@ class Component extends DCLogic {
       }
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2 * C.weight;
       ctx.beginPath(); ctx.arc(fx, fy, radialPx, 0, Math.PI * 2); ctx.stroke();
+    } else if (!result.unrealizable && result.is_shaped && window.AntennaModel) {
+      const geo = window.AntennaModel.antennaWires(this.E, plan, result);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * C.weight; ctx.lineCap = 'round';
+      for (const wire of geo.wires) {
+        const [x1, y1] = P({ x: plan.feedpoint.x + wire.a.x, y: plan.feedpoint.y + wire.a.y });
+        const [x2, y2] = P({ x: plan.feedpoint.x + wire.b.x, y: plan.feedpoint.y + wire.b.y });
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
     } else if (!result.unrealizable) {
       ctx.strokeStyle = C.ink; ctx.lineWidth = 4 * C.weight; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(fx, fy); ctx.lineTo(bx, by); ctx.stroke();
@@ -1871,7 +2193,7 @@ class Component extends DCLogic {
       ctx.fillStyle = ink;
       ctx.fillText(text, bx + 4, y);
     };
-    if (!result.is_omnidirectional && !result.unrealizable) {
+    if (!result.is_omnidirectional && !result.unrealizable && !result.is_shaped) {
       const efhw = plan.antenna_type === 'End-fed half-wave';
       callout(
         efhw ? `${result.total_wire_length_ft.toFixed(1)} ft` : `${result.leg_length_ft.toFixed(1)} ft`,
@@ -1923,6 +2245,50 @@ class Component extends DCLogic {
     ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
   }
 
+  /* Side view of any wire shape, looking broadside: along the wire across,
+     height up. */
+  drawWireSide(plan, result, s) {
+    const { ctx, w, h, C } = s;
+    const geo = window.AntennaModel.antennaWires(this.E, plan, result);
+    const ea = (result.element_azimuth_deg * Math.PI) / 180;
+    const u = (p) => p.x * Math.sin(ea) + p.y * Math.cos(ea);
+    const us = geo.wires.flatMap((wire) => [u(wire.a), u(wire.b)]);
+    const zs = geo.wires.flatMap((wire) => [wire.a.z, wire.b.z]);
+    const umin = Math.min(...us); const umax = Math.max(...us);
+    const ztop = Math.max(...zs, 10) * 1.2;
+    const groundY = h - 40;
+    const margin = 40;
+    const scale = Math.min((w - margin * 2) / Math.max(umax - umin, 1), (groundY - 40) / ztop);
+    const cxm = w / 2 - ((umin + umax) / 2) * scale;
+    const X = (v) => cxm + v * scale;
+    const Y = (z) => groundY - z * scale;
+    const stepFt = ztop > 120 ? 40 : (ztop > 60 ? 20 : 10);
+    ctx.strokeStyle = C.grid; ctx.lineWidth = C.weight; ctx.fillStyle = C.mute;
+    for (let mark = stepFt; mark < ztop; mark += stepFt) {
+      ctx.beginPath(); ctx.moveTo(margin - 8, Y(mark)); ctx.lineTo(w - 14, Y(mark)); ctx.stroke();
+      ctx.fillText(`${mark}`, 6, Y(mark) + 4);
+    }
+    this.groundBand(ctx, C, 14, w - 14, groundY, 26);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3 * C.weight; ctx.lineCap = 'round';
+    for (const wire of geo.wires) {
+      ctx.beginPath(); ctx.moveTo(X(u(wire.a)), Y(wire.a.z)); ctx.lineTo(X(u(wire.b)), Y(wire.b.z)); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+    const src = geo.wires[geo.source.wire];
+    const sp = geo.source.end === 'start' ? src.a : { x: (src.a.x + src.b.x) / 2, y: (src.a.y + src.b.y) / 2, z: (src.a.z + src.b.z) / 2 };
+    ctx.fillStyle = C.accent2; ctx.beginPath(); ctx.arc(X(u(sp)), Y(sp.z), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '600 12px "Source Serif 4", serif';
+    const shape = result.shape;
+    const head = shape
+      ? `${(shape.width).toFixed(1)} ft wide${shape.height ? ` · ${shape.height.toFixed(1)} ft tall` : ''} · WIRE ${result.total_wire_length_ft.toFixed(1)} ft · TAKE-OFF ${result.takeoff_angle_deg.toFixed(0)}°`
+      : `LEGS ${result.leg_a_ft.toFixed(1)} + ${result.leg_b_ft.toFixed(1)} ft · TAKE-OFF ${result.takeoff_angle_deg.toFixed(0)}°`;
+    this.plateText(ctx, C, head, 16, 18, C.ink);
+    this.plateText(ctx, C, 'FEED', X(u(sp)) + 8, Y(sp.z) - 8, C.accent2);
+    ctx.fillStyle = C.soft;
+    ctx.font = '11px "Source Serif 4", serif';
+    ctx.fillText(shape && shape.base !== undefined && shape.height ? `top ${shape.top.toFixed(1)} ft · bottom ${Math.max(0, shape.base).toFixed(1)} ft` : `feed ${plan.feedpoint_height_ft.toFixed(1)} ft · ends ${plan.endpoint_height_ft.toFixed(1)} ft`, 16, h - 4);
+  }
+
   drawElevation(plan, result) {
     const s = this.surface('elevation');
     if (!s) return;
@@ -1935,6 +2301,11 @@ class Component extends DCLogic {
       ctx.fillStyle = C.accent2;
       ctx.font = '13px "Source Serif 4", serif';
       ctx.fillText('No physical geometry at these heights.', 18, h / 2);
+      return;
+    }
+
+    if ((result.is_shaped || plan.antenna_type === 'Off-centre-fed dipole') && window.AntennaModel) {
+      this.drawWireSide(plan, result, s);
       return;
     }
 
@@ -2139,7 +2510,7 @@ class Component extends DCLogic {
       ctx.fillStyle = C.mute;
       ctx.fillText(`${(peakDbi + db).toFixed(0)}`, 4, y + 4);
     }
-    const pattern = this.E.elevationPattern(plan.antenna_type, result.radiator_height_ft, plan.frequency_mhz, 1, peakDbi);
+    const pattern = this.E.elevationPattern(plan.antenna_type, result.radiator_height_ft, plan.frequency_mhz, 1, peakDbi, this.E.groundFor(plan));
     const curve = pattern.map((sample) => ([
       chart.left + (sample.elevation_deg / 90) * (chart.right - chart.left),
       chart.top + (Math.max(-30, Math.min(0, sample.relative_gain_db)) / -30) * (chart.bottom - chart.top),
@@ -2569,7 +2940,7 @@ class Component extends DCLogic {
     const android = s.platform === 'android';
     const tabs = [
       ['setup', 'Setup', '≡'], ['site', 'Site', '⊞'], ['signal', 'Signal', '◎'],
-      ['path', 'Path', '△'], ['plan', 'Plan', '▤'],
+      ['model', 'Model', '◇'], ['path', 'Path', '△'], ['plan', 'Plan', '▤'],
     ].map(([id, label, glyph]) => ({
       label,
       glyph,
@@ -2595,6 +2966,21 @@ class Component extends DCLogic {
       isSite: s.tab === 'site',
       isSignal: s.tab === 'signal',
       isPath: s.tab === 'path',
+      isModel: s.tab === 'model',
+      swrRef: this.refs2.swr, smithRef: this.refs2.smith, model3dRef: this.refs2.model3d,
+      sliceAzRef: this.refs2.sliceAz, sliceElRef: this.refs2.sliceEl, currentsRef: this.refs2.currents,
+      wireMaterial: s.wire_material, wireGauge: s.wire_gauge, insulation: s.insulation,
+      groundType: s.ground_type, matchRatio: s.match_ratio,
+      materialOptions: this.E ? Object.keys(this.E.WIRE_MATERIALS) : [],
+      gaugeOptions: this.E ? Object.keys(this.E.WIRE_GAUGES) : [],
+      insulationOptions: this.E ? Object.keys(this.E.INSULATIONS) : [],
+      groundOptions: this.E ? Object.keys(this.E.GROUND_TYPES) : [],
+      matchOptions: [],
+      wireNote: '', modelNote: '', modelButton: s.modelBusy ? 'Modelling…' : 'Run the model',
+      hasModel: Boolean(s.model), hasModelError: Boolean(s.modelError), modelError: s.modelError,
+      modelStale: false, modelRows: [], modelTable: [], tableNote: '', smithNote: '',
+      wireRows: [], exportActions: [], sliceEl: s.sliceEl, sliceAz: s.sliceAz,
+      sliceElLabel: `${s.sliceEl}°`, sliceAzLabel: `${s.sliceAz}°`,
       isPlan: s.tab === 'plan',
       planName: s.planName,
       status: s.status,
@@ -2647,7 +3033,7 @@ class Component extends DCLogic {
       return { ...base, status: `Cannot calculate: ${error.message}`, hasStatus: true };
     }
     try {
-      link = this.E.calculateLinkBudget(plan, result.power_at_antenna_w);
+      link = this.E.calculateLinkBudget(plan, result.power_at_antenna_w * 10 ** (-(result.ground_loss_db || 0) / 10));
     } catch (error) {
       linkError = error.message;
     }
@@ -2681,8 +3067,27 @@ class Component extends DCLogic {
         { label: 'Element run', value: `${result.element_azimuth_deg.toFixed(0)}° / ${((result.element_azimuth_deg + 180) % 360).toFixed(0)}°` },
       );
     }
-    if (plan.antenna_type === 'Inverted-V' && !result.unrealizable) {
+    if (result.is_sloped && !result.unrealizable && result.included_apex_angle_deg < 179) {
       geometryRows.push({ label: 'Apex angle', value: `${result.included_apex_angle_deg.toFixed(1)}°` });
+    }
+    if (plan.antenna_type === 'Off-centre-fed dipole') {
+      geometryRows.splice(1, 0, { label: 'Short leg', value: ft(result.leg_a_ft) }, { label: 'Long leg', value: ft(result.leg_b_ft) });
+    }
+    if (result.shape) {
+      const sh = result.shape;
+      const shapeRows = {
+        'Delta loop': [['Each side', sh.width], ['Height of the triangle', sh.height], ['Bottom wire height', Math.max(0, sh.base)]],
+        'Horizontal loop': [['Each side', sh.width]],
+        'Half-square': [['Top wire', sh.width], ['Each vertical', sh.height], ['Bottom of verticals', Math.max(0, sh.base)]],
+        Hentenna: [['Frame height', sh.height], ['Frame width', sh.width], ['Feed bar above the bottom', sh.bar_ft], ['Bottom height', Math.max(0, sh.base)]],
+      }[plan.antenna_type] || [];
+      geometryRows.splice(1, 0, ...shapeRows.map(([label, value]) => ({ label, value: ft(value) })));
+    }
+    for (const link of result.link_table || []) {
+      geometryRows.push({ label: `Link for ${link.band}`, value: `${link.from_centre_ft.toFixed(1)} ft out` });
+    }
+    if (result.ground_efficiency_percent) {
+      geometryRows.push({ label: 'Ground efficiency', value: `${result.ground_efficiency_percent.toFixed(0)}% (${result.ground_loss_db.toFixed(1)} dB)` });
     }
     geometryRows.push(
       { label: 'Antenna gain', value: `${result.gain_dbi.toFixed(2)} dBi` },
@@ -2776,8 +3181,63 @@ class Component extends DCLogic {
       ...(isVertical ? [
         this.field('radial_count', 'Radials', 'no.'),
         this.field('radial_length_ft', 'Radial length', 'ft'),
-      ] : [this.field('endpoint_height_ft', 'End height', 'ft')]),
+      ] : [this.field('endpoint_height_ft', result.is_shaped ? 'Not used' : 'End height', 'ft')]),
+      ...(plan.antenna_type === 'Doublet (ladder line)' ? [this.field('doublet_length_ft', 'Doublet length', 'ft')] : []),
+      ...(plan.insulation !== 'Bare' ? [this.field('insulation_thickness_mm', 'Jacket wall (0 = typical)', 'mm', '0.05')] : []),
     ];
+    if (result.is_shaped) antennaFields.splice(antennaFields.findIndex((x) => x.label === 'Not used'), 1);
+    if (result.is_shaped) antennaFields.forEach((x) => { if (x.label === 'Feed height') x.label = plan.antenna_type === 'Horizontal loop' ? 'Loop height' : 'Top support height'; });
+
+    /* ---------- the model ---------- */
+    const M = window.AntennaModel;
+    const model = s.model;
+    const stale = Boolean(model) && s.modelKey !== this.modelSignature(plan);
+    const cplx = (z) => `${z.re.toFixed(1)} ${z.im < 0 ? '−' : '+'} j${Math.abs(z.im).toFixed(1)}`;
+    const ratio = result.match_ratio;
+    const matchLabel = ratio === 1 ? 'no transformer' : `${ratio}:1 transformer`;
+    const modelRows = [];
+    let modelTable = [];
+    if (model) {
+      const at = model.at;
+      modelRows.push(
+        { label: 'Feedpoint impedance', value: `${cplx({ re: at.r, im: at.x })} Ω` },
+        { label: `SWR at the antenna (${matchLabel})`, value: `${at.swrFeed.toFixed(2)}:1` },
+        { label: `SWR at the radio (${plan.cable_name.replace(' (generic)', '')}, ${result.required_coax_length_ft.toFixed(0)} ft)`, value: `${at.swrRadio.toFixed(2)}:1` },
+        { label: 'Impedance at the radio', value: `${cplx(at.zRadio)} Ω` },
+      );
+      if (model.resonance) {
+        const trim = model.resonance / model.f0;
+        modelRows.push({ label: 'Resonant frequency', value: `${model.resonance.toFixed(3)} MHz` });
+        if (Math.abs(trim - 1) > 0.003 && model.type !== 'Doublet (ladder line)') {
+          modelRows.push({ label: trim > 1 ? 'Lengthen every wire by' : 'Shorten every wire by', value: `${(Math.abs(trim - 1) * 100).toFixed(1)}% (to ${(model.total_ft * trim).toFixed(1)} ft total)` });
+        }
+      } else {
+        modelRows.push({ label: 'Resonant frequency', value: 'not within ±8%' });
+      }
+      modelRows.push({ label: '2:1 bandwidth', value: model.bandwidth ? `${(model.bandwidth.width * 1000).toFixed(0)} kHz${model.bandwidth.open ? ' or more' : ''} (${model.bandwidth.low.toFixed(3)}–${model.bandwidth.high.toFixed(3)})` : 'none near this frequency' });
+      if (model.peak) {
+        modelRows.push(
+          { label: 'Peak gain', value: `${model.peak.gain_dbi.toFixed(1)} dBi` },
+          { label: 'Toward', value: `${model.peak.bearing_deg.toFixed(0)}° at ${model.peak.elevation_deg.toFixed(0)}° up` },
+        );
+      }
+      if (model.frontToBack !== null && model.frontToBack !== undefined) modelRows.push({ label: 'Front-to-back', value: `${model.frontToBack.toFixed(1)} dB` });
+      if (Number.isFinite(model.efficiency)) modelRows.push({ label: 'Wire efficiency', value: `${model.efficiency.toFixed(1)}%` });
+      if (model.type === 'Doublet (ladder line)') modelRows.push({ label: 'Note', value: 'a doublet needs a tuner; SWR shown is before it' });
+      const pick = model.rows.filter((r, i) => i % 5 === 0 || Math.abs(r.frequency_mhz - model.f0) < 1e-6);
+      modelTable = pick.map((r) => ({
+        f: r.frequency_mhz.toFixed(3), za: cplx({ re: r.r, im: r.x }), sa: r.swrFeed.toFixed(2),
+        zr: cplx(r.zRadio), sr: r.swrRadio.toFixed(2), weight: Math.abs(r.frequency_mhz - model.f0) < model.f0 * 0.011 ? 600 : 400,
+      }));
+    }
+    const geoWires = M && !result.unrealizable ? M.antennaWires(this.E, plan, result).wires : [];
+    const wireRows = geoWires.map((wire, i) => ({
+      label: `${i + 1} ${wire.role}`,
+      value: `${wire.length_ft.toFixed(2)} ft · (${wire.a.x.toFixed(1)}, ${wire.a.y.toFixed(1)}, ${wire.a.z.toFixed(1)}) → (${wire.b.x.toFixed(1)}, ${wire.b.y.toFixed(1)}, ${wire.b.z.toFixed(1)})`,
+    }));
+    const pct = (result.wire_factor - 1) * 100;
+    const wireNote = `${plan.wire_gauge} ${plan.wire_material.toLowerCase()}, ${plan.insulation === 'Bare' ? 'bare' : plan.insulation.replace(/ \(.*\)/, '') + ' jacket'}: cut lengths are ${Math.abs(pct) < 0.05 ? 'the classic figures' : `${Math.abs(pct).toFixed(1)}% ${pct < 0 ? 'shorter' : 'longer'} than the classic figures`}. Ground: ${plan.ground_type.toLowerCase()}, which shapes the elevation pattern and take-off angle${result.ground_efficiency_percent ? ' and sets this vertical\'s ground loss' : ''}.`;
+    const measuredCount = plan.network_data.filter((p) => Number.isFinite(p.s11_re)).length;
 
     return {
       ...base,
@@ -2819,6 +3279,23 @@ class Component extends DCLogic {
       bandOptions: [['160 m', 1.9], ['80 m', 3.75], ['40 m', 7.15], ['20 m', 14.2], ['15 m', 21.3], ['10 m', 28.4], ['2 m', 146]]
         .map(([label, mhz]) => ({ label, select: () => this.setField('frequency_mhz', String(mhz)) })),
       antennaFields,
+      wireNote,
+      matchOptions: [['0', `Auto (${this.E.MATCH_DEFAULT[plan.antenna_type] || 1}:1 for this antenna)`], ['1', 'None, 1:1'], ['1.5', '1.5:1'], ['2', '2:1'], ['4', '4:1'], ['6', '6:1'], ['9', '9:1'], ['49', '49:1'], ['64', '64:1']]
+        .map(([value, labelText]) => ({ value, label: labelText })),
+      modelNote: model
+        ? `${model.type} at ${model.f0.toFixed(3)} MHz over ${plan.ground_type.toLowerCase()}, ${model.wires.length} wires. NEC-2 runs on this station with no Internet.`
+        : 'Runs a NEC-2 model of this antenna on the station: impedance, SWR across the band and at the radio, bandwidth, the 3D pattern and the current in every wire. It takes a few seconds.',
+      modelStale: stale,
+      modelRows,
+      modelTable,
+      tableNote: `Every fifth point of the sweep. The radio end is after ${ratio === 1 ? 'the' : `the ${ratio}:1 transformer and`} ${result.required_coax_length_ft.toFixed(0)} ft of ${plan.cable_name.replace(' (generic)', '')}, with its loss.`,
+      smithNote: measuredCount ? `Model and your measured sweep (${measuredCount} points) on one chart. The dot marks ${plan.frequency_mhz.toFixed(3)} MHz.` : 'The model at the antenna and at the radio. Import a Touchstone sweep on the Plan tab to lay your measurement over it.',
+      wireRows,
+      exportActions: [
+        { label: 'Report for printing or PDF', note: 'Dimensions, model results and every chart', run: () => this.exportReport() },
+        { label: 'Wire coordinates (CSV)', note: 'Each wire’s ends in feet and metres, for other modelling software', run: () => this.exportCsv() },
+        { label: 'NEC model file', note: 'Opens in 4nec2, xnec2c, EZNEC and other NEC-2 programs', run: () => this.exportNec() },
+      ],
       feedFields: [
         this.field('service_loop_ft', 'Service allowance', 'ft'),
         this.field('input_power_w', 'Radio power', 'W'),

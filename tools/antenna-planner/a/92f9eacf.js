@@ -17,6 +17,14 @@ const ANTENNA_TYPES = {
   YAGI_2: '2-element Yagi',
   YAGI_3: '3-element Yagi',
   MOXON: 'Moxon rectangle',
+  YAGI_4: '4-element Yagi',
+  OCF: 'Off-centre-fed dipole',
+  DOUBLET: 'Doublet (ladder line)',
+  LINKED: 'Linked dipole',
+  DELTA: 'Delta loop',
+  HLOOP: 'Horizontal loop',
+  HALF_SQUARE: 'Half-square',
+  HENTENNA: 'Hentenna',
 };
 
 /* Free-space gain and pattern shape per type. Planning estimates for a
@@ -31,7 +39,164 @@ const ANTENNA_SPECS = {
   '2-element Yagi': { gain: 6.0, polarization: 'H', family: 'beam', fb: 10, boom: 0.15, beamwidth: 70 },
   '3-element Yagi': { gain: 7.5, polarization: 'H', family: 'beam', fb: 20, boom: 0.30, beamwidth: 60 },
   'Moxon rectangle': { gain: 5.8, polarization: 'H', family: 'beam', fb: 25, boom: 0.14, beamwidth: 72 },
+  '4-element Yagi': { gain: 8.5, polarization: 'H', family: 'beam', fb: 20, boom: 0.42, beamwidth: 54 },
+  'Off-centre-fed dipole': { gain: 2.15, polarization: 'H', family: 'wire', legs: 2 },
+  'Doublet (ladder line)': { gain: 2.5, polarization: 'H', family: 'wire', legs: 2 },
+  'Linked dipole': { gain: 2.15, polarization: 'H', family: 'wire', legs: 2 },
+  'Delta loop': { gain: 3.0, polarization: 'H', family: 'wire', legs: 0 },
+  'Horizontal loop': { gain: 1.5, polarization: 'H', family: 'omni', legs: 0 },
+  'Half-square': { gain: 3.5, polarization: 'V', family: 'wire', legs: 0 },
+  'Hentenna': { gain: 3.0, polarization: 'H', family: 'wire', legs: 0 },
 };
+
+/* ---------- wire, insulation and ground ---------- */
+
+/* Conductivity in S/m. */
+const WIRE_MATERIALS = {
+  'Copper': 5.8e7,
+  'Copper-clad steel': 1.5e7,
+  'Aluminium': 3.5e7,
+  'Phosphor bronze': 8.7e6,
+  'Stainless steel': 1.4e6,
+};
+
+/* Conductor diameter in mm. Tubing for beams and verticals. */
+const WIRE_GAUGES = {
+  '10 AWG': 2.588, '12 AWG': 2.053, '14 AWG': 1.628, '16 AWG': 1.291, '18 AWG': 1.024,
+  '20 AWG': 0.812, '22 AWG': 0.644, '24 AWG': 0.511, '26 AWG': 0.405,
+  'Tubing 3/8 in': 9.525, 'Tubing 1/2 in': 12.7, 'Tubing 3/4 in': 19.05, 'Tubing 1 in': 25.4,
+};
+
+/* Relative permittivity and a typical wall in mm for each jacket. */
+const INSULATIONS = {
+  'Bare': { er: 1, mm: 0 },
+  'PVC (THHN-type)': { er: 3.5, mm: 0.4 },
+  'Polyethylene': { er: 2.3, mm: 0.5 },
+  'PTFE (Teflon)': { er: 2.1, mm: 0.25 },
+  'Enamel': { er: 3.5, mm: 0.03 },
+};
+
+/* Typical ground constants: relative permittivity and conductivity in S/m. */
+const GROUND_TYPES = {
+  'Average soil': { er: 13, sigma: 0.005 },
+  'Very good (rich farmland)': { er: 20, sigma: 0.0303 },
+  'Good (pastoral, low hills)': { er: 15, sigma: 0.01 },
+  'Poor (rocky, sandy)': { er: 10, sigma: 0.002 },
+  'Very poor (city, industrial)': { er: 3, sigma: 0.001 },
+  'Fresh water': { er: 80, sigma: 0.001 },
+  'Salt water': { er: 81, sigma: 5 },
+  'Perfect ground': { perfect: true },
+  'Free space': { free: true },
+};
+
+const MATCH_DEFAULT = {
+  'End-fed half-wave': 49,
+  'Off-centre-fed dipole': 4,
+  'Doublet (ladder line)': 4,
+  'Delta loop': 2,
+  'Horizontal loop': 4,
+};
+
+const CABLE_VELOCITY = {
+  'RG-58 (generic)': 0.66, 'RG-8X (generic)': 0.78, 'RG-213 (generic)': 0.66,
+  'LMR-240 (generic)': 0.84, 'LMR-400 (generic)': 0.85,
+};
+
+const REFERENCE_DIAMETER_M = 0.001628;   // bare 14 AWG, which the 468/f rule fits
+
+function wireDiameterM(plan) {
+  return (WIRE_GAUGES[plan.wire_gauge] || WIRE_GAUGES['14 AWG']) / 1000;
+}
+
+function insulationOf(plan) {
+  const jacket = INSULATIONS[plan.insulation] || INSULATIONS.Bare;
+  const mm = Number(plan.insulation_thickness_mm) > 0 ? Number(plan.insulation_thickness_mm) : jacket.mm;
+  return { er: jacket.er, thickness_m: jacket.er > 1 ? mm / 1000 : 0 };
+}
+
+/* Fatter conductors resonate shorter (end effect); a jacket slows the wave. */
+function endEffectFactor(diameterM, wavelengthM) {
+  return 1 - 0.225 / Math.log(Math.max(wavelengthM / diameterM, 20));
+}
+
+function insulationShortening(diameterM, er, thicknessM, wavelengthM) {
+  if (er <= 1 || thicknessM <= 0) return 0;
+  const a = diameterM / 2;
+  // half the fractional inductance the jacket adds, as the resonance moves with its square root
+  return (0.5 * (1 - 1 / er) * Math.log((a + thicknessM) / a)) / (Math.log(wavelengthM / (2 * a)) - 1);
+}
+
+/* Multiplier on the classic cut length for this wire. 1 for bare 14 AWG. */
+function wireLengthFactor(plan) {
+  const wavelengthM = 299.792458 / Math.max(plan.frequency_mhz, 0.001);
+  const d = wireDiameterM(plan);
+  const ins = insulationOf(plan);
+  return (endEffectFactor(d, wavelengthM) / endEffectFactor(REFERENCE_DIAMETER_M, wavelengthM))
+    * (1 - insulationShortening(d, ins.er, ins.thickness_m, wavelengthM));
+}
+
+/* Added inductance per metre that a jacket puts on the wire, for the NEC model. */
+function insulationInductancePerM(plan) {
+  const ins = insulationOf(plan);
+  if (ins.er <= 1 || ins.thickness_m <= 0) return 0;
+  const a = wireDiameterM(plan) / 2;
+  return 2e-7 * (1 - 1 / ins.er) * Math.log((a + ins.thickness_m) / a);
+}
+
+function groundFor(plan) {
+  return GROUND_TYPES[plan && plan.ground_type] || GROUND_TYPES['Average soil'];
+}
+
+function matchRatioFor(plan) {
+  const ratio = Number(plan.match_ratio);
+  return ratio > 0 ? ratio : (MATCH_DEFAULT[plan.antenna_type] || 1);
+}
+
+/* Fresnel reflection coefficient of the ground at elevation alpha (rad). */
+function groundReflection(alpha, frequencyMhz, ground, polarization) {
+  if (!ground || ground.free) return [0, 0];
+  if (ground.perfect) return polarization === 'V' ? [1, 0] : [-1, 0];
+  const wavelengthM = 299.792458 / Math.max(frequencyMhz, 0.001);
+  const er = ground.er;
+  const ei = -60 * wavelengthM * ground.sigma;
+  const s = Math.sin(alpha);
+  const c2 = Math.cos(alpha) ** 2;
+  // complex sqrt of (er - c2) + j ei
+  const re = er - c2;
+  const mod = Math.hypot(re, ei);
+  let rr = Math.sqrt((mod + re) / 2);
+  let ri = Math.sqrt(Math.max(0, (mod - re) / 2));
+  if (ei < 0) ri = -ri;
+  let nr; let ni; let dr; let di;
+  if (polarization === 'V') {
+    nr = er * s - rr; ni = ei * s - ri;
+    dr = er * s + rr; di = ei * s + ri;
+  } else {
+    nr = s - rr; ni = -ri;
+    dr = s + rr; di = ri;
+  }
+  const den = dr * dr + di * di || 1e-12;
+  return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
+}
+
+/* Ground loss of a quarter-wave vertical in ohms, from the radial field
+   measurements (Brown, Lewis and Epstein) scaled for soil and radial length.
+   Elevated radials lose very little. A planning estimate. */
+function verticalGroundLossOhms(plan, radialLengthFt) {
+  const ground = groundFor(plan);
+  if (ground.free || ground.perfect) return 0;
+  const n = Math.max(1, Math.round(plan.radial_count || 0));
+  const wavelengthFt = 983.571 / Math.max(plan.frequency_mhz, 0.001);
+  if (plan.feedpoint_height_ft >= Math.max(3, 0.05 * wavelengthFt)) return 1 + 4 / n;
+  let loss = 120 / n ** 0.85;
+  loss *= Math.min(3, Math.max(0.05, (0.005 / ground.sigma) ** 0.35));
+  const quarter = wavelengthFt / 4;
+  if (radialLengthFt > 0 && radialLengthFt < quarter) loss *= Math.sqrt(quarter / radialLengthFt);
+  return loss;
+}
+
+const LINK_BANDS = [['80 m', 3.75], ['60 m', 5.357], ['40 m', 7.15], ['30 m', 10.125], ['20 m', 14.175],
+  ['17 m', 18.118], ['15 m', 21.225], ['12 m', 24.94], ['10 m', 28.4], ['6 m', 50.15]];
 
 function specFor(antennaType) {
   return ANTENNA_SPECS[antennaType] || ANTENNA_SPECS['Horizontal dipole'];
@@ -137,6 +302,13 @@ function defaultPlan() {
     tx_longitude_deg: 0,
     rx_latitude_deg: 0,
     rx_longitude_deg: 0,
+    wire_material: 'Copper',
+    wire_gauge: '14 AWG',
+    insulation: 'Bare',
+    insulation_thickness_mm: 0,
+    ground_type: 'Average soil',
+    doublet_length_ft: 88,
+    match_ratio: 0,
   };
 }
 
@@ -185,33 +357,86 @@ function pointInsideBoundary(point, site) {
   return inside;
 }
 
+const SHAPED_TYPES = ['Delta loop', 'Horizontal loop', 'Half-square', 'Hentenna'];
+const SLOPED_TYPES = ['Inverted-V', 'Off-centre-fed dipole', 'Doublet (ladder line)', 'Linked dipole'];
+
+/* Size and placement of the loop-like shapes, in feet. */
+function shapeFor(type, data, wireFactor) {
+  const f = data.frequency_mhz;
+  const top = data.feedpoint_height_ft;
+  if (type === ANTENNA_TYPES.DELTA) {
+    const perimeter = (1040 / f) * wireFactor;
+    const side = perimeter / 3;
+    const rise = side * Math.sqrt(3) / 2;
+    const base = top - rise;
+    return { total: perimeter, width: side, height: rise, base, top, unrealizable: base < 1,
+      need_ft: rise + 1, radiator_height_ft: Math.max(base, 0) + rise * 0.3 };
+  }
+  if (type === ANTENNA_TYPES.HLOOP) {
+    const perimeter = (1030 / f) * wireFactor;
+    const side = perimeter / 4;
+    return { total: perimeter, width: side, depth: side, height: 0, base: top, top, unrealizable: false,
+      radiator_height_ft: top };
+  }
+  if (type === ANTENNA_TYPES.HALF_SQUARE) {
+    const span = (500 / f) * wireFactor;
+    const drop = (250 / f) * wireFactor;
+    const base = top - drop;
+    return { total: span + 2 * drop, width: span, height: drop, base, top, unrealizable: base < 1,
+      need_ft: drop + 1, radiator_height_ft: Math.max(base, 0) + drop / 2 };
+  }
+  // Hentenna: a half-wave tall frame a sixth of a wave wide, fed across a bar near the bottom.
+  const tall = (440 / f) * wireFactor;
+  const wide = (164 / f) * wireFactor;
+  const base = top - tall;
+  return { total: 2 * tall + 3 * wide, width: wide, height: tall, base, top, unrealizable: base < 1,
+    need_ft: tall + 1, bar_ft: (983.571 / f) * 0.07, radiator_height_ft: Math.max(base, 0) + tall / 2 };
+}
+
 function calculateDeployment(data) {
   const type = data.antenna_type;
-  const totalWire = type === ANTENNA_TYPES.VERTICAL
-    ? quarterWaveLengthFt(data.frequency_mhz)
-    : dipoleLengthFt(data.frequency_mhz);
+  const wireFactor = wireLengthFactor(data);
+  const shaped = SHAPED_TYPES.includes(type);
+  const shape = shaped ? shapeFor(type, data, wireFactor) : null;
+  let totalWire;
+  if (type === ANTENNA_TYPES.VERTICAL) totalWire = quarterWaveLengthFt(data.frequency_mhz) * wireFactor;
+  else if (type === ANTENNA_TYPES.DOUBLET) totalWire = Number(data.doublet_length_ft) > 0 ? Number(data.doublet_length_ft) : 88;
+  else if (shaped) totalWire = shape.total;
+  else totalWire = dipoleLengthFt(data.frequency_mhz) * wireFactor;
   const spec = specFor(type);
   const beam = spec.family === 'beam';
   const verticalFamily = spec.family === 'vertical';
-  const twoLegged = type === ANTENNA_TYPES.DIPOLE || type === ANTENNA_TYPES.INVERTED_V || beam;
+  const omni = verticalFamily || spec.family === 'omni';
+  const sloped = SLOPED_TYPES.includes(type);
+  const twoLegged = type === ANTENNA_TYPES.DIPOLE || sloped || beam;
   const leg = twoLegged ? totalWire / 2 : totalWire;
+  const legA = type === ANTENNA_TYPES.OCF ? totalWire * 0.33 : leg;
+  const legB = type === ANTENNA_TYPES.OCF ? totalWire - legA : leg;
   const wavelengthFt = 983.571 / data.frequency_mhz;
   const boomFt = beam ? spec.boom * wavelengthFt : 0;
   const drop = Math.max(0, data.feedpoint_height_ft - data.endpoint_height_ft);
 
   let horizontalLeg = 0;
+  let horizontalA = 0;
+  let horizontalB = 0;
   let apex = 0;
   let unrealizable = false;
   if (type === ANTENNA_TYPES.DIPOLE) {
     horizontalLeg = leg;
     apex = 180;
-  } else if (type === ANTENNA_TYPES.INVERTED_V) {
-    if (drop >= leg) {
+  } else if (sloped) {
+    if (drop >= Math.min(legA, legB)) {
       unrealizable = true;
     } else {
-      horizontalLeg = Math.sqrt(leg * leg - drop * drop);
-      apex = (Math.acos((drop * drop - horizontalLeg * horizontalLeg) / (leg * leg)) * 180) / Math.PI;
+      horizontalA = Math.sqrt(legA * legA - drop * drop);
+      horizontalB = Math.sqrt(legB * legB - drop * drop);
+      horizontalLeg = (horizontalA + horizontalB) / 2;
+      apex = ((Math.atan2(horizontalA, drop) + Math.atan2(horizontalB, drop)) * 180) / Math.PI;
     }
+  } else if (shaped) {
+    unrealizable = shape.unrealizable;
+    horizontalLeg = shape.width / 2;
+    apex = 180;
   } else if (type === ANTENNA_TYPES.EFHW) {
     const rise = Math.abs(data.feedpoint_height_ft - data.endpoint_height_ft);
     if (rise >= totalWire) unrealizable = true;
@@ -234,9 +459,11 @@ function calculateDeployment(data) {
   if (verticalFamily) {
     endA = { ...data.feedpoint };
     endB = { ...data.feedpoint };
-  } else if (twoLegged) {
-    endA = { x: data.feedpoint.x + east * horizontalLeg, y: data.feedpoint.y + north * horizontalLeg };
-    endB = { x: data.feedpoint.x - east * horizontalLeg, y: data.feedpoint.y - north * horizontalLeg };
+  } else if (twoLegged || shaped) {
+    const reachA = sloped ? horizontalA : horizontalLeg;
+    const reachB = sloped ? horizontalB : horizontalLeg;
+    endA = { x: data.feedpoint.x + east * reachA, y: data.feedpoint.y + north * reachA };
+    endB = { x: data.feedpoint.x - east * reachB, y: data.feedpoint.y - north * reachB };
   } else {
     endA = { ...data.feedpoint };
     endB = { x: data.feedpoint.x + east * horizontalLeg, y: data.feedpoint.y + north * horizontalLeg };
@@ -247,7 +474,7 @@ function calculateDeployment(data) {
     : [normalizeBearing(data.wire_azimuth_deg + 90), normalizeBearing(data.wire_azimuth_deg - 90)];
   let alignmentError = 0;
   if (beam) alignmentError = angularDifference(data.target_bearing_deg, broadside[0]);
-  else if (!verticalFamily) {
+  else if (!omni) {
     alignmentError = Math.min(
       angularDifference(data.target_bearing_deg, broadside[0]),
       angularDifference(data.target_bearing_deg, broadside[1]),
@@ -269,22 +496,34 @@ function calculateDeployment(data) {
   for (const [label, point] of checkPoints) {
     if (!pointInsideBoundary(point, data.site)) warnings.push(`${label} is outside the site boundary.`);
   }
-  if (type === ANTENNA_TYPES.INVERTED_V && drop >= leg) {
+  if (sloped && unrealizable) {
     warnings.push('The selected vertical drop exceeds the available wire-leg length. This geometry has no physical solution.');
+  }
+  if (shaped && shape.unrealizable) {
+    warnings.push(`The ${type.toLowerCase()} is ${shape.height.toFixed(1)} ft tall, so its top support needs to be at least ${shape.need_ft.toFixed(0)} ft.`);
+  }
+  if (type === ANTENNA_TYPES.HLOOP) {
+    const half = shape.width / 2;
+    const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => ({
+      x: data.feedpoint.x + east * a * half + north * b * half,
+      y: data.feedpoint.y + north * a * half - east * b * half,
+    }));
+    if (corners.some((point) => !pointInsideBoundary(point, data.site))) warnings.push('A loop corner is outside the site boundary.');
   }
   if (type === ANTENNA_TYPES.EFHW && Math.abs(data.feedpoint_height_ft - data.endpoint_height_ft) >= totalWire) {
     warnings.push('The selected height difference exceeds the available end-fed wire length.');
   }
-  if (type === ANTENNA_TYPES.INVERTED_V && apex > 0 && apex < 90) {
+  if (sloped && apex > 0 && apex < 90) {
     warnings.push('The inverted-V included apex angle is below 90 degrees.');
   }
-  const effectiveEnd = (type === ANTENNA_TYPES.DIPOLE || beam) ? data.feedpoint_height_ft : data.endpoint_height_ft;
+  let effectiveEnd = (type === ANTENNA_TYPES.DIPOLE || beam || type === ANTENNA_TYPES.HLOOP) ? data.feedpoint_height_ft : data.endpoint_height_ft;
+  if (shaped && type !== ANTENNA_TYPES.HLOOP) effectiveEnd = shape.base;
   if (!verticalFamily && effectiveEnd < 7) {
     warnings.push('An antenna endpoint is below the suggested 7 ft public-clearance threshold.');
   }
   if (beam && alignmentError > 20) {
     warnings.push(`The boom is ${alignmentError.toFixed(0)}° off the target — a beam only pays for itself when it is pointed.`);
-  } else if (!verticalFamily && alignmentError > 25) {
+  } else if (!omni && alignmentError > 25) {
     warnings.push("The target is poorly aligned with the wire's estimated broadside direction.");
   }
   if (totalLoss >= 1.5) {
@@ -298,12 +537,28 @@ function calculateDeployment(data) {
 
   const radialLength = type === ANTENNA_TYPES.VERTICAL
     ? (data.radial_length_ft > 0 ? data.radial_length_ft : totalWire) : 0;
+  const ground = groundFor(data);
+  const radiatorHeight = radiatorHeightFt(data, totalWire, shape);
+  let groundLossOhms = 0;
+  let groundEfficiency = null;
+  if (type === ANTENNA_TYPES.VERTICAL) {
+    groundLossOhms = verticalGroundLossOhms(data, radialLength);
+    groundEfficiency = (36 / (36 + groundLossOhms)) * 100;
+    if (groundEfficiency < 60) {
+      warnings.push(`Ground loss eats about ${(-10 * Math.log10(groundEfficiency / 100)).toFixed(1)} dB of this vertical's signal. More or longer radials, or raising it on elevated radials, wins it back.`);
+    }
+  }
+  const linkTable = type === ANTENNA_TYPES.LINKED
+    ? LINK_BANDS.filter(([, mhz]) => mhz > data.frequency_mhz * 1.05).map(([band, mhz]) => ({
+      band, frequency_mhz: mhz, from_centre_ft: (dipoleLengthFt(mhz) * wireLengthFactor({ ...data, frequency_mhz: mhz })) / 2,
+    }))
+    : [];
 
   return {
     total_wire_length_ft: totalWire,
     leg_length_ft: leg,
     horizontal_leg_ft: horizontalLeg,
-    physical_span_ft: horizontalLeg * (twoLegged ? 2 : 1),
+    physical_span_ft: shaped ? shape.width : (sloped ? horizontalA + horizontalB : horizontalLeg * (twoLegged ? 2 : 1)),
     endpoint_a: endA,
     endpoint_b: endB,
     broadside_bearings_deg: broadside,
@@ -318,8 +573,21 @@ function calculateDeployment(data) {
     efficiency_percent: efficiency,
     boom_length_ft: boomFt,
     element_azimuth_deg: elementAzimuth,
-    radiator_height_ft: radiatorHeightFt(data, totalWire),
-    takeoff_angle_deg: takeoffAngleDeg(type, radiatorHeightFt(data, totalWire), data.frequency_mhz, data.tx_antenna_gain_dbi),
+    radiator_height_ft: radiatorHeight,
+    takeoff_angle_deg: takeoffAngleDeg(type, radiatorHeight, data.frequency_mhz, data.tx_antenna_gain_dbi, ground),
+    leg_a_ft: legA,
+    leg_b_ft: legB,
+    shape,
+    is_shaped: shaped,
+    is_sloped: sloped,
+    wire_factor: wireFactor,
+    classic_length_ft: wireFactor > 0 ? totalWire / wireFactor : totalWire,
+    ground_type: data.ground_type || 'Average soil',
+    ground_loss_ohms: groundLossOhms,
+    ground_efficiency_percent: groundEfficiency,
+    ground_loss_db: groundEfficiency ? -10 * Math.log10(groundEfficiency / 100) : 0,
+    match_ratio: matchRatioFor(data),
+    link_table: linkTable,
     estimated_gain_dbi: spec.gain,
     gain_dbi: Number.isFinite(data.tx_antenna_gain_dbi) ? data.tx_antenna_gain_dbi : spec.gain,
     beamwidth_deg: beamwidthFor(type, data.tx_antenna_gain_dbi),
@@ -327,6 +595,7 @@ function calculateDeployment(data) {
     radial_count: type === ANTENNA_TYPES.VERTICAL ? Math.max(0, data.radial_count) : 0,
     radial_length_ft: radialLength,
     is_omnidirectional: verticalFamily,
+    is_omni_pattern: omni,
     unrealizable,
     warnings,
   };
@@ -391,7 +660,7 @@ function beamwidthFor(antennaType, gainDbi) {
 
 function azimuthRelativeGainDb(antennaType, wireAzimuthDeg, bearingDeg, gainDbi) {
   const spec = specFor(antennaType);
-  if (spec.family === 'vertical') return 0;
+  if (spec.family === 'vertical' || spec.family === 'omni') return 0;
   const offset = angularDifference(bearingDeg, wireAzimuthDeg);
   const ratio = gainRatio(antennaType, gainDbi);
   if (spec.family === 'beam') {
@@ -413,26 +682,31 @@ function azimuthRelativeGainDb(antennaType, wireAzimuthDeg, bearingDeg, gainDbi)
 /* Elevation pattern including the ground-reflection lobe, which is what
    actually decides take-off angle. Perfect-ground image theory: horizontal
    antennas take the sine factor, verticals the cosine. */
-function elevationFieldAt(antennaType, heightFt, frequencyMhz, elevationDeg, sharpness) {
+function elevationFieldAt(antennaType, heightFt, frequencyMhz, elevationDeg, sharpness, ground) {
   const spec = specFor(antennaType);
   const alpha = (elevationDeg * Math.PI) / 180;
   const squash = Number.isFinite(sharpness) && sharpness > 0 ? Math.cos(alpha) ** sharpness : 1;
   const wavelengthM = 299.792458 / Math.max(frequencyMhz, 0.001);
   const heightLambda = (heightFt * FEET_TO_METERS) / wavelengthM;
   const phase = 2 * Math.PI * heightLambda * Math.sin(alpha);
+  const g = ground || GROUND_TYPES['Perfect ground'];
+  const [rr, ri] = groundReflection(alpha, frequencyMhz, g, spec.polarization);
+  // direct ray plus the reflected one, delayed by twice the height
+  const array = Math.hypot(1 + rr * Math.cos(2 * phase) + ri * Math.sin(2 * phase),
+    ri * Math.cos(2 * phase) - rr * Math.sin(2 * phase));
   if (spec.polarization === 'V') {
     const cosAlpha = Math.cos(alpha);
     const element = Math.abs(cosAlpha) < 1e-6
       ? 0
       : Math.abs(Math.cos((Math.PI / 2) * Math.sin(alpha)) / cosAlpha);
-    return element * squash * 2 * Math.abs(Math.cos(phase));
+    return element * squash * array;
   }
-  return squash * 2 * Math.abs(Math.sin(phase));
+  return squash * array;
 }
 
 /* Solve for the elevation squash exponent that turns the stock pattern into
    one with the requested extra directivity. Numeric, so it stays honest. */
-function elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi) {
+function elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi, ground) {
   const spec = specFor(antennaType);
   if (spec.family !== 'vertical') return 0;
   const wanted = gainRatio(antennaType, gainDbi);
@@ -441,7 +715,7 @@ function elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi) {
     let peak = 0;
     const field = [];
     for (let deg = 0; deg <= 90; deg += 1) {
-      const value = elevationFieldAt(antennaType, heightFt, frequencyMhz, deg, sharpness);
+      const value = elevationFieldAt(antennaType, heightFt, frequencyMhz, deg, sharpness, ground);
       peak = Math.max(peak, value);
       field.push(value);
     }
@@ -463,12 +737,12 @@ function elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi) {
   return (low + high) / 2;
 }
 
-function elevationPattern(antennaType, heightFt, frequencyMhz, stepDeg = 1, gainDbi) {
-  const sharpness = elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi);
+function elevationPattern(antennaType, heightFt, frequencyMhz, stepDeg = 1, gainDbi, ground) {
+  const sharpness = elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi, ground);
   const samples = [];
   let peak = 0;
   for (let elevation = 0; elevation <= 90; elevation += stepDeg) {
-    const field = elevationFieldAt(antennaType, heightFt, frequencyMhz, elevation, sharpness);
+    const field = elevationFieldAt(antennaType, heightFt, frequencyMhz, elevation, sharpness, ground);
     peak = Math.max(peak, field);
     samples.push({ elevation_deg: elevation, field });
   }
@@ -484,13 +758,13 @@ function elevationPattern(antennaType, heightFt, frequencyMhz, stepDeg = 1, gain
    happens to favour and the answer jumps around with height. Take-off angle
    conventionally means the lowest lobe, the one that works DX, so find the peak
    and then return the first lobe that reaches it. */
-function takeoffAngleDeg(antennaType, heightFt, frequencyMhz, gainDbi) {
-  const sharpness = elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi);
+function takeoffAngleDeg(antennaType, heightFt, frequencyMhz, gainDbi, ground) {
+  const sharpness = elevationSharpnessFor(antennaType, heightFt, frequencyMhz, gainDbi, ground);
   const step = 0.25;
   const field = [];
   let peak = 0;
   for (let elevation = 0; elevation <= 90 + 1e-9; elevation += step) {
-    const value = elevationFieldAt(antennaType, heightFt, frequencyMhz, elevation, sharpness);
+    const value = elevationFieldAt(antennaType, heightFt, frequencyMhz, elevation, sharpness, ground);
     field.push({ elevation, value });
     if (value > peak) peak = value;
   }
@@ -507,7 +781,11 @@ function takeoffAngleDeg(antennaType, heightFt, frequencyMhz, gainDbi) {
 
 /* Height of the radiating centre above ground, which is what the ground
    reflection is referenced to. */
-function radiatorHeightFt(plan, totalWireFt) {
+function radiatorHeightFt(plan, totalWireFt, shape) {
+  if (shape && Number.isFinite(shape.radiator_height_ft)) return shape.radiator_height_ft;
+  if ([ANTENNA_TYPES.OCF, ANTENNA_TYPES.DOUBLET, ANTENNA_TYPES.LINKED].includes(plan.antenna_type)) {
+    return plan.feedpoint_height_ft * 0.7 + plan.endpoint_height_ft * 0.3;
+  }
   if (plan.antenna_type === ANTENNA_TYPES.VERTICAL) {
     return plan.feedpoint_height_ft + (totalWireFt || 0) / 2;
   }
@@ -856,12 +1134,21 @@ function importTouchstone(fileName, text) {
     while (tokens.length >= perRecord) {
       const record = tokens.splice(0, perRecord);
       let magnitude;
-      if (format === 'RI') magnitude = Math.hypot(record[1], record[2]);
-      else if (format === 'MA') magnitude = Math.abs(record[1]);
-      else magnitude = 10 ** (record[1] / 20);
+      let re;
+      let im;
+      if (format === 'RI') {
+        magnitude = Math.hypot(record[1], record[2]);
+        re = record[1]; im = record[2];
+      } else {
+        magnitude = format === 'MA' ? Math.abs(record[1]) : 10 ** (record[1] / 20);
+        const angle = (record[2] * Math.PI) / 180;
+        re = magnitude * Math.cos(angle); im = magnitude * Math.sin(angle);
+      }
       magnitude = Math.max(0, magnitude);
       records.push({
         frequency_mhz: record[0] * scale,
+        s11_re: re,
+        s11_im: im,
         s11_magnitude: magnitude,
         return_loss_db: -20 * Math.log10(Math.max(magnitude, 1e-12)),
         swr: magnitude < 1 ? (1 + magnitude) / Math.max(1e-9, 1 - magnitude) : 999,
@@ -880,6 +1167,14 @@ const CLASSIC_EQUIVALENT = {
   '2-element Yagi': 'Horizontal dipole',
   '3-element Yagi': 'Horizontal dipole',
   'Moxon rectangle': 'Horizontal dipole',
+  '4-element Yagi': 'Horizontal dipole',
+  'Off-centre-fed dipole': 'Inverted-V',
+  'Doublet (ladder line)': 'Inverted-V',
+  'Linked dipole': 'Inverted-V',
+  'Delta loop': 'Horizontal dipole',
+  'Horizontal loop': 'Horizontal dipole',
+  'Half-square': 'Quarter-wave vertical',
+  'Hentenna': 'Horizontal dipole',
 };
 
 function planFromProjectFile(raw) {
@@ -907,6 +1202,11 @@ function planFromProjectFile(raw) {
     plan[key] = num(raw[key], plan[key]);
   }
   plan.cable_name = CABLES[raw.cable_name] ? raw.cable_name : plan.cable_name;
+  if (WIRE_MATERIALS[raw.wire_material]) plan.wire_material = raw.wire_material;
+  if (WIRE_GAUGES[raw.wire_gauge]) plan.wire_gauge = raw.wire_gauge;
+  if (INSULATIONS[raw.insulation]) plan.insulation = raw.insulation;
+  if (GROUND_TYPES[raw.ground_type]) plan.ground_type = raw.ground_type;
+  for (const key of ['insulation_thickness_mm', 'doublet_length_ft', 'match_ratio']) plan[key] = num(raw[key], plan[key]);
   plan.propagation_model = raw.propagation_model || plan.propagation_model;
   plan.geographic_path_enabled = Boolean(raw.geographic_path_enabled);
   plan.terrain_source = raw.terrain_source || '';
@@ -923,6 +1223,7 @@ function planFromProjectFile(raw) {
     bearing_deg: Number(p.bearing_deg), relative_gain_db: Number(p.relative_gain_db),
   }));
   plan.network_data = (raw.network_data || []).map((p) => ({
+    ...(Number.isFinite(Number(p.s11_re)) && p.s11_re !== undefined ? { s11_re: Number(p.s11_re), s11_im: Number(p.s11_im) } : {}),
     frequency_mhz: Number(p.frequency_mhz),
     s11_magnitude: Number(p.s11_magnitude),
     return_loss_db: Number(p.return_loss_db),
@@ -978,6 +1279,7 @@ function planToProjectFile(plan) {
     imported_pattern: plan.imported_pattern.map((p) => ({ bearing_deg: p.bearing_deg, relative_gain_db: p.relative_gain_db })),
     network_source: plan.network_source,
     network_data: plan.network_data.map((p) => ({
+      ...(Number.isFinite(p.s11_re) ? { s11_re: p.s11_re, s11_im: p.s11_im } : {}),
       frequency_mhz: p.frequency_mhz,
       s11_magnitude: p.s11_magnitude,
       return_loss_db: p.return_loss_db,
@@ -988,6 +1290,13 @@ function planToProjectFile(plan) {
     tx_longitude_deg: plan.tx_longitude_deg,
     rx_latitude_deg: plan.rx_latitude_deg,
     rx_longitude_deg: plan.rx_longitude_deg,
+    wire_material: plan.wire_material,
+    wire_gauge: plan.wire_gauge,
+    insulation: plan.insulation,
+    insulation_thickness_mm: plan.insulation_thickness_mm,
+    ground_type: plan.ground_type,
+    doublet_length_ft: plan.doublet_length_ft,
+    match_ratio: plan.match_ratio,
     itm_climate: 5,
     itm_refractivity_n: 301,
     itm_ground_permittivity: 15,
@@ -1357,5 +1666,8 @@ window.AntennaEngine = { FEET_TO_METERS, SPEED_OF_LIGHT_M_S, EARTH_RADIUS_KM, AN
   saveTile, listTiles, loadTiles, deleteTile, nearestNetworkPoint, resonanceOf, importTrackXml, profileFromTrack, fillProfileGaps,
   ANTENNA_SPECS, specFor, estimatedGainDbi, isBeam, isVerticalFamily, recommendedAzimuthFor,
   elevationFieldAt, elevationPattern, takeoffAngleDeg, radiatorHeightFt,
-  DEFAULT_OBJECT_HEIGHT_FT, objectHeightFt, gainRatio, beamwidthFor, elevationSharpnessFor };
+  DEFAULT_OBJECT_HEIGHT_FT, objectHeightFt, gainRatio, beamwidthFor, elevationSharpnessFor,
+  WIRE_MATERIALS, WIRE_GAUGES, INSULATIONS, GROUND_TYPES, MATCH_DEFAULT, CABLE_VELOCITY, LINK_BANDS,
+  wireDiameterM, insulationOf, wireLengthFactor, insulationInductancePerM, endEffectFactor, groundFor,
+  matchRatioFor, groundReflection, verticalGroundLossOhms, shapeFor, SHAPED_TYPES, SLOPED_TYPES };
 }());
