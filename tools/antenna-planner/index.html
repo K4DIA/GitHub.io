@@ -620,7 +620,7 @@ textarea.input { min-height: 90px; resize: vertical; }
   }
 </style>
 </helmet>
-<div ref="{{ rootRef }}" style="max-width: min(1140px, 100%); margin: 0 auto; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); display: flex; flex-direction: column;">
+<div ref="{{ rootRef }}" style="max-width: min(1600px, 100%); margin: 0 auto; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); display: flex; flex-direction: column;">
 
   <sc-if value="{{ isAndroid }}" hint-placeholder-val="{{ false }}">
     <div class="fp-noprint" style="position: sticky; top: 0; z-index: 20; background: var(--color-bg); padding: var(--space-3) var(--space-4) var(--space-2); display: flex; align-items: center; gap: var(--space-2);">
@@ -641,6 +641,7 @@ textarea.input { min-height: 90px; resize: vertical; }
         <div style="font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-accent-700); font-weight: 600;">Field Planner</div>
         <div style="display: flex; align-items: center; gap: var(--space-3);">
           <button class="fp-btn" sc-camel-on-click="{{ on.cycleTheme }}" style="white-space: nowrap; border: 1px solid var(--color-neutral-300); background: transparent; color: var(--color-neutral-800); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 13px; border-radius: 18px; min-height: 44px; cursor: pointer;">{{ themeLabel }}</button>
+          <button class="fp-btn" sc-camel-on-click="{{ on.printPlan }}" style="white-space: nowrap; border: 1px solid var(--color-accent-300); background: transparent; color: var(--color-accent-700); font-size: 0.95rem; padding: 8px 12px; border-radius: var(--radius-md); min-height: 44px; cursor: pointer;">Print full plan</button>
           <button class="fp-btn" sc-camel-on-click="{{ on.print }}" style="white-space: nowrap; border: 0; background: transparent; color: var(--color-accent-700); font-size: 0.95rem; padding: 8px 0; min-height: 44px; cursor: pointer;">Deployment card</button>
         </div>
       </div>
@@ -673,6 +674,18 @@ textarea.input { min-height: 90px; resize: vertical; }
 
         <div>
           <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: 0 0 var(--space-3);">Antenna</h2>
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px;">
+            <span style="font-size: 1rem;">Ready-made</span>
+            <sc-raw-select value="{{ presetValue }}" sc-camel-on-change="{{ on.preset }}" style="font-size: 1rem; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-accent-300); padding: 6px 0; max-width: 70%;">
+              <sc-for list="{{ presetOptions }}" as="o" hint-placeholder-count="4">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </label>
+          <sc-if value="{{ hasPreset }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size: 0.9rem; line-height: 1.45; color: var(--color-neutral-800); margin: var(--space-1) 0 var(--space-1);">{{ presetNote }}</p>
+            <p style="font-size: 0.8rem; line-height: 1.4; color: var(--color-neutral-700); margin: 0 0 var(--space-3);">Source: {{ presetSource }} Change any height, the frequency or the site freely; pick a type below to design your own instead.</p>
+          </sc-if>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-bottom: var(--space-4);">
             <sc-for list="{{ antennaOptions }}" as="option" hint-placeholder-count="4">
               <button class="fp-btn" sc-camel-on-click="{{ option.select }}" style="text-align: left; border: 1px solid {{ option.border }}; background: {{ option.fill }}; color: {{ option.ink }}; font-family: var(--font-body); font-size: 0.92rem; line-height: 1.25; padding: 12px; min-height: 62px; border-radius: var(--radius-md); cursor: pointer;">{{ option.label }}</button>
@@ -911,6 +924,9 @@ textarea.input { min-height: 90px; resize: vertical; }
           </div>
           <sc-if value="{{ hasModelError }}" hint-placeholder-val="{{ false }}">
             <p style="font-size: 0.95rem; line-height: 1.45; color: var(--color-accent-2-700); margin: 0 0 var(--space-3);">{{ modelError }}</p>
+            <sc-if value="{{ hasModelFix }}" hint-placeholder-val="{{ false }}">
+              <button class="fp-btn" sc-camel-on-click="{{ on.applyModelFix }}" style="border: 1px solid var(--color-accent-300); background: transparent; color: var(--color-accent-800); font-size: 0.95rem; padding: 13px 18px; border-radius: var(--radius-md); min-height: 48px; cursor: pointer; margin: 0 0 var(--space-3);">{{ modelFixLabel }}</button>
+            </sc-if>
           </sc-if>
           <sc-if value="{{ modelStale }}" hint-placeholder-val="{{ false }}">
             <p style="font-size: 0.95rem; font-style: italic; color: var(--color-accent-2-700); margin: 0 0 var(--space-3);">The plan has changed since this run. Run the model again.</p>
@@ -1120,7 +1136,13 @@ textarea.input { min-height: 90px; resize: vertical; }
           </div>
           <button class="fp-btn" sc-camel-on-click="{{ on.clearImports }}" style="margin-top: var(--space-3); border: 0; background: transparent; color: var(--color-accent-2-700); font-size: 0.95rem; padding: 12px 0; min-height: 44px; cursor: pointer; text-align: left;">Clear imported terrain, pattern and S-parameter data</button>
 
-          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: var(--space-6) 0 var(--space-1);">Terrain tiles</h2>
+          <h2 style="font-family: var(--font-heading); font-weight: 600; font-size: 1.5rem; margin: var(--space-6) 0 var(--space-1);">Terrain</h2>
+          <sc-if value="{{ stationOn }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size: 0.9rem; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">{{ stationNote }}</p>
+            <button class="fp-btn" sc-camel-on-click="{{ on.openDeploy }}" style="border: 0; background: var(--fp-cta-bg); color: var(--fp-cta-ink); font-size: 0.95rem; padding: 13px 18px; border-radius: var(--radius-md); min-height: 48px; cursor: pointer;">Get ready for another site</button>
+            <p style="font-size: 0.85rem; color: var(--color-neutral-700); margin: var(--space-2) 0 0; text-wrap: pretty;">Opens Before You Deploy: pick the spot on a map while you have Internet, and the station downloads its terrain, maps and forecast for the trip.</p>
+          </sc-if>
+          <sc-if value="{{ offStation }}" hint-placeholder-val="{{ true }}">
           <p style="font-size: 0.9rem; color: var(--color-neutral-700); margin: 0 0 var(--space-3); text-wrap: pretty;">{{ tileNote }}</p>
           <sc-if value="{{ hasTiles }}" hint-placeholder-val="{{ false }}">
             <div style="display: grid; gap: var(--space-1);">
@@ -1134,6 +1156,7 @@ textarea.input { min-height: 90px; resize: vertical; }
             </div>
           </sc-if>
           <button class="fp-btn" sc-camel-on-click="{{ on.addTiles }}" style="margin-top: var(--space-2); border: 1px solid var(--color-accent-300); background: transparent; color: var(--color-accent-800); font-size: 0.95rem; padding: 13px 18px; border-radius: var(--radius-md); min-height: 48px; cursor: pointer;">Add SRTM tiles</button>
+          </sc-if>
         </div>
       </div>
     </sc-if>
@@ -1271,7 +1294,7 @@ class Component extends DCLogic {
       network_data: [], network_source: '',
       tiles: [], tilesPersist: true, mast: null, heading: null, compass: 'idle',
       wire_material: 'Copper', wire_gauge: '14 AWG', insulation: 'Bare', ground_type: 'Average soil', match_ratio: '0',
-      model: null, modelBusy: false, modelError: '', modelKey: '', sliceEl: '15', sliceAz: '90', viewTick: 0,
+      station: null, stationBusy: false, preset: null, model: null, modelBusy: false, modelError: '', modelKey: '', sliceEl: '15', sliceAz: '90', viewTick: 0,
       f: {
         frequency_mhz: '7.2', target_bearing_deg: '90', wire_azimuth_deg: '0',
         feedpoint_height_ft: '30', endpoint_height_ft: '8',
@@ -1317,6 +1340,104 @@ class Component extends DCLogic {
     });
     window.addEventListener('resize', this.onResize);
     this.refreshTiles();
+    /* On a STATIO station the server keeps 3DEP terrain itself, so the
+       planner reads from it instead of asking for SRTM files. */
+    window.__k4SyncTerrain = () => { this._terrainKey = null; this.syncTerrain(); };
+    window.__k4SetTx = (lat, lon) => this.setState((s) => ({ f: { ...s.f, tx_lat: lat.toFixed(5), tx_lon: lon.toFixed(5) } }));
+    /* The terrain map aims the plan: a bearing alone from dragging the line,
+       or a bearing and a far end for the Path tab from a click. */
+    window.__k4SetTarget = (bearing, lat, lon) => this.setState((s) => ({ f: { ...s.f,
+      target_bearing_deg: (((bearing % 360) + 360) % 360).toFixed(1),
+      // turn the antenna to the new target too, as the Align button does
+      wire_azimuth_deg: String(this.E.recommendedAzimuthFor(s.antenna_type, (((bearing % 360) + 360) % 360))),
+      ...(lat != null && lon != null ? { rx_lat: lat.toFixed(5), rx_lon: lon.toFixed(5) } : {}) } }));
+    this.refreshStation();
+  }
+
+  refreshStation() {
+    Promise.all([
+      fetch('/api/terrain/store', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/terrain/home', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([store, home]) => {
+      if (store && store.resolutions) {
+        this.setState({ station: { ...store, home } });
+        window.__k4Station = true;
+        document.body.classList.add('k4-station');
+        if (window.TerrainUI && window.TerrainUI.autoLoad && document.querySelector('.k4t') && document.querySelector('.k4t').offsetParent) window.TerrainUI.autoLoad();
+      }
+    }).catch(() => { /* not on a station: the website copy */ });
+  }
+
+  openDeploy() {
+    window.open('/tools/deploy/index.html', '_blank');
+  }
+
+  /* Terrain along the path from the station's own store. Tiles the path
+     crosses that are not held yet come from USGS once and stay on disk. */
+  async stationProfile() {
+    const plan = this.buildPlan();
+    const unset = (a, b) => a === 0 && b === 0;
+    if (unset(plan.tx_latitude_deg, plan.tx_longitude_deg) || unset(plan.rx_latitude_deg, plan.rx_longitude_deg)) {
+      this.say('Set the TX and RX coordinates above first. "Use my location as TX" fills in TX.');
+      return;
+    }
+    if (this.state.stationBusy) return;
+    this.setState({ stationBusy: true });
+    this.say('Reading the terrain along the path from the station…');
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      const r = await fetch('/api/terrain/profile', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tx_lat: plan.tx_latitude_deg, tx_lon: plan.tx_longitude_deg,
+          rx_lat: plan.rx_latitude_deg, rx_lon: plan.rx_longitude_deg, n: 600,
+        }),
+      });
+      const start = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(start.error || `the station answered ${r.status}`);
+      let j = null;
+      for (let i = 0; i < 900; i += 1) {
+        await wait(i < 5 ? 400 : 1000);
+        const q = await fetch(`/api/terrain/profile/${start.job}`, { cache: 'no-store' });
+        j = await q.json();
+        if (j.stage === 'fetch') {
+          this.say(`Downloading terrain from USGS for this path, tile ${j.done + 1} of ${j.total}. The station keeps it, so next time is instant and works offline.`);
+        }
+        if (j.stage === 'done' || j.stage === 'error') break;
+      }
+      if (!j || j.stage !== 'done') throw new Error(j && j.error ? j.error : 'the station took too long');
+      const raw = j.profile.map((p) => p.elevation_m);
+      const known = raw.map((v, i) => [i, v]).filter((p) => p[1] != null);
+      if (known.length < 2) {
+        throw new Error(j.fetch_error
+          ? `USGS did not answer (${j.fetch_error}) and the station holds no terrain along this path yet`
+          : 'the station holds no terrain along this path, and it is outside USGS coverage');
+      }
+      // fill any short gaps by straight lines between known points
+      const filled = raw.slice();
+      for (let k = 0; k < known.length - 1; k += 1) {
+        const [i0, v0] = known[k]; const [i1, v1] = known[k + 1];
+        for (let i = i0 + 1; i < i1; i += 1) filled[i] = v0 + ((v1 - v0) * (i - i0)) / (i1 - i0);
+      }
+      for (let i = 0; i < known[0][0]; i += 1) filled[i] = known[0][1];
+      for (let i = known[known.length - 1][0] + 1; i < filled.length; i += 1) filled[i] = known[known.length - 1][1];
+      const profile = j.profile.map((p, i) => ({ distance_km: p.distance_km, elevation_m: filled[i] }));
+      const gapNote = j.holes
+        ? ` ${j.holes} of ${raw.length} points had no data and were bridged${j.fetch_error ? ' because USGS did not answer. Try again when you have Internet' : ''}.`
+        : '';
+      this.setState((s) => ({
+        terrain_profile: profile,
+        terrain_source: `Station terrain, ${j.source}`,
+        propagation_model: 'Terrain + knife-edge',
+        f: { ...s.f, remote_distance_km: profile[profile.length - 1].distance_km.toFixed(3) },
+        status: `Built a ${profile.length}-point profile from the station's terrain (${j.source}).${gapNote}`,
+        stationBusy: false,
+      }));
+      this.refreshStation();
+    } catch (error) {
+      this.setState({ stationBusy: false });
+      this.say(`No terrain for this path: ${error.message}. If you are offline, the station can only use ground it already holds. While you have Internet, use "Get ready for another site" to download an area. Outside the US, use SRTM tiles from a computer.`);
+    }
   }
 
   componentWillUnmount() {
@@ -1324,7 +1445,23 @@ class Component extends DCLogic {
     clearTimeout(this.sessionTimer);
   }
 
-  componentDidUpdate() { this.applyTheme(); this.drawAll(); this.rememberSession(); }
+  componentDidUpdate() { this.applyTheme(); this.drawAll(); this.rememberSession(); this.syncTerrain(); }
+
+  /* Keep the terrain map in step with the plan: a bearing or a far end set
+     anywhere (Setup, Path, a loaded plan) moves the map's line and marker. */
+  syncTerrain() {
+    const f = this.state.f;
+    const key = [f.target_bearing_deg, f.tx_lat, f.tx_lon, f.rx_lat, f.rx_lon].join('|');
+    if (key === this._terrainKey) return;
+    this._terrainKey = key;
+    const st = window.__k4PlannerState;
+    if (st) {
+      const b = Number(f.target_bearing_deg);
+      if (Number.isFinite(b)) st.target_bearing_deg = b;
+      if (Number(f.tx_lat) || Number(f.tx_lon)) { st.tx_lat = Number(f.tx_lat); st.tx_lon = Number(f.tx_lon); }
+    }
+    if (window.TerrainUI && window.TerrainUI.syncTarget) window.TerrainUI.syncTarget(Number(f.rx_lat), Number(f.rx_lon));
+  }
 
   /* The working plan is kept in local storage so closing the tab mid-setup
      does not cost the plan. Saving a .pap.json is still the durable copy. */
@@ -1400,6 +1537,13 @@ class Component extends DCLogic {
       this.setField('wire_azimuth_deg', String(this.E.recommendedAzimuthFor(this.state.antenna_type, target)));
     };
     on.print = () => window.print();
+    on.printPlan = () => this.printPlan();
+    on.preset = (event) => this.choosePreset(event.target.value);
+    on.applyModelFix = () => {
+      const fix = this.state.modelFix;
+      if (!fix) return;
+      this.setState((s) => ({ f: { ...s.f, ...fix.patch }, modelFix: null, modelError: '' }), () => this.runModel());
+    };
     on.cycleTheme = () => {
       const order = ['paper', 'sun', 'night'];
       this.setState((s) => ({ theme: order[(order.indexOf(s.theme) + 1) % order.length] }));
@@ -1408,6 +1552,7 @@ class Component extends DCLogic {
     on.openPlan = () => this.pickFile('plan', '.json,.pap.json,application/json');
     on.useMyLocation = () => this.useMyLocation();
     on.addTiles = () => this.pickFile('tiles', '.hgt', true);
+    on.openDeploy = () => this.openDeploy();
     on.enableCompass = () => this.enableCompass();
     on.recordMast = () => this.recordMast();
     on.applyGeographic = () => this.applyGeographic();
@@ -1479,7 +1624,7 @@ class Component extends DCLogic {
       swr_at_antenna: this.n('swr_at_antenna', 1.5, 1, 20),
       connector_loss_db: this.n('connector_loss_db', 0.1, 0, 10),
       site_objects: s.site_objects,
-      radial_count: Math.round(this.n('radial_count', 16, 2, 120)),
+      radial_count: Math.round(this.n('radial_count', 16, 1, 120)),
       radial_length_ft: this.n('radial_length_ft', 0, 0, 1000),
       // clamped away from zero: the desktop build crashed when this reached 0
       remote_distance_km: this.n('remote_distance_km', 50, 0.001, 40000),
@@ -1506,6 +1651,7 @@ class Component extends DCLogic {
       ground_type: s.ground_type,
       doublet_length_ft: this.n('doublet_length_ft', 88, 5, 2000),
       match_ratio: Number(s.match_ratio) || 0,
+      preset: s.preset || null,
     };
   }
 
@@ -1823,7 +1969,7 @@ class Component extends DCLogic {
       network_data: plan.network_data, network_source: plan.network_source,
       wire_material: plan.wire_material || 'Copper', wire_gauge: plan.wire_gauge || '14 AWG',
       insulation: plan.insulation || 'Bare', ground_type: plan.ground_type || 'Average soil',
-      match_ratio: String(plan.match_ratio || 0), model: null, modelError: '',
+      match_ratio: String(plan.match_ratio || 0), model: null, modelError: '', preset: plan.preset || null,
       status: options.restored ? '' : `Opened ${fileName}.`,
       f: {
         frequency_mhz: String(plan.frequency_mhz),
@@ -1951,21 +2097,94 @@ class Component extends DCLogic {
     return JSON.stringify(keep);
   }
 
+  /* The antenna can't hang at these heights (a loop taller than its top
+     support, legs shorter than the drop to the ends). Say which number is
+     wrong and offer the height that works, then model it. */
+  /* Load a ready-made antenna: its type, wire, matching unit and the heights
+     its maker gives. The frequency stays unless it's outside the product's
+     range. Everything stays editable afterwards. */
+  choosePreset(id) {
+    const P = this.E.PRESETS[id];
+    if (!P) { this.setState({ preset: null }); return; }
+    this.setState((prev) => {
+      const f = { ...prev.f };
+      const mhz = Number(f.frequency_mhz);
+      if (P.range && !(mhz >= P.range[0] && mhz <= P.range[1])) f.frequency_mhz = String(Math.max(P.range[0], Math.min(P.range[1], 7.2)));
+      if (P.feed_ft != null) f.feedpoint_height_ft = String(P.feed_ft);
+      if (P.end_ft != null) f.endpoint_height_ft = String(P.end_ft);
+      if (P.radials) { f.radial_count = String(P.radials.count); f.radial_length_ft = String(P.radials.length_ft); }
+      else if (P.type === 'Quarter-wave vertical') { f.radial_count = '16'; f.radial_length_ft = '0'; }
+      f.tx_antenna_gain_dbi = this.E.estimatedGainDbi(P.type).toFixed(2);
+      f.wire_azimuth_deg = String(this.E.recommendedAzimuthFor(P.type, Number(prev.f.target_bearing_deg) || 90));
+      return { preset: id, antenna_type: P.type, match_ratio: P.match ? String(P.match) : '0', wire_gauge: P.gauge || prev.wire_gauge,
+        f, model: null, modelError: '', modelFix: null, status: `Loaded the ${P.maker} ${P.name}.` };
+    });
+  }
+
+  explainUnbuildable(plan, result) {
+    const feed = plan.feedpoint_height_ft, ends = plan.endpoint_height_ft;
+    const said = (result.warnings || []).find((w) => /top support needs|vertical drop|no physical solution/i.test(typeof w === 'string' ? w : (w.text || '')));
+    let text = typeof said === 'string' ? said : (said && said.text) || '';
+    let fix = null;
+    const need = text.match(/at least (\d+) ft/);
+    if (need) {
+      const ft = Number(need[1]);
+      fix = { label: `Raise the top support to ${ft} ft and run the model`, patch: { feedpoint_height_ft: String(ft) } };
+      text = `${text} Your feed height on Setup is ${feed.toFixed(0)} ft.`;
+    } else {
+      const leg = Math.min(result.leg_a_ft || Infinity, result.leg_b_ft || Infinity, result.total_wire_length_ft || Infinity);
+      if (Number.isFinite(leg)) {
+        const end = Math.max(0, Math.ceil(feed - leg * 0.7));
+        if (feed - end < leg) fix = { label: `Set the ends to ${end} ft and run the model`, patch: { endpoint_height_ft: String(end) } };
+        text = `The ends are ${(feed - ends).toFixed(0)} ft below the ${feed.toFixed(0)} ft feed, but each leg is only ${leg.toFixed(0)} ft of wire, so it can't reach. Raise the end height on Setup, or lower the feed.`;
+      }
+    }
+    this.setState({ modelError: `Nothing to model yet: ${text || 'this antenna has no physical shape at these heights.'}`, modelFix: fix });
+  }
+
   async runModel() {
     const M = window.AntennaModel;
     if (!M || this.state.modelBusy) return;
     const plan = this.buildPlan();
     let result;
     try { result = this.E.calculateDeployment(plan); } catch (error) { this.setState({ modelError: error.message }); return; }
-    if (result.unrealizable) { this.setState({ modelError: 'This geometry has no physical solution at these heights, so there is nothing to model.' }); return; }
-    const deck = M.necDeck(this.E, plan, result);
-    this.setState({ modelBusy: true, modelError: '' });
+    if (result.unrealizable) { this.explainUnbuildable(plan, result); return; }
+    this.setState({ modelBusy: true, modelError: '', modelFix: null });
     try {
+      let coilUh = 0;
+      const lr = result.loaded_row;
+      if (lr && lr.coils) {
+        // Trim the coils until the dipole resonates where the maker's table says.
+        const pr = this.E.PRESETS[plan.preset];
+        coilUh = M.estimateCoilUh(lr.fc, pr.loaded.arm_in / 12, (lr.wl + lr.wr) / 24);
+        for (let i = 0; i < 3; i += 1) {
+          const p2 = { ...plan, frequency_mhz: lr.fc, coil_uH: coilUh };
+          const r2 = this.E.calculateDeployment(p2);
+          const d2 = M.necDeck(this.E, p2, r2);
+          const a2 = M.analyse(this.E, p2, r2, M.parseNec(await M.runOnStation(d2.text)));
+          const x = a2.at.x;
+          if (Math.abs(x) < 2) break;
+          coilUh = Math.max(0.1, coilUh - (x / 2) / (2 * Math.PI * lr.fc));
+        }
+        plan.coil_uH = coilUh;
+      } else if (result.base_coil) {
+        // Base-loaded whip: set the coil for resonance here, as tuning the whip would.
+        coilUh = M.estimateCoilUh(plan.frequency_mhz, 0, result.total_wire_length_ft);
+        for (let i = 0; i < 4; i += 1) {
+          const p2 = { ...plan, coil_uH: coilUh };
+          const d2 = M.necDeck(this.E, p2, result);
+          const a2 = M.analyse(this.E, p2, result, M.parseNec(await M.runOnStation(d2.text)));
+          if (Math.abs(a2.at.x) < 2) break;
+          coilUh = Math.max(0.1, coilUh - a2.at.x / (2 * Math.PI * plan.frequency_mhz));
+        }
+        plan.coil_uH = coilUh;
+      }
+      const deck = M.necDeck(this.E, plan, result);
       const output = await M.runOnStation(deck.text);
       const parsed = M.parseNec(output);
       const analysis = M.analyse(this.E, plan, result, parsed);
       this.setState({
-        model: { ...analysis, wires: deck.geo.wires, source: deck.geo.source, hasGround: deck.hasGround, deck: deck.text, type: plan.antenna_type, f0: plan.frequency_mhz, total_ft: result.total_wire_length_ft },
+        model: { ...analysis, coil_uH: coilUh, coil_fc: lr ? lr.fc : plan.frequency_mhz, coil_single: !lr, wires: deck.geo.wires, source: deck.geo.source, hasGround: deck.hasGround, deck: deck.text, type: plan.antenna_type, f0: plan.frequency_mhz, total_ft: result.total_wire_length_ft },
         modelKey: this.modelSignature(plan), modelBusy: false,
         sliceEl: String(Math.max(0, Math.min(85, Math.round((analysis.peak ? analysis.peak.elevation_deg : 15) / 5) * 5))),
         sliceAz: String(analysis.peak ? Math.round(analysis.peak.bearing_deg / 5) * 5 % 360 : 90),
@@ -2041,6 +2260,82 @@ class Component extends DCLogic {
     const deck = window.AntennaModel.necDeck(this.E, this._plan, this._result);
     window.AntennaModel.download(this.exportName('nec'), deck.text);
     this.say('NEC model saved. It opens in 4nec2, xnec2c, EZNEC and other NEC-2 programs.');
+  }
+
+  /* The whole plan on paper: every tab's numbers and every figure, in colour
+     on white. Figures are drawn by their tabs, so each tab is shown for a
+     moment and its canvases copied, in the Paper style whatever the screen
+     uses, then the screen goes back to how it was. */
+  async printPlan() {
+    if (this.printing) return;
+    this.printing = true;
+    const M = window.AntennaModel;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const set = (patch) => new Promise((r) => this.setState(patch, r));
+    const before = { tab: this.state.tab, theme: this.state.theme };
+    const PAPER = [[243, 238, 227]];          // the terrain view's paper margin
+    const grab = (name) => M.whitePng(this.refs2[name] && this.refs2[name].current);
+    const shots = {};
+    let terrainRows = [];
+    this.say('Building the printout. The tabs flip by for a few seconds.');
+    try {
+      if (this.state.theme !== 'paper') await set({ theme: 'paper' });
+      for (const tab of ['setup', 'site', 'signal', 'model', 'path']) {
+        await set({ tab });
+        await wait(tab === 'site' ? 900 : 400);
+        if (tab === 'site') {
+          shots.overhead = grab('overhead'); shots.elevation = grab('elevation');
+          if (window.TerrainPanel && window.TerrainPanel.state.grid) {
+            try { window.TerrainUI.redraw(); } catch (error) { /* hidden */ }
+            await wait(150);
+            shots.terrain = M.whitePng(document.querySelector('.k4t-map'), PAPER);
+            shots.skyline = M.whitePng(document.querySelector('.k4t-mask'));
+            terrainRows = [...document.querySelectorAll('.k4t-read .k4t-row')]
+              .map((r) => [r.children[0] ? r.children[0].textContent : '', r.children[1] ? r.children[1].textContent : '']);
+            shots.terrainNote = (document.querySelector('.k4t-status') || {}).textContent || '';
+          }
+        }
+        if (tab === 'signal') ['pattern', 'elevCut', 'coverage', 'sparam'].forEach((n) => { shots[n] = grab(n); });
+        if (tab === 'model') ['swr', 'smith', 'model3d', 'sliceAz', 'sliceEl', 'currents'].forEach((n) => { shots[n] = grab(n); });
+        if (tab === 'path') shots.profile = grab('terrain');
+      }
+      const v = this.renderVals();
+      const plan = this._plan;
+      const m = this.state.model;
+      const rows = (list) => (list || []).map((r) => [r.label, r.value]);
+      const sections = [
+        { title: 'Plan summary', rows: rows(v.cardRows) },
+        { title: 'Antenna', rows: [['Type', plan.antenna_type], ['Frequency', `${plan.frequency_mhz.toFixed(3)} MHz`],
+          ...rows(v.geometryRows).filter((r) => !(v.cardRows || []).some((c) => c.label === r[0]))] },
+        { title: 'Wire and ground', note: v.wireNote },
+        { title: 'Feed line', rows: rows(v.feedRows) },
+      ];
+      if (v.objectRows && v.objectRows.length) sections.push({ title: 'Site features', rows: v.objectRows.map((r) => [r.label || r.name || '', r.detail || r.value || '']) });
+      if (v.linkRows && v.linkRows.length) sections.push({ title: 'Link analysis', note: v.terrainNote, rows: rows(v.linkRows) });
+      if (terrainRows.length) sections.push({ title: 'Terrain around the site', note: shots.terrainNote, rows: terrainRows });
+      if (m) {
+        sections.push({ title: 'NEC model', rows: rows(v.modelRows) });
+        sections.push({ title: 'Feedpoint and radio end', note: v.tableNote, grid: { head: ['MHz', 'R ± jX antenna', 'SWR', 'R ± jX radio', 'SWR'], rows: v.modelTable.map((t) => [t.f, t.za, t.sa, t.zr, t.sr]) } });
+        sections.push({ title: 'Wires (feet from the feedpoint)', rows: rows(v.wireRows) });
+      }
+      if (v.warnings.length) sections.push({ title: 'Warnings', rows: v.warnings.map((w, i) => [String(i + 1), typeof w === 'string' ? w : (w.text || '')]) });
+      const images = [
+        { group: 'Site', items: [{ src: shots.overhead, caption: 'Overhead plan' }, { src: shots.elevation, caption: 'Side elevation' }] },
+        { group: 'Terrain', items: [{ src: shots.terrain, caption: 'Terrain around the site', wide: true }, { src: shots.skyline, caption: 'Skyline from the antenna', wide: true }] },
+        { group: 'Signal', items: [{ src: shots.pattern, caption: 'Azimuth pattern' }, { src: shots.elevCut, caption: 'Elevation pattern' }, { src: shots.coverage, caption: 'Coverage' }, { src: shots.sparam, caption: 'Measured S-parameters' }] },
+        { group: 'Model', note: m ? '' : 'The NEC model was not run for this plan.', items: [{ src: shots.swr, caption: 'SWR across the band' }, { src: shots.smith, caption: 'Smith chart' }, { src: shots.model3d, caption: '3D pattern and wire currents', wide: true }, { src: shots.sliceAz, caption: 'Azimuth slice' }, { src: shots.sliceEl, caption: 'Elevation slice' }, { src: shots.currents, caption: 'Currents along the wires', wide: true }] },
+        { group: 'Path', items: [{ src: shots.profile, caption: 'Terrain path', wide: true }] },
+      ];
+      if (!m) images[3].items = [];
+      const title = `${this.state.planName} · ${plan.antenna_type} · ${plan.frequency_mhz.toFixed(3)} MHz`;
+      M.printHtml(M.reportHtml(title, sections, images, `Printed ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC from the K4DIA Field Planner. Planning figures from analytical models${m ? ' and NEC-2' : ''}; real installations differ, so trim against an analyzer.`));
+      this.say('The full plan is open for printing. Choose Save as PDF in the print window for a file.');
+    } catch (error) {
+      this.say(`Could not build the printout: ${error.message}`);
+    } finally {
+      await set({ tab: before.tab, theme: before.theme });
+      this.printing = false;
+    }
   }
 
   exportReport() {
@@ -2978,6 +3273,17 @@ class Component extends DCLogic {
       matchOptions: [],
       wireNote: '', modelNote: '', modelButton: s.modelBusy ? 'Modelling…' : 'Run the model',
       hasModel: Boolean(s.model), hasModelError: Boolean(s.modelError), modelError: s.modelError,
+      ...(() => {
+        const P = this.E && s.preset ? this.E.PRESETS[s.preset] : null;
+        return {
+          presetValue: s.preset || '',
+          presetOptions: [{ value: '', label: 'None, I\'ll design my own' }].concat(this.E
+            ? Object.entries(this.E.PRESETS).map(([value, x]) => ({ value, label: `${x.maker}: ${x.name}` }))
+              .sort((a, b) => a.label.localeCompare(b.label)) : []),
+          hasPreset: Boolean(P), presetNote: P ? P.note : '', presetSource: P ? P.source : '',
+        };
+      })(),
+      hasModelFix: Boolean(s.modelFix), modelFixLabel: s.modelFix ? s.modelFix.label : '',
       modelStale: false, modelRows: [], modelTable: [], tableNote: '', smithNote: '',
       wireRows: [], exportActions: [], sliceEl: s.sliceEl, sliceAz: s.sliceAz,
       sliceElLabel: `${s.sliceEl}°`, sliceAzLabel: `${s.sliceAz}°`,
@@ -3076,7 +3382,9 @@ class Component extends DCLogic {
     if (result.shape) {
       const sh = result.shape;
       const shapeRows = {
-        'Delta loop': [['Each side', sh.width], ['Height of the triangle', sh.height], ['Bottom wire height', Math.max(0, sh.base)]],
+        'Delta loop': sh.inverted
+          ? [['Each whip', sh.leg], ['Top wire', sh.width], ['Height of the triangle', sh.height], ['Top wire height', sh.top]]
+          : [['Each side', sh.width], ['Height of the triangle', sh.height], ['Bottom wire height', Math.max(0, sh.base)]],
         'Horizontal loop': [['Each side', sh.width]],
         'Half-square': [['Top wire', sh.width], ['Each vertical', sh.height], ['Bottom of verticals', Math.max(0, sh.base)]],
         Hentenna: [['Frame height', sh.height], ['Frame width', sh.width], ['Feed bar above the bottom', sh.bar_ft], ['Bottom height', Math.max(0, sh.base)]],
@@ -3186,7 +3494,7 @@ class Component extends DCLogic {
       ...(plan.insulation !== 'Bare' ? [this.field('insulation_thickness_mm', 'Jacket wall (0 = typical)', 'mm', '0.05')] : []),
     ];
     if (result.is_shaped) antennaFields.splice(antennaFields.findIndex((x) => x.label === 'Not used'), 1);
-    if (result.is_shaped) antennaFields.forEach((x) => { if (x.label === 'Feed height') x.label = plan.antenna_type === 'Horizontal loop' ? 'Loop height' : 'Top support height'; });
+    if (result.is_shaped) antennaFields.forEach((x) => { if (x.label === 'Feed height') x.label = result.shape && result.shape.inverted ? 'Hub height' : (plan.antenna_type === 'Horizontal loop' ? 'Loop height' : 'Top support height'); });
 
     /* ---------- the model ---------- */
     const M = window.AntennaModel;
@@ -3207,8 +3515,12 @@ class Component extends DCLogic {
       );
       if (model.resonance) {
         const trim = model.resonance / model.f0;
+        if (model.coil_uH) modelRows.push({ label: model.coil_single ? 'Loading coil' : 'Each loading coil', value: `${model.coil_uH.toFixed(2)} µH (set to resonate at ${model.coil_fc} MHz${model.coil_single ? '' : ', as the guide says'})` });
         modelRows.push({ label: 'Resonant frequency', value: `${model.resonance.toFixed(3)} MHz` });
-        if (Math.abs(trim - 1) > 0.003 && model.type !== 'Doublet (ladder line)') {
+        const fixedPreset = (plan.preset && this.E.PRESETS[plan.preset] && this.E.PRESETS[plan.preset].type === plan.antenna_type ? this.E.PRESETS[plan.preset] : null);
+        if (fixedPreset && Math.abs(trim - 1) > 0.003) {
+          modelRows.push({ label: 'Trimming', value: `${fixedPreset.maker} sells this at a set length, so a tuner or the maker\'s adjustment covers the difference` });
+        } else if (Math.abs(trim - 1) > 0.003 && model.type !== 'Doublet (ladder line)') {
           modelRows.push({ label: trim > 1 ? 'Lengthen every wire by' : 'Shorten every wire by', value: `${(Math.abs(trim - 1) * 100).toFixed(1)}% (to ${(model.total_ft * trim).toFixed(1)} ft total)` });
         }
       } else {
@@ -3258,14 +3570,14 @@ class Component extends DCLogic {
       alignLabel: result.is_beam
         ? 'Point the boom at the target →'
         : (isVertical ? 'Vertical — no aiming needed' : 'Set broadside to target →'),
-      headerSummary: `${plan.antenna_type} · ${plan.frequency_mhz.toFixed(3)} MHz · target ${plan.target_bearing_deg.toFixed(0)}°`,
+      headerSummary: `${s.preset && this.E.PRESETS[s.preset] ? `${this.E.PRESETS[s.preset].maker} ${this.E.PRESETS[s.preset].name}` : plan.antenna_type} · ${plan.frequency_mhz.toFixed(3)} MHz · target ${plan.target_bearing_deg.toFixed(0)}°`,
       frequencyLabel: `${plan.frequency_mhz.toFixed(3)} MHz`,
       contourStepLabel: `${this._contourStep || 5} dB`,
       antennaOptions: Object.values(this.E.ANTENNA_TYPES).map((label) => ({
         label,
         // Switching type re-points the array and re-estimates its gain.
         select: () => this.setState((prev) => ({
-          antenna_type: label,
+          antenna_type: label, preset: null,
           f: {
             ...prev.f,
             tx_antenna_gain_dbi: this.E.estimatedGainDbi(label).toFixed(2),
@@ -3280,7 +3592,7 @@ class Component extends DCLogic {
         .map(([label, mhz]) => ({ label, select: () => this.setField('frequency_mhz', String(mhz)) })),
       antennaFields,
       wireNote,
-      matchOptions: [['0', `Auto (${this.E.MATCH_DEFAULT[plan.antenna_type] || 1}:1 for this antenna)`], ['1', 'None, 1:1'], ['1.5', '1.5:1'], ['2', '2:1'], ['4', '4:1'], ['6', '6:1'], ['9', '9:1'], ['49', '49:1'], ['64', '64:1']]
+      matchOptions: [['0', `Auto (${this.E.MATCH_DEFAULT[plan.antenna_type] || 1}:1 for this antenna)`], ['1', 'None, 1:1'], ['1.5', '1.5:1'], ['2', '2:1'], ['4', '4:1'], ['6', '6:1'], ['9', '9:1'], ['5', '5:1'], ['49', '49:1'], ['56', '56:1'], ['64', '64:1']]
         .map(([value, labelText]) => ({ value, label: labelText })),
       modelNote: model
         ? `${model.type} at ${model.f0.toFixed(3)} MHz over ${plan.ground_type.toLowerCase()}, ${model.wires.length} wires. NEC-2 runs on this station with no Internet.`
@@ -3292,7 +3604,8 @@ class Component extends DCLogic {
       smithNote: measuredCount ? `Model and your measured sweep (${measuredCount} points) on one chart. The dot marks ${plan.frequency_mhz.toFixed(3)} MHz.` : 'The model at the antenna and at the radio. Import a Touchstone sweep on the Plan tab to lay your measurement over it.',
       wireRows,
       exportActions: [
-        { label: 'Report for printing or PDF', note: 'Dimensions, model results and every chart', run: () => this.exportReport() },
+        { label: 'Print the full plan', note: 'Every tab’s numbers and every plot, in colour on white. Save as PDF from the print window', run: () => this.printPlan() },
+        { label: 'Model report only', note: 'Dimensions, model results and the model charts', run: () => this.exportReport() },
         { label: 'Wire coordinates (CSV)', note: 'Each wire’s ends in feet and metres, for other modelling software', run: () => this.exportCsv() },
         { label: 'NEC model file', note: 'Opens in 4nec2, xnec2c, EZNEC and other NEC-2 programs', run: () => this.exportNec() },
       ],
@@ -3365,10 +3678,25 @@ class Component extends DCLogic {
         { label: 'Import terrain profile', note: 'CSV with distance_km and elevation_m', run: () => this.pickFile('terrain', '.csv,text/csv') },
         { label: 'Import radiation pattern', note: 'CSV with bearing_deg and a gain column', run: () => this.pickFile('pattern', '.csv,text/csv') },
         { label: 'Import Touchstone data', note: '.s1p or .s2p, read as S11', run: () => this.pickFile('touchstone', '.s1p,.s2p') },
-        { label: 'Extract terrain from SRTM', note: 'One-degree .hgt tile containing both endpoints', run: () => this.pickFile('hgt', '.hgt') },
+        ...(s.station ? [] : [{ label: 'Extract terrain from SRTM', note: 'One-degree .hgt tile containing both endpoints', run: () => this.pickFile('hgt', '.hgt') }]),
       ],
+      stationOn: Boolean(s.station),
+      offStation: !s.station,
+      stationNote: (() => {
+        const st = s.station;
+        if (!st) return '';
+        const mb = (st.bytes || 0) / 1048576;
+        const held = `The station keeps USGS 3DEP terrain itself, ${st.tiles || 0} tile${st.tiles === 1 ? '' : 's'} (${mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB'}) on disk now. No files to add.`;
+        const h = st.home || {};
+        const home = h.stage === 'ready' ? ` The ${h.radius_km} km around home is ready offline.`
+          : h.stage === 'downloading' ? ` It is downloading the ${h.radius_km} km around home now${h.progress ? ` (${h.progress})` : ''}.`
+            : h.stage === 'offline' ? ' It will download the ground around home the next time it has Internet.'
+              : h.stage === 'no position' ? ' Set your position on the Setup screen and it will download the ground around home.'
+                : '';
+        return held + home;
+      })(),
       hasTiles: s.tiles.length > 0,
-      tileNote: s.tiles.length
+      tileNote: s.station ? 'Paths read from the terrain the station keeps. SRTM files are only needed outside the US.' : s.tiles.length
         ? `${s.tiles.length} tile${s.tiles.length === 1 ? '' : 's'} · ${(s.tiles.reduce((sum, tile) => sum + tile.size, 0) / 1048576).toFixed(0)} MB${s.tilesPersist ? '' : ' · this session only'}`
         : (tileFlood
           ? `No tiles loaded. This path crosses ${rawNeeded.length} one-degree tiles, which usually means TX or RX is still unset — set both coordinates above.`
@@ -3378,7 +3706,7 @@ class Component extends DCLogic {
         detail: `${(tile.size / 1048576).toFixed(1)} MB`,
         remove: () => this.removeTile(tile.name),
       })),
-      hasRequiredTiles: needed.length > 0,
+      hasRequiredTiles: needed.length > 0 && !s.station,
       requiredTileRows: needed.slice(0, 12).map((name) => ({
         label: name,
         value: cached.has(name.toUpperCase()) ? 'loaded' : 'missing',
@@ -3389,7 +3717,18 @@ class Component extends DCLogic {
         ink: 'var(--color-neutral-700)',
       }] : []),
       terrainActions: [
-        { label: 'Add SRTM tiles', note: 'One or many .hgt files, kept for next time', run: () => this.pickFile('tiles', '.hgt', true) },
+        ...(s.station ? [{
+          label: s.stationBusy ? 'Getting terrain from the station…' : 'Get terrain from the station',
+          note: coordsSet
+            ? 'Uses the 3DEP terrain the station keeps. Anything missing along the path downloads from USGS once and stays for offline use.'
+            : 'Set TX and RX coordinates first',
+          run: () => this.stationProfile(),
+        }, {
+          label: 'Get ready for another site',
+          note: 'Pick a future spot on the map and download its terrain, maps and forecast before the trip',
+          run: () => this.openDeploy(),
+        }] : []),
+        { label: s.station ? 'Add SRTM tiles from this computer' : 'Add SRTM tiles', note: s.station ? 'Only needed outside the US. One or many .hgt files' : 'One or many .hgt files, kept for next time', run: () => this.pickFile('tiles', '.hgt', true) },
         {
           label: haveAll ? 'Build profile from loaded tiles' : 'Build profile from tiles',
           note: tileFlood
@@ -3404,7 +3743,7 @@ class Component extends DCLogic {
               : 'Set TX and RX coordinates first',
           run: () => this.buildFromTiles(),
         },
-        { label: 'Fetch from USGS 3DEP', note: 'Online. Covers the US, its territories and Alaska', run: () => this.fetchOnlineProfile() },
+        ...(s.station ? [] : [{ label: 'Fetch from USGS 3DEP', note: 'Online. Covers the US, its territories and Alaska', run: () => this.fetchOnlineProfile() }]),
         { label: 'Read a GeoTIFF DEM', note: '3DEP 10 m and 1 m rasters, in geographic degrees', run: () => this.pickFile('geotiff', '.tif,.tiff') },
         { label: 'Import a GPX or KML track', note: 'Sets both endpoints; builds a profile if it carries altitude', run: () => this.pickFile('track', '.gpx,.kml,.xml') },
       ],
@@ -3487,7 +3826,9 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
 .k4t-btn.primary{background:var(--color-accent);color:#fbf6ea;border-color:var(--color-accent);}
 .k4t-sel{background:transparent;}
 .k4t-status{font-size:.82rem;color:var(--color-neutral-700);margin:0 0 .5rem;min-height:1.2em;text-wrap:pretty;}
-.k4t-map{display:block;width:100%;aspect-ratio:1/1;max-height:70vh;border:1px solid var(--color-divider);
+.k4t-station{display:none;}
+.k4-station .k4t-station{display:inline-block;}
+.k4t-map{display:block;width:100%;height:clamp(360px,64vh,900px);border:1px solid var(--color-divider);
   background:#fff;touch-action:none;border-radius:var(--radius-md,3px);}
 .k4t-mask{display:block;width:100%;height:190px;border:1px solid var(--color-divider);background:#fff;
   border-radius:var(--radius-md,3px);}
@@ -3686,7 +4027,17 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     ink: '#1d1b17', soft: '#6f6a5c', mute: '#a29a83', line: '#d4c9ae',
     paper: '#efe8da', white: '#ffffff', rust: '#b8501f', olive: '#3f4732', amber: '#d8a24a',
   };
-  var RAMP = [[246,241,230],[226,214,186],[201,181,140],[168,148,108],[124,110,80],[86,76,56]];
+  /* Map colours, low to high: the greens of lowland, then yellow-green, tan,
+     brown, and grey toward the summits, as on a printed topo map. The ramp
+     stretches over the ground loaded, so flat country still shows its rises.
+     Open water at sea level is drawn blue. */
+  var RAMP = [[94,140,86],[128,170,98],[176,196,118],[222,210,140],[206,170,112],[164,122,84],[140,120,104],[196,190,184]];
+  var WATER = [104,156,204];
+  function tint(z, st) {
+    if (z <= 0.5) return WATER;
+    var span = Math.max(1, st.max - Math.max(st.min, 0.5));
+    return lerpRamp((z - Math.max(st.min, 0.5)) / span);
+  }
 
   function lerpRamp(t) {
     t = Math.max(0, Math.min(1, t));
@@ -3776,7 +4127,72 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     return new Promise(function (r) { setTimeout(r, ms); });
   }
 
+  /* One request for a whole grid: the 3DEP ImageServer resamples to any
+     size, so a 400 km view is one picture rather than thousands of point
+     queries. Pixel centres are laid on the same points gridPoints gives. */
+  function readTiffF32(buf) {
+    var dv = new DataView(buf), le;
+    if (dv.getUint16(0) === 0x4949) le = true; else if (dv.getUint16(0) === 0x4d4d) le = false;
+    else throw new Error('3DEP sent something that is not elevation data.');
+    var ifd = dv.getUint32(4, le), count = dv.getUint16(ifd, le), tags = {};
+    var size = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 11: 4, 12: 8 };
+    for (var i = 0; i < count; i += 1) {
+      var at = ifd + 2 + i * 12, tag = dv.getUint16(at, le), typ = dv.getUint16(at + 2, le), n = dv.getUint32(at + 4, le);
+      var bytes = (size[typ] || 1) * n, off = bytes > 4 ? dv.getUint32(at + 8, le) : at + 8, vals = [];
+      for (var k = 0; k < n; k += 1) vals.push(typ === 3 ? dv.getUint16(off + 2 * k, le) : typ === 4 ? dv.getUint32(off + 4 * k, le) : dv.getUint8(off + k));
+      tags[tag] = vals;
+    }
+    var one = function (t, d) { return tags[t] ? tags[t][0] : d; };
+    var w = one(256), h = one(257);
+    if ((one(259, 1) !== 1) || one(258) !== 32) throw new Error('3DEP sent elevation in a form this page cannot read.');
+    var out = new Float32Array(w * h);
+    // A block stored with no bytes (all nodata, such as open ocean) stays a hole.
+    function blit(off, bytes, sx, sy, sw, sh) {
+      for (var r = 0; r < sh && sy + r < h; r += 1) for (var c = 0; c < sw && sx + c < w; c += 1) {
+        var at = 4 * (r * sw + c);
+        out[(sy + r) * w + sx + c] = at + 4 <= bytes ? dv.getFloat32(off + at, le) : -9999;
+      }
+    }
+    if (tags[322]) {
+      var tw = one(322), tl = one(323), across = Math.ceil(w / tw), tc = tags[325] || [];
+      tags[324].forEach(function (off, j) { blit(off, tc[j] == null ? tw * tl * 4 : tc[j], (j % across) * tw, Math.floor(j / across) * tl, tw, tl); });
+    } else {
+      var rps = one(278, h), sc = tags[279] || [];
+      tags[273].forEach(function (off, j) { blit(off, sc[j] == null ? w * rps * 4 : sc[j], 0, j * rps, w, Math.min(rps, h - j * rps)); });
+    }
+    return { w: w, h: h, px: out };
+  }
+
+  async function fetchGridExport(lat, lon, radiusM, n, onProgress) {
+    if (n % 2 === 0) n += 1;
+    var mLat = 111320, mLon = 111320 * Math.cos(lat * Math.PI / 180);
+    var halfPx = radiusM / (n - 1), r = radiusM + halfPx;
+    var bbox = [lon - r / mLon, lat - r / mLat, lon + r / mLon, lat + r / mLat].map(function (v) { return v.toFixed(7); }).join(',');
+    var url = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=' + bbox
+      + '&bboxSR=4326&imageSR=4326&size=' + n + ',' + n + '&format=tiff&pixelType=F32&noData=-9999'
+      + '&noDataInterpretation=esriNoDataMatchAny&interpolation=RSP_BilinearInterpolation&f=image';
+    if (onProgress) onProgress(0, n * n);
+    var ac = new AbortController(), timer = setTimeout(function () { ac.abort(); }, 90000), res;
+    try { res = await fetch(url, { signal: ac.signal }); } finally { clearTimeout(timer); }
+    if (!res.ok) throw new Error('3DEP answered ' + res.status + '.');
+    var t = readTiffF32(await res.arrayBuffer());
+    if (t.w !== n || t.h !== n) throw new Error('3DEP sent a ' + t.w + ' by ' + t.h + ' grid instead of ' + n + '.');
+    var z = new Array(n * n), missing = 0;
+    for (var i = 0; i < n * n; i += 1) {
+      var v = t.px[i];
+      if (isFinite(v) && v > -9000) z[i] = v; else { z[i] = null; missing += 1; }
+    }
+    if (missing === n * n) throw new Error(OUT_OF_AREA);
+    if (onProgress) onProgress(n * n, n * n);
+    var grid = { n: n, spacingM: (2 * radiusM) / (n - 1), z: z, centreLat: lat, centreLon: lon, radiusM: radiusM,
+      source: 'USGS 3DEP', missing: missing };
+    grid.centreElevM = grid.z[((n - 1) / 2) * n + (n - 1) / 2];
+    return grid;
+  }
+
   async function fetchGrid(lat, lon, radiusM, n, onProgress) {
+    try { return await fetchGridExport(lat, lon, radiusM, n, onProgress); } catch (e) { /* fall back to point queries */ }
+    if (n > 61) n = 61;              // each sample is a USGS request from the browser
     var g = T.gridPoints(lat, lon, radiusM, n);
     var total = g.points.length;
     var z = new Array(total).fill(null);
@@ -3946,7 +4362,7 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
   }
 
   window.TerrainView = {
-    C: C, RAMP: RAMP, lerpRamp: lerpRamp, el: el,
+    C: C, RAMP: RAMP, lerpRamp: lerpRamp, tint: tint, WATER: WATER, el: el,
     fetchGrid: fetchGrid, hillshade: hillshade, contourSegments: contourSegments,
     niceRing: niceRing, fmtDist: fmtDist, fmtElev: fmtElev, USGS: USGS,
   };
@@ -3975,79 +4391,90 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     };
   }
 
-  /* ---------- the map ---------- */
+  /* ---------- the map ----------
+     Relief and contours depend only on the loaded grid, so they are built
+     once per load into an offscreen picture and two paths in metres. A pan or
+     zoom then only redraws those, scaled. Painting every screen pixel on each
+     pointer move is what made the view stutter and freeze. The view's scale
+     is set by its width, so the ground fills the whole panel side to side. */
+  var cache = { grid: null };
+  function buildCache(g) {
+    var n = g.n, st = T.reliefStats(g), span = Math.max(1, st.relief);
+    var up = n < 200 ? 2 : 1;
+    var size = (n - 1) * up + 1, half = (n - 1) / 2;
+    var off = document.createElement('canvas');
+    off.width = size; off.height = size;
+    var octx = off.getContext('2d');
+    var img = octx.createImageData(size, size);
+    for (var py = 0; py < size; py += 1) {
+      for (var px = 0; px < size; px += 1) {
+        var eastM = (px / up - half) * g.spacingM, northM = (half - py / up) * g.spacingM;
+        var z = T.sampleAt(g, eastM, northM);
+        var o = (py * size + px) * 4;
+        if (z == null) {
+          // USGS leaves open ocean empty: on a coast, show the gaps as water.
+          var hc = st.min <= 0.5 ? V.WATER : [243, 238, 227];
+          img.data[o] = hc[0]; img.data[o + 1] = hc[1]; img.data[o + 2] = hc[2]; img.data[o + 3] = 255; continue;
+        }
+        var col = V.tint(z, st);
+        var sh = V.hillshade(g, Math.round(py / up), Math.round(px / up));
+        var k = 0.55 + 0.55 * sh;
+        img.data[o] = Math.max(0, Math.min(255, col[0] * k));
+        img.data[o + 1] = Math.max(0, Math.min(255, col[1] * k));
+        img.data[o + 2] = Math.max(0, Math.min(255, col[2] * k));
+        img.data[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    var minor = new Path2D(), major = new Path2D();
+    var interval = T.contourInterval(st.relief);
+    for (var lev = Math.ceil(st.min / interval) * interval; lev <= st.max; lev += interval) {
+      var path = (Math.round(lev / interval) % 5 === 0) ? major : minor;
+      V.contourSegments(g, lev).forEach(function (seg) {
+        path.moveTo((seg[0][0] - half) * g.spacingM, (half - seg[0][1]) * g.spacingM);
+        path.lineTo((seg[1][0] - half) * g.spacingM, (half - seg[1][1]) * g.spacingM);
+      });
+    }
+    cache = { grid: g, img: off, minor: minor, major: major };
+  }
+
+  function mapScale(cv) { return (cv.clientWidth / 2) / state.viewRadiusM; }
+
   function drawMap(cv) {
     var g = state.grid, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!(w > 0 && h > 0)) return;          // hidden tab: nothing to draw on
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = C.white; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f3eee3'; ctx.fillRect(0, 0, w, h);
     if (!g) return;
+    if (cache.grid !== g) buildCache(g);
 
-    var side = Math.min(w, h);
-    var R = state.viewRadiusM;                       // metres from centre to the nearer edge
-    var mToPx = (side / 2) / R;
+    var mToPx = mapScale(cv);
     var cx = w / 2, cy = h / 2;
-    var st = T.reliefStats(g);
-    var span = Math.max(1, st.relief);
-
-    /* The raster fills the whole viewport rather than a fixed square in the
-       middle, so panning past the edge of the loaded ground shows paper
-       instead of leaving a floating block of terrain behind. */
-    /* putImageData writes device pixels and ignores the canvas transform, so
-       the raster is built at device resolution and the sample coordinates are
-       converted back through the ratio. Building it at CSS size instead lands
-       the whole picture in one corner on any screen above 1x. */
-    var iw = cv.width, ih = cv.height;
-    var img = ctx.createImageData(iw, ih);
-    var half = (g.n - 1) / 2;
-    for (var py = 0; py < ih; py += 1) {
-      for (var px = 0; px < iw; px += 1) {
-        var eastM = (px / dpr - cx) / mToPx + state.centre.x;
-        var northM = (cy - py / dpr) / mToPx + state.centre.y;
-        var z = T.sampleAt(g, eastM, northM);
-        var o = (py * iw + px) * 4;
-        if (z == null) { img.data[o]=243; img.data[o+1]=238; img.data[o+2]=227; img.data[o+3]=255; continue; }
-        var col = V.lerpRamp((z - st.min) / span);
-        var sh = V.hillshade(g, Math.round(half - northM/g.spacingM), Math.round(half + eastM/g.spacingM));
-        var k = 0.55 + 0.55 * sh;
-        img.data[o]   = Math.max(0, Math.min(255, col[0] * k));
-        img.data[o+1] = Math.max(0, Math.min(255, col[1] * k));
-        img.data[o+2] = Math.max(0, Math.min(255, col[2] * k));
-        img.data[o+3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    /* Mark where the loaded data stops, so a blank corner reads as "no data
-       loaded out here" rather than "flat ground". */
+    var ox = cx - state.centre.x * mToPx, oy = cy + state.centre.y * mToPx;   // the site
     var edge = g.radiusM * mToPx;
+    var R = Math.min(w, h) / 2 / mToPx;      // metres to the nearer edge of the view
+    var side = Math.max(w, h);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(cache.img, ox - edge, oy - edge, edge * 2, edge * 2);
+
+    /* Mark where the loaded data stops, so a blank margin reads as "no data
+       loaded out here" rather than "flat ground". */
     ctx.save();
-    ctx.strokeStyle = 'rgba(29,27,23,.35)'; ctx.setLineDash([3,4]); ctx.lineWidth = 1;
-    ctx.strokeRect(cx - state.centre.x*mToPx - edge, cy + state.centre.y*mToPx - edge, edge*2, edge*2);
+    ctx.strokeStyle = 'rgba(29,27,23,.35)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.strokeRect(ox - edge, oy - edge, edge * 2, edge * 2);
     ctx.setLineDash([]); ctx.restore();
 
-    // contours
-    var interval = T.contourInterval(st.relief);
-    ctx.lineWidth = 1;
-    for (var lev = Math.ceil(st.min/interval)*interval; lev <= st.max; lev += interval) {
-      var index = Math.round(lev / interval);
-      ctx.strokeStyle = (index % 5 === 0) ? 'rgba(60,52,38,.55)' : 'rgba(90,80,60,.30)';
-      ctx.lineWidth = (index % 5 === 0) ? 1.3 : 0.8;
-      ctx.beginPath();
-      V.contourSegments(g, lev).forEach(function (seg) {
-        var half=(g.n-1)/2;
-        var p = seg.map(function (pt) {
-          var e=(pt[0]-half)*g.spacingM, n=(half-pt[1])*g.spacingM;
-          return [cx + (e - state.centre.x)*mToPx, cy - (n - state.centre.y)*mToPx];
-        });
-        ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]);
-      });
-      ctx.stroke();
-    }
+    // contours, drawn from the paths built in metres
+    ctx.save();
+    ctx.translate(ox, oy); ctx.scale(mToPx, -mToPx);
+    ctx.strokeStyle = 'rgba(90,80,60,.30)'; ctx.lineWidth = 0.8 / mToPx; ctx.stroke(cache.minor);
+    ctx.strokeStyle = 'rgba(60,52,38,.55)'; ctx.lineWidth = 1.3 / mToPx; ctx.stroke(cache.major);
+    ctx.restore();
 
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
@@ -4055,52 +4482,58 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     // range rings, the distance reference
     var ring = V.niceRing(R / 2.2);
     ctx.font = '11px "K4 Mono", ui-monospace, monospace';
-    for (var d = ring; d <= R * 1.5; d += ring) {
+    for (var d = ring; d <= (side / 2 / mToPx) * 1.5; d += ring) {
       var pr = d * mToPx;
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(29,27,23,.30)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
-      ctx.arc(cx - state.centre.x*mToPx, cy + state.centre.y*mToPx, pr, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(29,27,23,.30)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.arc(ox, oy, pr, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      var lx = cx - state.centre.x*mToPx, ly = cy + state.centre.y*mToPx - pr;
       ctx.fillStyle = 'rgba(29,27,23,.72)';
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(V.fmtDist(d, state.imperial), lx, ly - 2);
+      ctx.fillText(V.fmtDist(d, state.imperial), ox, oy - pr - 2);
     }
 
     // the target bearing
     var p0 = plan();
     if (isFinite(p0.bearing)) {
-      var rad = p0.bearing * Math.PI/180;
-      var ox = cx - state.centre.x*mToPx, oy = cy + state.centre.y*mToPx;
-      ctx.strokeStyle = C.rust; ctx.lineWidth = 1.6; ctx.setLineDash([7,5]);
+      var rad = p0.bearing * Math.PI / 180;
+      ctx.strokeStyle = C.rust; ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
       ctx.beginPath(); ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + Math.sin(rad)*side, oy - Math.cos(rad)*side); ctx.stroke();
+      ctx.lineTo(ox + Math.sin(rad) * side * 2, oy - Math.cos(rad) * side * 2); ctx.stroke();
       ctx.setLineDash([]);
     }
 
+    // the spot clicked as the target
+    if (state.target) {
+      var tx = ox + state.target.x * mToPx, ty = oy - state.target.y * mToPx;
+      ctx.strokeStyle = C.rust; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx - 11, ty); ctx.lineTo(tx + 11, ty); ctx.moveTo(tx, ty - 11); ctx.lineTo(tx, ty + 11); ctx.stroke();
+    }
+
     // the antenna
-    var ax = cx - state.centre.x*mToPx, ay = cy + state.centre.y*mToPx;
-    ctx.fillStyle = C.rust; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = C.rust; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = C.white; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
     // north arrow
     ctx.strokeStyle = C.ink; ctx.fillStyle = C.ink; ctx.lineWidth = 1.4;
     var nx = w - 20, ny = 26;
-    ctx.beginPath(); ctx.moveTo(nx, ny+16); ctx.lineTo(nx, ny-8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(nx, ny-13); ctx.lineTo(nx-4, ny-5); ctx.lineTo(nx+4, ny-5); ctx.closePath(); ctx.fill();
-    ctx.font = '10px "K4 Mono", ui-monospace, monospace'; ctx.textAlign='center'; ctx.textBaseline='top';
-    ctx.fillText('N', nx, ny+18);
+    ctx.beginPath(); ctx.moveTo(nx, ny + 16); ctx.lineTo(nx, ny - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(nx, ny - 13); ctx.lineTo(nx - 4, ny - 5); ctx.lineTo(nx + 4, ny - 5); ctx.closePath(); ctx.fill();
+    ctx.font = '10px "K4 Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('N', nx, ny + 18);
 
     // scale bar
-    var barM = V.niceRing(R/3), barPx = barM * mToPx;
+    var barM = V.niceRing(R / 3), barPx = barM * mToPx;
     var bx = 16, by = h - 22;
+    ctx.fillStyle = 'rgba(251,246,234,.85)'; ctx.fillRect(bx - 6, by - 22, barPx + 12, 30);
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx+barPx, by); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(bx, by-4); ctx.lineTo(bx, by+4);
-    ctx.moveTo(bx+barPx, by-4); ctx.lineTo(bx+barPx, by+4); ctx.stroke();
-    ctx.textAlign='left'; ctx.textBaseline='bottom';
-    ctx.fillStyle = C.ink; ctx.fillText(V.fmtDist(barM, state.imperial), bx, by-6);
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + barPx, by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, by - 4); ctx.lineTo(bx, by + 4);
+    ctx.moveTo(bx + barPx, by - 4); ctx.lineTo(bx + barPx, by + 4); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = C.ink; ctx.fillText(V.fmtDist(barM, state.imperial), bx, by - 6);
   }
 
   /* ---------- the skyline ---------- */
@@ -4164,7 +4597,7 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     }
   }
 
-  window.TerrainPanel = { state: state, drawMap: drawMap, drawMask: drawMask, plan: plan };
+  window.TerrainPanel = { state: state, drawMap: drawMap, drawMask: drawMask, plan: plan, mapScale: mapScale };
 }());
 
 /* Panel chrome: controls, gestures, and the numbers underneath. */
@@ -4175,6 +4608,11 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
   var mapCv, maskCv, statusEl, readoutEl, radiusEl;
 
   function redraw() { if (mapCv) P.drawMap(mapCv); if (maskCv) P.drawMask(maskCv); paintReadout(); }
+  var mapFrame = 0;
+  function redrawMap() {
+    if (mapFrame) return;
+    mapFrame = requestAnimationFrame(function () { mapFrame = 0; if (mapCv) P.drawMap(mapCv); });
+  }
 
   function paintReadout() {
     if (!readoutEl) return;
@@ -4215,16 +4653,36 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     statusEl.style.color = isErr ? C.rust : C.soft;
   }
 
+  /* With no TX position yet, a station still knows where it is: GPS, or the
+     position saved on its Setup screen. Use that and fill in TX with it. */
+  async function stationPosition() {
+    try {
+      var r = await fetch('/api/geolocate', { cache: 'no-store' });
+      if (!r.ok) return null;
+      var d = await r.json();
+      if (!isFinite(d.lat) || !isFinite(d.lon)) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+
   async function load() {
+    if (S.busy) return;
     var p = P.plan();
     if (!isFinite(p.lat) || !isFinite(p.lon) || (p.lat === 0 && p.lon === 0)) {
-      setStatus('Set the TX latitude and longitude on the Path tab first. Remember the sign key for a western longitude.', true);
-      return;
+      var here = await stationPosition();
+      if (!here) {
+        setStatus('No position yet. On the Path tab, press "Use my location as TX" or type the TX latitude and longitude (west longitudes are negative), then press Load terrain.', true);
+        return;
+      }
+      if (window.__k4SetTx) window.__k4SetTx(here.lat, here.lon);
+      window.__k4PlannerState.tx_lat = here.lat; window.__k4PlannerState.tx_lon = here.lon;
+      p = P.plan();
+      p.lat = here.lat; p.lon = here.lon;
     }
     S.busy = true;
-    setStatus('Asking USGS 3DEP for the ground around ' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '…');
+    setStatus('Getting the ground around ' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '…');
     try {
-      var grid = await V.fetchGrid(p.lat, p.lon, S.radiusM, 61, function (done, total) {
+      var grid = await V.fetchGrid(p.lat, p.lon, S.radiusM, 201, function (done, total) {
         /* The requests go out four at a time and each one takes the better
            part of twenty seconds, so the figure sits still and then moves in
            steps. Say what is happening rather than look hung. */
@@ -4236,11 +4694,18 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
       S.viewRadiusM = S.radiusM;
       S.centre = { x: 0, y: 0 };
       S.mask = T.horizonMask(grid, p.heightFt, { stepDeg: 2 });
-      setStatus('USGS 3DEP · ' + (2 * S.radiusM / 1000).toFixed(1) + ' km across · ' + grid.n + ' by ' + grid.n + ' samples, ' + Math.round(grid.spacingM) + ' m apart');
+      if (window.__k4SyncTerrain) window.__k4SyncTerrain();
+      setStatus('USGS 3DEP · ' + (2 * S.radiusM / 1000).toFixed(1) + ' km across · ' + grid.n + ' by ' + grid.n + ' samples, ' + Math.round(grid.spacingM) + ' m apart' + (grid.resLabel ? ' (' + grid.resLabel + ')' : ''));
       redraw();
     } catch (e) {
-      setStatus(String(e.message || e), true);
+      setStatus(String(e.message || e) + ' Check the Internet connection and press Load terrain again.', true);
     } finally { S.busy = false; }
+  }
+
+  async function autoLoad() {
+    if (S.grid || S.busy || S.autoTried || !window.__k4Station) return;
+    S.autoTried = true;
+    await load();
   }
 
   function useSynthetic(fn, label) {   // for tests and for the offline demo
@@ -4260,21 +4725,74 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
   function gestures(cv) {
     var pts = new Map(), lastDist = 0, lastMid = null;
     cv.style.touchAction = 'none';
+    /* One finger or the mouse: grab the dashed target line to swing it, or
+       click a spot to aim at it (and make it the far end of the path).
+       Anywhere else, a drag pans. */
+    var mode = null, down = null;
+    function local(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function sitePx() {
+      var m = P.mapScale(cv);
+      return { x: cv.clientWidth / 2 - S.centre.x * m, y: cv.clientHeight / 2 + S.centre.y * m, m: m };
+    }
+    function nearLine(q) {
+      var b = P.plan().bearing, o = sitePx();
+      if (!isFinite(b)) return false;
+      var dx = q.x - o.x, dy = q.y - o.y, ux = Math.sin(b * Math.PI / 180), uy = -Math.cos(b * Math.PI / 180);
+      var along = dx * ux + dy * uy;
+      return along > 14 && Math.abs(dx * uy - dy * ux) < 9;
+    }
+    function aimAt(q, withEnd) {
+      var o = sitePx(), east = (q.x - o.x) / o.m, north = (o.y - q.y) / o.m;
+      if (Math.hypot(east, north) < 1) return;
+      var b = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360;
+      var st = window.__k4PlannerState || {};
+      st.target_bearing_deg = b;
+      var g = S.grid || {}, lat0 = isFinite(g.centreLat) ? g.centreLat : P.plan().lat, lon0 = isFinite(g.centreLon) ? g.centreLon : P.plan().lon;
+      var lat = null, lon = null;
+      if (withEnd && isFinite(lat0) && isFinite(lon0)) {
+        lat = lat0 + north / 111320; lon = lon0 + east / (111320 * Math.cos(lat0 * Math.PI / 180));
+        S.target = { x: east, y: north };
+      } else if (!withEnd) S.target = null;
+      if (window.__k4SetTarget) window.__k4SetTarget(b, lat, lon);
+      var km = Math.hypot(east, north) / 1000;
+      setStatus(withEnd
+        ? 'Aimed at ' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ', ' + Math.round(b) + '° and ' + (S.imperial ? (km / 1.609).toFixed(1) + ' mi' : km.toFixed(1) + ' km') + ' away. That is now the far end on the Path tab.'
+        : 'Target bearing ' + Math.round(b) + '°.');
+      redrawMap();
+    }
     cv.addEventListener('pointerdown', function (e) {
       cv.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1 && S.grid) {
+        var q = local(e);
+        mode = nearLine(q) ? 'aim' : 'pan';
+        down = { x: e.clientX, y: e.clientY, t: Date.now() };
+        if (mode === 'aim') cv.style.cursor = 'grabbing';
+      } else mode = 'pinch';
       if (pts.size === 2) { lastDist = spread(); lastMid = mid(); }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (pts.size || !S.grid) return;
+      cv.style.cursor = nearLine(local(e)) ? 'grab' : 'crosshair';
+    });
+    cv.addEventListener('pointerup', function (e) {
+      if (pts.size !== 1 || !down || !S.grid) return;
+      var moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      if (mode === 'aim') aimAt(local(e), false);
+      else if (mode === 'pan' && moved < 5 && Date.now() - down.t < 600) aimAt(local(e), true);
+      mode = null; down = null; cv.style.cursor = '';
     });
     cv.addEventListener('pointermove', function (e) {
       if (!pts.has(e.pointerId)) return;
       var prev = pts.get(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      var side = Math.min(cv.clientWidth, cv.clientHeight);
-      var mToPx = (side/2) / S.viewRadiusM;
-      if (pts.size === 1) {
+      var mToPx = P.mapScale(cv);
+      if (pts.size === 1 && mode === 'aim') {
+        aimAt(local(e), false);
+      } else if (pts.size === 1) {
         S.centre.x -= (e.clientX - prev.x) / mToPx;
         S.centre.y += (e.clientY - prev.y) / mToPx;
-        redraw();
+        redrawMap();
       } else if (pts.size === 2) {
         var d = spread();
         if (lastDist > 0 && d > 0) {
@@ -4287,10 +4805,13 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     ['pointerup','pointercancel','pointerleave'].forEach(function (t) {
       cv.addEventListener(t, function (e) { pts.delete(e.pointerId); lastDist = 0; });
     });
+    /* A plain mouse wheel scrolls the page, so the map never traps the
+       scroll. Ctrl (or a trackpad pinch) and the wheel zooms; dragging pans. */
     cv.addEventListener('wheel', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       S.viewRadiusM = clampRadius(S.viewRadiusM * (e.deltaY > 0 ? 1.12 : 1/1.12));
-      redraw();
+      redrawMap();
     }, { passive: false });
     function spread() {
       var a = [...pts.values()];
@@ -4312,7 +4833,7 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     head.appendChild(el('h2', null, 'Terrain around the site'));
     wrap.appendChild(head);
     wrap.appendChild(el('p', 'k4t-note',
-      'The ground you are standing in, from USGS 3DEP. Pinch or scroll to zoom, drag to pan. Ridges, saddles and draws come from the elevation data; you do not add them by hand.'));
+      'The ground around the site, from USGS 3DEP. Click a spot to aim at it (it becomes the far end of the path), or grab the dashed line and swing it. Drag anywhere else to pan. Zoom with a pinch, or Ctrl and the mouse wheel; the wheel alone scrolls the page.'));
 
     var bar = el('div', 'k4t-bar');
     var loadBtn = el('button', 'k4t-btn primary', 'Load terrain');
@@ -4320,12 +4841,12 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     bar.appendChild(loadBtn);
 
     radiusEl = el('select', 'k4t-sel');
-    [[1000,'1 km across'],[3000,'3 km'],[6000,'6 km'],[12000,'12 km'],[24000,'24 km']].forEach(function (o) {
+    [[1000,'2 km wide'],[3000,'6 km wide'],[6000,'12 km wide'],[12000,'24 km wide'],[24000,'48 km wide'],[50000,'100 km wide'],[100000,'200 km wide'],[200000,'400 km wide (NVIS)']].forEach(function (o) {
       var op = el('option', null, o[1]); op.value = o[0];
       if (o[0] === S.radiusM) op.selected = true;
       radiusEl.appendChild(op);
     });
-    radiusEl.addEventListener('change', function () { S.radiusM = Number(radiusEl.value); });
+    radiusEl.addEventListener('change', function () { S.radiusM = Number(radiusEl.value); if (S.grid) load(); });
     bar.appendChild(radiusEl);
 
     var unit = el('button', 'k4t-btn', S.imperial ? 'feet' : 'metres');
@@ -4336,6 +4857,13 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     var reset = el('button','k4t-btn','Reset view'); reset.type='button';
     reset.addEventListener('click', function(){ S.centre={x:0,y:0}; S.viewRadiusM=S.grid?S.grid.radiusM:S.radiusM; redraw(); });
     bar.appendChild(reset);
+    if (window.__k4Station !== false) {
+      var trip = el('button', 'k4t-btn', 'Get ready for another site'); trip.type = 'button';
+      trip.title = 'Pick a future spot on a map and download its terrain, maps and forecast before the trip';
+      trip.addEventListener('click', function () { window.open('/tools/deploy/index.html', '_blank'); });
+      trip.className = 'k4t-btn k4t-station';
+      bar.appendChild(trip);
+    }
     wrap.appendChild(bar);
 
     statusEl = el('p','k4t-status','Nothing loaded yet.');
@@ -4361,7 +4889,16 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     return wrap;
   }
 
-  window.TerrainUI = { build: build, load: load, redraw: redraw, useSynthetic: useSynthetic, setStatus: setStatus };
+  /* The plan's far end, from the Path tab or a saved plan, as a marker. */
+  function syncTarget(rxLat, rxLon) {
+    var g = S.grid;
+    if (g && isFinite(g.centreLat) && isFinite(rxLat) && isFinite(rxLon) && (rxLat || rxLon)) {
+      S.target = { x: (rxLon - g.centreLon) * 111320 * Math.cos(g.centreLat * Math.PI / 180), y: (rxLat - g.centreLat) * 111320 };
+    } else if (!(rxLat || rxLon)) S.target = null;
+    if (S.grid) redraw();
+  }
+
+  window.TerrainUI = { build: build, load: load, redraw: redraw, useSynthetic: useSynthetic, setStatus: setStatus, autoLoad: autoLoad, syncTarget: syncTarget };
 }());
 
 /* Reads the planner's current numbers out of its own UI and parks the terrain
@@ -4460,7 +4997,7 @@ body>*:not(#k4-topo){position:relative;z-index:1;}
     if (show === wasShown) return;
     wasShown = show;
     panel.style.display = show ? '' : 'none';
-    if (show) redrawSafely();
+    if (show) { redrawSafely(); if (window.TerrainUI.autoLoad) window.TerrainUI.autoLoad(); }
   }
 
   function redrawSafely() {

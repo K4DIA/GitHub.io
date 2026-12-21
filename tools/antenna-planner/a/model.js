@@ -27,6 +27,18 @@ function swrOf(g) {
   return (1 + m) / (1 - m);
 }
 
+/* Starting value for a loading coil a short way out from the feed of a
+   shortened dipole: the coil cancels the reactance of the short whip
+   beyond it (transmission-line approximation, average Z0). The model run
+   then trims it to the published resonance. Lengths in feet. */
+function estimateCoilUh(fMhz, armFt, whipFt) {
+  const beta = (2 * Math.PI * fMhz) / 983.571;
+  const side = (armFt + whipFt) * 0.3048;
+  const z0 = 60 * (Math.log((2 * side) / 0.006) - 1);
+  const x = z0 * (1 / Math.tan(beta * whipFt) - Math.tan(beta * armFt));
+  return Math.max(0.1, x / (2 * Math.PI * fMhz));
+}
+
 /* ---------- geometry ---------- */
 
 /* The antenna as straight wires in feet. x east and y north of the feedpoint,
@@ -64,23 +76,53 @@ function antennaWires(E, plan, result) {
   const element = (len, w, role) => add(P(-len / 2, w, hF), P(len / 2, w, hF), role);
 
   const dk = result.wire_factor || 1;
-  if (type === T.DIPOLE || type === T.LINKED) {
+  const loads = [];
+  const lr = result.loaded_row;
+  if (type === T.DIPOLE && lr) {
+    // Buddipole: arms, a loading coil on each, then the whips.
+    const pr = E.PRESETS[plan.preset];
+    const arm = lr.coils ? pr.loaded.arm_in / 12 : 0;
+    const cl = lr.coils ? pr.loaded.coil_ft : 0;
+    add(P(-g / 2, 0, hF), P(g / 2, 0, hF), 'feed', 'mid');
+    for (const [sgn, whip] of [[1, lr.wl / 12], [-1, lr.wr / 12]]) {
+      let x = sgn * g / 2;
+      if (arm > 0) { add(P(x, 0, hF), P(x + sgn * arm, 0, hF), 'driven'); x += sgn * arm; }
+      if (cl > 0) {
+        add(P(x, 0, hF), P(x + sgn * cl, 0, hF), 'coil');
+        loads.push({ wire: wires.length - 1, uH: plan.coil_uH || estimateCoilUh(lr.fc, arm, whip) });
+        x += sgn * cl;
+      }
+      add(P(x, 0, hF), P(x + sgn * whip, 0, hF), 'driven');
+    }
+  } else if (type === T.DIPOLE || type === T.LINKED) {
     legs(result.leg_a_ft, result.leg_b_ft, type === T.DIPOLE ? hF : hE);
   } else if (type === T.INVERTED_V || type === T.OCF || type === T.DOUBLET) {
     legs(result.leg_a_ft, result.leg_b_ft, hE);
   } else if (type === T.EFHW) {
     const run = result.horizontal_leg_ft;
-    const cp = 0.05 * lam;
+    const pr = plan.preset && E.PRESETS ? E.PRESETS[plan.preset] : null;
+    const cp = pr && pr.type === type && pr.counterpoise_ft ? pr.counterpoise_ft : 0.05 * lam;
     add(P(0, 0, hF), P(-g, 0, hF), 'feed', 'mid');
     add(P(-g, 0, hF), P(-g - cp, 0, hF), 'counterpoise');
     add(P(0, 0, hF), P(run, 0, hE), 'driven');
   } else if (type === T.VERTICAL) {
     const L = result.total_wire_length_ft;
-    if (hF < 1) {
+    const fold = Math.min(result.vertical_fold_ft || 0, L / 3);
+    const bc = result.base_coil;
+    if (hF < 1 && bc) {
+      add(P(0, 0, 0), P(0, 0, bc.coil_ft), 'coil', 'start');
+      loads.push({ wire: wires.length - 1, uH: plan.coil_uH || estimateCoilUh(f, 0, L) });
+      add(P(0, 0, bc.coil_ft), P(0, 0, bc.coil_ft + L), 'driven');
+    } else if (hF < 1 && fold > 0) {
+      // Up the pole, then back down the fold, a few inches off the first run.
+      add(P(0, 0, 0), P(0, 0, L - fold), 'driven', 'start');
+      add(P(0, 0, L - fold), P(0.25, 0, L - fold), 'driven');
+      add(P(0.25, 0, L - fold), P(0.25, 0, L - 2 * fold), 'driven');
+    } else if (hF < 1) {
       add(P(0, 0, 0), P(0, 0, L), 'driven', 'start');
     } else {
       add(P(0, 0, hF), P(0, 0, hF + L), 'driven', 'start');
-      const n = Math.max(2, Math.min(result.radial_count || 4, 8));
+      const n = Math.max(1, Math.min(result.radial_count || 4, 8));
       for (let i = 0; i < n; i += 1) {
         const t = (2 * Math.PI * i) / n;
         add(P(0, 0, hF), P(Math.cos(t) * result.radial_length_ft, Math.sin(t) * result.radial_length_ft, hF), 'radial');
@@ -118,6 +160,14 @@ function antennaWires(E, plan, result) {
     const driven = 0.470 * lam * dk;
     legs(driven / 2, driven / 2, hF);
     for (const [pos, len, role] of layouts[type] || []) element(len * lam * dk, pos * lam, role);
+  } else if (type === T.DELTA && result.shape && result.shape.inverted) {
+    // apex down at the hub, fed there; the two sides meet a flat top wire
+    const s = result.shape;
+    const hub = Math.max(0.5, s.base);
+    add(P(-g / 2, 0, hub), P(g / 2, 0, hub), 'feed', 'mid');
+    add(P(g / 2, 0, hub), P(s.width / 2, 0, s.top), 'driven');
+    add(P(s.width / 2, 0, s.top), P(-s.width / 2, 0, s.top), 'driven');
+    add(P(-s.width / 2, 0, s.top), P(-g / 2, 0, hub), 'driven');
   } else if (type === T.DELTA) {
     const s = result.shape;
     const base = Math.max(0.5, s.base);
@@ -160,15 +210,15 @@ function antennaWires(E, plan, result) {
   }
   for (const wire of wires) {
     wire.length_ft = Math.hypot(wire.b.x - wire.a.x, wire.b.y - wire.a.y, wire.b.z - wire.a.z);
-    wire.segments = wire.role === 'feed' ? 1 : Math.max(1, Math.round(wire.length_ft / seg));
+    wire.segments = wire.role === 'feed' || wire.role === 'coil' ? 1 : Math.max(1, Math.round(wire.length_ft / seg));
   }
   // Keep the run quick on a small board.
   const total = wires.reduce((sum, wire) => sum + wire.segments, 0);
   if (total > 500) {
     const scale = 500 / total;
-    for (const wire of wires) if (wire.role !== 'feed') wire.segments = Math.max(1, Math.round(wire.segments * scale));
+    for (const wire of wires) if (wire.role !== 'feed' && wire.role !== 'coil') wire.segments = Math.max(1, Math.round(wire.segments * scale));
   }
-  return { wires, source: source || { wire: 0, end: 'mid' }, groundMounted: type === T.VERTICAL && hF < 1 };
+  return { wires, loads, source: source || { wire: 0, end: 'mid' }, groundMounted: type === T.VERTICAL && hF < 1 };
 }
 
 /* ---------- NEC-2 deck ---------- */
@@ -201,6 +251,7 @@ function necDeck(E, plan, result) {
   lines.push(`GE ${hasGround ? 1 : 0}`);
   lines.push(`LD 5 0 0 0 ${sigma.toExponential(3)}`);
   if (lPerM > 0) lines.push(`LD 2 0 0 0 0 ${lPerM.toExponential(4)} 0`);
+  for (const ld of geo.loads || []) lines.push(`LD 0 ${ld.wire + 1} 1 1 ${(2 * Math.PI * f0 * ld.uH / 200).toFixed(4)} ${(ld.uH * 1e-6).toExponential(4)} 0`);
   if (ground.perfect) lines.push('GN 1');
   else if (!ground.free) {
     if (geo.groundMounted) {
@@ -701,14 +752,48 @@ function esc(text) {
 function reportHtml(title, sections, images) {
   const table = (rows) => `<table>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('')}</table>`;
   const body = sections.map((sec) => `<section><h2>${esc(sec.title)}</h2>${sec.note ? `<p>${esc(sec.note)}</p>` : ''}${sec.rows ? table(sec.rows) : ''}${sec.grid ? `<table class="grid"><tr>${sec.grid.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${sec.grid.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : ''}</section>`).join('');
-  const figs = images.filter((im) => im.src).map((im) => `<figure><img src="${im.src}" alt=""><figcaption>${esc(im.caption)}</figcaption></figure>`).join('');
+  const fig = (im) => `<figure${im.wide ? ' class="wide"' : ''}><img src="${im.src}" alt=""><figcaption>${esc(im.caption)}</figcaption></figure>`;
+  /* Images may come grouped under their own headings ({ group, items }) or
+     as a flat list under one Charts heading. */
+  const grouped = images.some((im) => im.group);
+  const figs = grouped
+    ? images.filter((g) => g.items && g.items.some((im) => im.src)).map((g) => `<section class="figs"><h2>${esc(g.group)}</h2>${g.note ? `<p>${esc(g.note)}</p>` : ''}${g.items.filter((im) => im.src).map(fig).join('')}</section>`).join('')
+    : `<h2>Charts</h2>${images.filter((im) => im.src).map(fig).join('')}`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
-  body{font:11pt Georgia,serif;color:#111;margin:18mm 14mm}h1{font-size:18pt;margin:0 0 4mm}h2{font-size:13pt;margin:6mm 0 2mm;border-bottom:1px solid #999}
+  @page{margin:12mm}
+  html,body{background:#fff}
+  body{font:11pt Georgia,serif;color:#111;margin:6mm 4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:18pt;margin:0 0 4mm}h2{font-size:13pt;margin:6mm 0 2mm;border-bottom:1px solid #999}
   table{border-collapse:collapse;width:100%;font-size:10pt}th,td{text-align:left;padding:2px 6px;border-bottom:1px solid #ddd;vertical-align:top}
   table.grid th,table.grid td{text-align:right}table.grid th:first-child,table.grid td:first-child{text-align:left}
-  figure{display:inline-block;width:48%;margin:2mm 1%;page-break-inside:avoid;vertical-align:top}img{width:100%;border:1px solid #ccc}figcaption{font-size:9pt;color:#444}
+  figure{display:inline-block;width:48%;margin:2mm 1%;page-break-inside:avoid;break-inside:avoid;vertical-align:top}figure.wide{width:98%}section.figs{page-break-inside:auto}img{width:100%;border:1px solid #ccc}figcaption{font-size:9pt;color:#444}
   section{page-break-inside:avoid}p{margin:1mm 0 2mm;font-size:10pt;color:#333}.foot{margin-top:6mm;font-size:8.5pt;color:#555}
-  </style></head><body><h1>${esc(title)}</h1>${body}<h2>Charts</h2>${figs}<p class="foot">Planning figures. Modelled with NEC-2 (nec2c) over the chosen ground; real installations differ, so trim against an analyzer.</p></body></html>`;
+  </style></head><body><h1>${esc(title)}</h1>${body}${figs}<p class="foot">${esc(arguments[3] || 'Planning figures. Modelled with NEC-2 (nec2c) over the chosen ground; real installations differ, so trim against an analyzer.')}</p></body></html>`;
+}
+
+/* A copy of a canvas as a PNG, with the given background colours turned to
+   white, so a printout carries the drawing's colours but not the page's. */
+function whitePng(canvas, colours) {
+  if (!canvas || !canvas.width) return '';
+  try {
+    const out = document.createElement('canvas');
+    out.width = canvas.width; out.height = canvas.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, 0, 0);
+    if (colours && colours.length) {
+      const img = ctx.getImageData(0, 0, out.width, out.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        for (const c of colours) {
+          if (Math.abs(d[i] - c[0]) < 5 && Math.abs(d[i + 1] - c[1]) < 5 && Math.abs(d[i + 2] - c[2]) < 5) {
+            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; break;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    return out.toDataURL('image/png');
+  } catch (error) { return ''; }
 }
 
 function printHtml(html) {
@@ -756,6 +841,6 @@ async function runOnStation(deckText) {
 window.AntennaModel = {
   antennaWires, necDeck, parseNec, analyse, throughLine, measuredRows, sweepPlan,
   drawSwr, drawSmith, draw3D, drawPolar, drawCurrents, azimuthSlice, elevationSlice,
-  wireCsv, reportHtml, printHtml, download, runOnStation, gammaOf, zOf, swrOf,
+  wireCsv, reportHtml, printHtml, whitePng, download, runOnStation, gammaOf, zOf, swrOf, estimateCoilUh,
 };
 }());

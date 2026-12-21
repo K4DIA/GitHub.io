@@ -357,6 +357,276 @@ function pointInsideBoundary(point, site) {
   return inside;
 }
 
+/* Ready-made antennas: real products with the lengths their makers publish,
+   loaded onto one of the planner's own types. The wire stays the length you
+   bought whatever frequency you plan for; heights and everything else stay
+   yours to change. `source` says where each figure came from. */
+const PRESETS = {
+  /* Every entry comes from a page that was read; `source` names it. A
+     missing `match` means the maker does not publish the ratio, so the
+     planner keeps its usual matching unit for that type. */
+  'buddipole-dipole': {
+    maker: 'Buddipole', name: 'Buddipole horizontal dipole', type: 'Horizontal dipole',
+    loaded: { arm_in: 22, coil_ft: 0.3, rows: [
+      { band: '40 m', fc: 7.16, bw: 0.23, wl: 66, wr: 55, tl: 'yellow tap', tr: 'yellow tap', coils: true },
+      { band: '30 m', fc: 10.07, bw: 0.15, wl: 66, wr: 55, tl: 'tap at 24 turns', tr: 'tap at 20 turns', coils: true },
+      { band: '20 m', fc: 14.19, bw: 0.48, wl: 51, wr: 61.5, tl: 'green tap, 10 turns', tr: 'blue tap, 15 turns', coils: true },
+      { band: '17 m', fc: 17.94, bw: 0.75, wl: 55.5, wr: 51, tl: 'green tap, 10 turns', tr: 'black tap, 6 turns', coils: true },
+      { band: '15 m', fc: 21.3, bw: 1.43, wl: 66, wr: 65, tl: 'red tap, 4 turns', tr: 'black tap, 6 turns', coils: true },
+      { band: '12 m', fc: 25.15, bw: 2.2, wl: 66, wr: 63, tl: 'tap at 2 turns', tr: 'tap at 4 turns', coils: true },
+      { band: '10 m', fc: 29.25, bw: 4.21, wl: 66, wr: 64, tl: 'tap at 2 turns', tr: 'tap at 2 turns', coils: true },
+      { band: '6 m', fc: 52, bw: 6, wl: 50, wr: 50, tl: 'no coil', tr: 'no coil', coils: false },
+    ] },
+    match: 1, feed_ft: 12, end_ft: 12, range: [7, 54],
+    note: 'Two 22 in arms on the VersaTee, a loading coil on each and the standard 66 in whips, set per band from the guide\'s table, about 12 ft up and in the clear. 6 m drops the arms and coils. Buddipole gives coil taps in turns, not microhenries, so the model works out the coil value that puts resonance where the guide says each setting resonates.',
+    source: 'Buddipole User Guide (2024), Tables 1 and 2 (standard whips).',
+  },
+  'rez-recon40': {
+    maker: 'REZ', name: 'Recon 40 vertical', type: 'Quarter-wave vertical',
+    max_ft: 17, base_coil: { below_mhz: 10, coil_ft: 0.83 }, match: 1, feed_ft: 0, radials: { count: 4, length_ft: 33 }, range: [7, 29.7],
+    note: 'Recon 40 loading-coil base with the [Z]-17 17 ft telescoping whip over the [Z]QD kit\'s four 33 ft radials. Coil switch ON for 40 m with the whip tuned for resonance; OFF for 20 m and up, whip set to a quarter wave. REZ recommends 16 ground radials, or two quarter-wave elevated radials per band. 500 W SSB, 300 W CW, 200 W digital. REZ does not give the coil value, so on 40 m the model sets the coil to resonate at your frequency, as you would by tuning the whip.',
+    source: 'REZ Antenna Systems Recon 40 User Manual v1.0.',
+  },
+  'rez-scout-vertical': {
+    maker: 'REZ', name: 'Scout XF vertical', type: 'Quarter-wave vertical',
+    max_ft: 17, base_coil: { below_mhz: 10, coil_ft: 0.5 }, match: 1, feed_ft: 0, radials: { count: 4, length_ft: 33 }, range: [7, 29.7],
+    note: 'Scout XF base with the [Z]-17 whip and at least four 33 ft radials: a quarter-wave vertical on 20 to 10 m, and base-loaded with the Scout coil for 40 m. 500 W SSB, 300 W CW, 200 W digital. REZ does not give the coil value, so on 40 m the model sets the coil to resonate at your frequency, as you would by tuning the whip.',
+    source: 'REZ Antenna Systems Scout XF User Manual v1.1.',
+  },
+  'rez-scout-dipole': {
+    maker: 'REZ', name: 'Scout XF rigid dipole', type: 'Horizontal dipole',
+    max_ft: 34, match: 1, feed_ft: 25, end_ft: 25, range: [14, 54],
+    note: 'Scout XF base on a mast with two [Z]-17 whips as a half-wave rigid dipole, 20 through 6 m, with the CM7 choke. REZ recommends 25 ft up; extend or retract the whips to resonate.',
+    source: 'REZ Antenna Systems Scout XF User Manual v1.1.',
+  },
+  'cha-tdl': {
+    maker: 'Chameleon', name: 'CHA TDL Tactical Delta Loop', type: 'Delta loop',
+    delta: { leg: 17, top: 25, inverted: true }, match: 5, feed_ft: 1, range: [3.5, 54],
+    note: 'Two 17 ft SS17 whips in a V from the TDL hub on its spike mount, closed by a 25 ft top wire, fed at the hub through the HYBRID-MICRO or MINI 5:1 unun. Needs a tuner on most bands. HYBRID-MICRO is rated 100 W SSB, 25 W CW and digital.',
+    source: 'chameleonantenna.com CHA TDL product page (package contents and ratings); shape checked against N8DMT\'s model. The hub height is a 1 ft starting guess; set yours.',
+  },
+  'cha-emcomm3-portable': {
+    maker: 'Chameleon', name: 'CHA EMCOMM III Portable', type: 'End-fed half-wave',
+    fixed_wire_ft: 73, counterpoise_ft: 25, match: 5, range: [1.8, 54],
+    note: '73 ft radiator and 25 ft counterpoise on the EMCOMM III 5:1 unun. A random-length wire, so a tuner may be needed. Rated 100 W SSB, 50 W CW, 25 W digital.',
+    source: 'chameleonantenna.com CHA EMCOMM III PORTABLE product page.',
+  },
+  'cha-emcomm3-base': {
+    maker: 'Chameleon', name: 'CHA EMCOMM III Base', type: 'End-fed half-wave',
+    fixed_wire_ft: 130, match: 5, range: [1.8, 30],
+    note: '130 ft wire on the EMCOMM III 5:1 unun, 160 to 10 m. Chameleon says SWR is typically under 2.8:1 and a tuner may be needed. Rated 200 W SSB, 100 W CW and digital.',
+    source: 'chameleonantenna.com CHA EMCOMM III BASE product page.',
+  },
+  'cha-lefs-8010': {
+    maker: 'Chameleon', name: 'CHA LEFS 8010 EFHW', type: 'End-fed half-wave',
+    fixed_wire_ft: 130, gauge: '20 AWG', range: [3.5, 30],
+    note: '63 ft wire plus the 80 m extension, 130 ft in all, 20 gauge, on the LEFS winder transformer. Eight bands, 80 to 10 m, without a tuner. Rated 500 W SSB, 250 W CW, 150 W digital. Chameleon does not publish the transformer ratio, so the planner uses its usual end-fed transformer.',
+    source: 'chameleonantenna.com CHA LEFS 8010 product page.',
+  },
+  'cha-lefs-4010': {
+    maker: 'Chameleon', name: 'CHA LEFS 4010 EFHW', type: 'End-fed half-wave',
+    fixed_wire_ft: 65, gauge: '20 AWG', range: [7, 30],
+    note: 'About 65 ft of 20 gauge wire. 40, 20, 15 and 10 m without a tuner. Rated 100 W SSB, 50 W CW, 25 W data. Chameleon does not publish the transformer ratio, so the planner uses its usual end-fed transformer.',
+    source: 'chameleonantenna.com CHA LEFS 4010 product page.',
+  },
+  'cha-ocf40': {
+    maker: 'Chameleon', name: 'CHA OCF40', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 66.5, ocf_fraction: 22.083 / 66.5, range: [7, 54],
+    note: '44 ft 5 in and 22 ft 1 in wires on the matching transformer. 40, 20, 10 and 6 m without a tuner; 60, 30, 17, 15 and 12 m with one. Rated 50 W SSB, 25 W CW and digital. The balun ratio is not published, so the planner uses its usual OCF balun.',
+    source: 'chameleonantenna.com CHA OCF40 product page.',
+  },
+  'cha-mpas2-vertical': {
+    maker: 'Chameleon', name: 'CHA MPAS 2.0 portable vertical', type: 'Quarter-wave vertical',
+    fixed_wire_ft: 18.15, match: 5, feed_ft: 0, radials: { count: 1, length_ft: 25 }, range: [1.8, 54],
+    note: 'MIL 2.0 whip with the MIL EXT 2.0, 18 ft 1 3/4 in, on the HYBRID-MICRO or MINI 5:1 unun with the 25 ft counterpoise. Needs a tuner. HYBRID-MICRO 100 W SSB, 25 W other modes.',
+    source: 'chameleonantenna.com CHA MPAS 2.0 product page.',
+  },
+  'cha-mpas-lite': {
+    maker: 'Chameleon', name: 'CHA MPAS Lite vertical', type: 'Quarter-wave vertical',
+    fixed_wire_ft: 17, match: 5, feed_ft: 0, range: [1.8, 54],
+    note: 'SS17 17 ft whip on the HYBRID-MICRO or MINI 5:1 unun (the kit also has a 60 ft wire for its other setups). Needs a tuner. The product page leaves the counterpoise to the guide, so set your radials.',
+    source: 'chameleonantenna.com CHA MPAS LITE product page.',
+  },
+  'cha-skyloop': {
+    maker: 'Chameleon', name: 'CHA SKYLOOP 2.0', type: 'Horizontal loop',
+    loop_ft: 286, gauge: '16 AWG', range: [3.5, 54],
+    note: '286 ft full-wave 80 m horizontal loop of 16 gauge wire with a matching transformer. Use a tuner. Rated 500 W SSB, 250 W CW, 100 W digital. The transformer ratio is not published.',
+    source: 'chameleonantenna.com CHA SKYLOOP 2.0 product page.',
+  },
+  'cha-b3d-60': {
+    maker: 'Chameleon', name: 'CHA B3D 60 broadband dipole', type: 'Horizontal dipole',
+    fixed_wire_ft: 60, range: [3.5, 54],
+    note: 'Two 30 ft legs on a matching transformer. Use a wide-range tuner on most frequencies; Chameleon says SWR is typically 4:1 or less. Let the wire sag. Rated 100 W SSB, 50 W CW, 25 W digital.',
+    source: 'chameleonantenna.com CHA B3D product page.',
+  },
+  'cha-b3d-120': {
+    maker: 'Chameleon', name: 'CHA B3D 120 broadband dipole', type: 'Horizontal dipole',
+    fixed_wire_ft: 120, range: [1.8, 54],
+    note: 'Two 60 ft legs on a matching transformer. Use a wide-range tuner on most frequencies; typically 4:1 or less. Rated 100 W SSB, 50 W CW, 25 W digital.',
+    source: 'chameleonantenna.com CHA B3D product page.',
+  },
+  'cha-b3d-146': {
+    maker: 'Chameleon', name: 'CHA B3D 146 broadband dipole', type: 'Horizontal dipole',
+    fixed_wire_ft: 146, range: [1.8, 54],
+    note: 'Two 73 ft legs on a matching transformer. Use a wide-range tuner on most frequencies; typically 4:1 or less. Rated 100 W SSB, 50 W CW, 25 W digital.',
+    source: 'chameleonantenna.com CHA B3D product page.',
+  },
+  'dxe-mbve-5a': {
+    maker: 'DX Engineering', name: 'MBVE-5A 43 ft multiband vertical', type: 'Quarter-wave vertical',
+    fixed_wire_ft: 43, match: 4, feed_ft: 0,
+    note: '43 ft non-resonant vertical on the DXE-UN-43 4:1 unun (the -4UP kit), fed with a wide-range tuner, or an automatic tuner at the base without the unun. Radials are required and customer supplied; DX Engineering says their length is not critical on the ground.',
+    source: 'dxengineering.com DXE-MBVE-5A-4UP product page.',
+  },
+  'dxe-7580fs': {
+    maker: 'DX Engineering', name: '80 m full-size quarter-wave vertical', type: 'Quarter-wave vertical',
+    fixed_wire_ft: 68, match: 1, feed_ft: 0, range: [3.5, 4.0],
+    note: '68 ft full-size 80 m quarter-wave (DXE-7580FS-VA-1), rope-guyed at two levels. Radials are required and customer supplied. A matching network or tuner depends on the install.',
+    source: 'dxengineering.com DXE-7580FS-VA-1 product page.',
+  },
+  'mfj-1778': {
+    maker: 'MFJ', name: 'MFJ-1778 G5RV', type: 'Doublet (ladder line)',
+    fixed_wire_ft: 102, match: 1, range: [1.8, 30],
+    note: '102 ft G5RV, 160 to 10 m with a tuner, legal limit. The ladder-line matching section is not drawn; the planner treats it as a 102 ft doublet into a tuner.',
+    source: 'mfjenterprises.com MFJ-1778 product page.',
+  },
+  'mfj-1778m': {
+    maker: 'MFJ', name: 'MFJ-1778M G5RV Junior', type: 'Doublet (ladder line)',
+    fixed_wire_ft: 52, match: 1, range: [7, 30],
+    note: 'Half-size 52 ft G5RV, 40 to 10 m with a tuner, 1500 W. The matching section is not drawn; it is treated as a 52 ft doublet into a tuner.',
+    source: 'mfjenterprises.com MFJ-1778M product page.',
+  },
+  'mfj-1777': {
+    maker: 'MFJ', name: 'MFJ-1777 all-band doublet', type: 'Doublet (ladder line)',
+    fixed_wire_ft: 102, match: 1, range: [1.8, 54],
+    note: '102 ft doublet with 100 ft of ladder line, 160 to 6 m with a balanced-line tuner, 1.5 kW.',
+    source: 'mfjenterprises.com MFJ-1777 product page.',
+  },
+  'mfj-1792': {
+    maker: 'MFJ', name: 'MFJ-1792 80/40 m vertical', type: 'Quarter-wave vertical',
+    fixed_wire_ft: 33, match: 1, feed_ft: 0, range: [7, 7.3],
+    note: 'Full-size 33 ft quarter-wave for 40 m; 80 m comes from end loading, which the planner does not model, so plan it on 40 m. Needs guying and radials or a ground screen. 1500 W PEP.',
+    source: 'mfjenterprises.com MFJ-1792 product page.',
+  },
+  'dxc-expedition': {
+    maker: 'DX Commander', name: 'Expedition vertical', type: 'Quarter-wave vertical',
+    elements: [[7.0, 7.3, 11.2, '40 m', '', 2], [10.1, 10.15, 6.8, '30 m'], [14.0, 14.35, 5.02, '20 m'], [18.068, 18.168, 3.9, '17 m'], [21.0, 21.45, 11.2, '15 m', 'the 40 m element', 2], [24.89, 24.99, 2.88, '12 m'], [28.0, 29.7, 2.6, '10 m']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [7.0, 29.7],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the other elements. The long 40 m element runs to the top of the pole and folds back down about 2 m, as the guide says; the short fold-backs are left out. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'dxc-rapide': {
+    maker: 'DX Commander', name: 'Rapide vertical', type: 'Quarter-wave vertical',
+    elements: [[10.1, 10.15, 6.99, '30 m'], [14.0, 14.35, 4.95, '20 m'], [18.068, 18.168, 3.85, '17 m'], [21.0, 21.45, 3.29, '15 m'], [24.89, 24.99, 2.81, '12 m'], [28.0, 29.7, 2.5, '10 m']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [10.1, 29.7],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the fold-backs and the other elements. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'dxc-classic': {
+    maker: 'DX Commander', name: 'Classic vertical', type: 'Quarter-wave vertical',
+    elements: [[7.0, 7.3, 11.15, '40 m', '', 2], [10.1, 10.15, 6.8, '30 m'], [14.0, 14.35, 5.02, '20 m'], [18.068, 18.168, 3.89, '17 m'], [21.0, 21.45, 11.15, '15 m', 'the 40 m element', 2], [24.89, 24.99, 2.84, '12 m'], [28.0, 29.7, 2.5, '10 m']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [7.0, 29.7],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the other elements. The long 40 m element runs to the top of the pole and folds back down about 2 m, as the guide says; the short fold-backs are left out. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'dxc-signature9': {
+    maker: 'DX Commander', name: 'Signature 9 vertical', type: 'Quarter-wave vertical',
+    elements: [[7.0, 7.3, 11.55, '40 m', '', 2], [10.1, 10.15, 6.94, '30 m'], [14.0, 14.35, 5.78, '20 m'], [18.068, 18.168, 3.86, '17 m'], [21.0, 21.45, 11.55, '15 m', 'the 40 m element', 2], [24.89, 24.99, 2.83, '12 m'], [28.0, 29.7, 2.5, '10 m']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [7.0, 29.7],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the other elements. The long 40 m element runs to the top of the pole and comes back down the pole (the guide gives no distance for the Signature 9, so 2 m is my estimate); the short fold-backs are left out. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'dxc-signature12': {
+    maker: 'DX Commander', name: 'Signature 12.4 vertical', type: 'Quarter-wave vertical',
+    elements: [[7.0, 7.3, 9.48, '40 m'], [14.0, 14.35, 4.95, '20 m'], [18.068, 18.168, 3.9, '17 m'], [21.0, 21.45, 3.29, '15 m']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [7.0, 21.45],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the fold-backs and the other elements. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'dxc-signature18': {
+    maker: 'DX Commander', name: 'Signature 18 vertical', type: 'Quarter-wave vertical',
+    elements: [[5.25, 5.45, 13.02, '60 m'], [7.0, 7.3, 9.87, '40 m'], [10.1, 10.15, 6.88, '30 m'], [14.0, 14.35, 4.97, '20 m'], [18.068, 18.168, 3.86, '17 m'], [21.0, 21.45, 9.87, '15 m', 'the 40 m element']], match: 1, feed_ft: 0, radials: { count: 16, length_ft: 9.8 }, range: [5.25, 21.45],
+    note: 'Quarter-wave wire elements on the telescopic pole, all fed together at the driven plate. The planner models the element for the band you are planning on, cut to the chart, and leaves out the fold-backs and the other elements. Radials: the guide says about 3 m in bunches of four works fine; 16 is a starting point, so set yours.',
+    source: 'DX Commander Unified User Guide (2023), cutting chart on page 8 and radial advice.',
+  },
+  'myant-efhw-8010': {
+    maker: 'MyAntennas', name: 'EFHW-8010-1K', type: 'End-fed half-wave',
+    fixed_wire_ft: 130, match: 56, gauge: '16 AWG', range: [3.5, 30],
+    note: '130 ft of #16 wire on the MEF-330 56:1 transformer. Resonant on 80, 40, 30, 20, 17, 15, 12 and 10 m with no tuner, though not across all of 80/75. No counterpoise needed; ground the coax at the house. MyAntennas sees under 2:1 at 25 to 30 ft.',
+    source: 'myantennas.com EFHW-8010-1K-ICAS product page.',
+  },
+  'myant-efhw-4010': {
+    maker: 'MyAntennas', name: 'EFHW-4010-1K', type: 'End-fed half-wave',
+    fixed_wire_ft: 63, match: 56, gauge: '16 AWG', range: [7, 30],
+    note: '63 ft of #16 wire on the 56:1 transformer. Resonant on 40, 20, 15 and 10 m. No counterpoise needed.',
+    source: 'myantennas.com EFHW-4010 product page.',
+  },
+  'myant-efhw-7510-2k': {
+    maker: 'MyAntennas', name: 'EFHW-7510-2K-Plus', type: 'End-fed half-wave',
+    fixed_wire_ft: 130, match: 49, gauge: '14 AWG', range: [3.5, 30],
+    note: 'About 130 ft of #14 wire on the MEF-130-2K+ 49:1 transformer, resonant on 75, 40, 30, 20, 17, 15, 12 and 10 m. No tuner, no counterpoise. 2 kW.',
+    source: 'myantennas.com EFHW-7510-2K-Plus product page.',
+  },
+  'myant-ocf-8010e': {
+    maker: 'MyAntennas', name: 'OCF-8010E-3K Windom', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 133, ocf_fraction: 0.19, match: 4, gauge: '14 AWG', range: [3.5, 30],
+    note: 'About 133 ft of #14 wire fed 19% from one end through a 4:1 current balun. 80, 40, 30, 20, 15, 12 and 10 m. 3 kW.',
+    source: 'myantennas.com OCF-8010E-3K product page.',
+  },
+  'myant-ocf-4010e': {
+    maker: 'MyAntennas', name: 'OCF-4010E-3K Windom', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 65, ocf_fraction: 0.19, match: 4, gauge: '14 AWG', range: [7, 30],
+    note: 'About 65 ft of #14 wire fed 19% from one end through a 4:1 current balun. 40, 20, 15 and 10 m. 3 kW.',
+    source: 'myantennas.com OCF-4010E-3K product page.',
+  },
+  'buckmaster-4band': {
+    maker: 'Buckmaster', name: '4-band OCF dipole', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 68, ocf_fraction: 23 / 68, match: 6, gauge: '12 AWG', range: [7, 54],
+    note: '23 ft and 45 ft legs (68 ft) on a 6:1 balun. 40, 20, 10 and 6 m. Keep it in a straight line from above with the legs no steeper than 120 degrees; needs about 60 ft of ground space.',
+    source: 'hamcall.net Buckmaster OCF page.',
+  },
+  'buckmaster-7band': {
+    maker: 'Buckmaster', name: '7-band OCF dipole', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 135, ocf_fraction: 45 / 135, match: 6, gauge: '12 AWG', feed_ft: 30, end_ft: 20, range: [3.5, 54],
+    note: '45 ft and 90 ft legs (135 ft) on a 6:1 balun. 80, 40, 20, 17, 12, 10 and 6 m. Hang the centre at 30 ft and the ends 10 to 30 ft up, in a straight line from above, with at least 120 ft of ground space.',
+    source: 'hamcall.net Buckmaster OCF page.',
+  },
+  'buckmaster-8band': {
+    maker: 'Buckmaster', name: '8-band OCF dipole', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 270, ocf_fraction: 90 / 270, match: 6, gauge: '12 AWG', range: [1.8, 54],
+    note: '90 ft and 180 ft legs (270 ft) on a 6:1 balun, 160 through 6 m (a tuner may be needed on 160 with an amplifier). Needs about 239 ft of ground space.',
+    source: 'hamcall.net Buckmaster OCF page.',
+  },
+  'alpha-jpole-jr': {
+    maker: 'Alpha Antenna', name: 'JPole Jr end-fed', type: 'End-fed half-wave',
+    fixed_wire_ft: 34, range: [3.5, 54],
+    note: '34 ft end-fed wire for 80 to 6 m, sloped or horizontal; needs a tuner on 80 m. Rated 250 W SSB, 125 W CW, 25 W digital. The matching unit\'s ratio is not published.',
+    source: 'alphaantenna.com JPole Jr product page.',
+  },
+  'alpha-jpole-sr': {
+    maker: 'Alpha Antenna', name: 'JPole Sr end-fed', type: 'End-fed half-wave',
+    fixed_wire_ft: 60, range: [3.5, 54],
+    note: '60 ft end-fed wire, the longer sibling of the JPole Jr. The matching unit\'s ratio is not published.',
+    source: 'alphaantenna.com JPole Jr product page, which gives the Sr as 60 ft.',
+  },
+  'alpha-ss34': {
+    maker: 'Alpha Antenna', name: 'SS34+ telescopic vertical', type: 'Quarter-wave vertical',
+    max_ft: 34.5, match: 1, feed_ft: 0, radials: { count: 4, length_ft: 35 }, range: [7, 54],
+    note: 'Stainless telescopic whip up to about 34 ft 6 in, set to a quarter wave (234 / MHz ft) for the band, over the four 35 ft radials in the kit. 40 to 2 m, 1500 W PEP.',
+    source: 'alphaantenna.com SS34+ product page.',
+  },
+  'alpha-titan-160': {
+    maker: 'Alpha Antenna', name: 'Titan 160 OCF', type: 'Off-centre-fed dipole',
+    fixed_wire_ft: 270, ocf_fraction: 90 / 270, match: 4, range: [1.8, 30],
+    note: 'About 180 ft and 90 ft wires (270 ft, including fold-back) on a 4:1 Guanella current balun with a common-mode choke, deployed flat-top in opposite directions. 500 W PEP SSB.',
+    source: 'alphaantenna.com Titan 160 product page.',
+  },
+  'packtenna-mini': {
+    maker: 'PackTenna', name: 'Mini random wire', type: 'End-fed half-wave',
+    fixed_wire_ft: 29, match: 9, gauge: '26 AWG',
+    note: '29 ft of 26 AWG wire on a 9:1 unun; PackTenna says to use a tuner and that the wire can be cut to fit. Rated 100 W SSB and CW, 50 W digital.',
+    source: 'packtenna.com PackTenna Mini (PT101) product page.',
+  },
+};
+function presetFor(data) {
+  const p = data && data.preset ? PRESETS[data.preset] : null;
+  return p && p.type === data.antenna_type ? p : null;
+}
+
 const SHAPED_TYPES = ['Delta loop', 'Horizontal loop', 'Half-square', 'Hentenna'];
 const SLOPED_TYPES = ['Inverted-V', 'Off-centre-fed dipole', 'Doublet (ladder line)', 'Linked dipole'];
 
@@ -364,6 +634,15 @@ const SLOPED_TYPES = ['Inverted-V', 'Off-centre-fed dipole', 'Doublet (ladder li
 function shapeFor(type, data, wireFactor) {
   const f = data.frequency_mhz;
   const top = data.feedpoint_height_ft;
+  const preset = presetFor(data);
+  if (type === ANTENNA_TYPES.DELTA && preset && preset.delta) {
+    // Apex down on its hub, flat wire across the top (the CHA TDL).
+    const d = preset.delta;
+    const rise = Math.sqrt(Math.max(0, d.leg * d.leg - (d.top / 2) ** 2));
+    const base = data.feedpoint_height_ft;
+    return { total: 2 * d.leg + d.top, width: d.top, height: rise, base, top: base + rise, unrealizable: false,
+      inverted: true, leg: d.leg, need_ft: 0, radiator_height_ft: base + rise * 0.7 };
+  }
   if (type === ANTENNA_TYPES.DELTA) {
     const perimeter = (1040 / f) * wireFactor;
     const side = perimeter / 3;
@@ -373,7 +652,7 @@ function shapeFor(type, data, wireFactor) {
       need_ft: rise + 1, radiator_height_ft: Math.max(base, 0) + rise * 0.3 };
   }
   if (type === ANTENNA_TYPES.HLOOP) {
-    const perimeter = (1030 / f) * wireFactor;
+    const perimeter = preset && preset.loop_ft ? preset.loop_ft : (1030 / f) * wireFactor;
     const side = perimeter / 4;
     return { total: perimeter, width: side, depth: side, height: 0, base: top, top, unrealizable: false,
       radiator_height_ft: top };
@@ -403,6 +682,26 @@ function calculateDeployment(data) {
   else if (type === ANTENNA_TYPES.DOUBLET) totalWire = Number(data.doublet_length_ft) > 0 ? Number(data.doublet_length_ft) : 88;
   else if (shaped) totalWire = shape.total;
   else totalWire = dipoleLengthFt(data.frequency_mhz) * wireFactor;
+  const preset = presetFor(data);
+  if (preset && preset.fixed_wire_ft) totalWire = preset.fixed_wire_ft;
+  let loadedRow = null;
+  if (preset && preset.loaded) {
+    const f0 = data.frequency_mhz;
+    loadedRow = preset.loaded.rows.reduce((best, r) => (Math.abs(r.fc - f0) / r.fc < Math.abs(best.fc - f0) / best.fc ? r : best));
+    const arm = loadedRow.coils ? preset.loaded.arm_in / 12 : 0;
+    const coil = loadedRow.coils ? preset.loaded.coil_ft : 0;
+    totalWire = 2 * (arm + coil) + (loadedRow.wl + loadedRow.wr) / 12;
+  }
+  let presetElement = null;
+  if (preset && preset.elements) {
+    const f0 = data.frequency_mhz;
+    presetElement = preset.elements.find((e) => f0 >= e[0] * 0.97 && f0 <= e[1] * 1.03) || null;
+    if (presetElement) totalWire = presetElement[2] * 3.28084;
+  }
+  const baseCoil = preset && preset.base_coil && data.frequency_mhz < preset.base_coil.below_mhz ? preset.base_coil : null;
+  if (baseCoil) totalWire = preset.max_ft;
+  const presetCapped = Boolean(!baseCoil && preset && preset.max_ft && totalWire > preset.max_ft);
+  if (presetCapped) totalWire = preset.max_ft;
   const spec = specFor(type);
   const beam = spec.family === 'beam';
   const verticalFamily = spec.family === 'vertical';
@@ -410,7 +709,7 @@ function calculateDeployment(data) {
   const sloped = SLOPED_TYPES.includes(type);
   const twoLegged = type === ANTENNA_TYPES.DIPOLE || sloped || beam;
   const leg = twoLegged ? totalWire / 2 : totalWire;
-  const legA = type === ANTENNA_TYPES.OCF ? totalWire * 0.33 : leg;
+  const legA = type === ANTENNA_TYPES.OCF ? totalWire * ((preset && preset.ocf_fraction) || 0.33) : leg;
   const legB = type === ANTENNA_TYPES.OCF ? totalWire - legA : leg;
   const wavelengthFt = 983.571 / data.frequency_mhz;
   const boomFt = beam ? spec.boom * wavelengthFt : 0;
@@ -548,6 +847,20 @@ function calculateDeployment(data) {
       warnings.push(`Ground loss eats about ${(-10 * Math.log10(groundEfficiency / 100)).toFixed(1)} dB of this vertical's signal. More or longer radials, or raising it on elevated radials, wins it back.`);
     }
   }
+  if (loadedRow) {
+    warnings.push(`Using the guide's ${loadedRow.band} setting, centred on ${loadedRow.fc} MHz: left whip ${loadedRow.wl} in (${loadedRow.tl}), right whip ${loadedRow.wr} in (${loadedRow.tr}).`
+      + (Math.abs(loadedRow.fc - data.frequency_mhz) > loadedRow.bw ? ` ${data.frequency_mhz} MHz is outside its ${loadedRow.bw} MHz 2:1 bandwidth, so retune the whips.` : ''));
+  }
+  if (preset && preset.elements) {
+    warnings.push(presetElement
+      ? `Using the ${preset.name.replace(' vertical', '')} ${presetElement[3]} element${presetElement[4] ? ` (${presetElement[4]})` : ''}: ${presetElement[2]} m as cut.`
+      : `The ${preset.maker} ${preset.name} has no element for ${data.frequency_mhz} MHz; its bands are ${preset.elements.map((e) => e[3]).join(', ')}.`);
+  }
+  if (presetCapped) warnings.push(`The ${preset.maker} ${preset.name} only reaches ${preset.max_ft} ft, shorter than ${type === ANTENNA_TYPES.VERTICAL ? 'a quarter wave' : 'a half wave'} at ${data.frequency_mhz} MHz, so it will need a tuner or loading here.`);
+  if (baseCoil) warnings.push(`Loading coil in, whip at its full ${preset.max_ft} ft; the model sets the coil to resonate at ${data.frequency_mhz} MHz.`);
+  if (preset && preset.range && (data.frequency_mhz < preset.range[0] || data.frequency_mhz > preset.range[1])) {
+    warnings.push(`The ${preset.maker} ${preset.name} is sold for ${preset.range[0]} to ${preset.range[1]} MHz; ${data.frequency_mhz} MHz is outside that.`);
+  }
   const linkTable = type === ANTENNA_TYPES.LINKED
     ? LINK_BANDS.filter(([, mhz]) => mhz > data.frequency_mhz * 1.05).map(([band, mhz]) => ({
       band, frequency_mhz: mhz, from_centre_ft: (dipoleLengthFt(mhz) * wireLengthFactor({ ...data, frequency_mhz: mhz })) / 2,
@@ -593,6 +906,9 @@ function calculateDeployment(data) {
     beamwidth_deg: beamwidthFor(type, data.tx_antenna_gain_dbi),
     is_beam: beam,
     radial_count: type === ANTENNA_TYPES.VERTICAL ? Math.max(0, data.radial_count) : 0,
+    vertical_fold_ft: presetElement && presetElement[5] ? presetElement[5] * 3.28084 : 0,
+    loaded_row: loadedRow,
+    base_coil: baseCoil,
     radial_length_ft: radialLength,
     is_omnidirectional: verticalFamily,
     is_omni_pattern: omni,
@@ -1207,6 +1523,7 @@ function planFromProjectFile(raw) {
   if (INSULATIONS[raw.insulation]) plan.insulation = raw.insulation;
   if (GROUND_TYPES[raw.ground_type]) plan.ground_type = raw.ground_type;
   for (const key of ['insulation_thickness_mm', 'doublet_length_ft', 'match_ratio']) plan[key] = num(raw[key], plan[key]);
+  plan.preset = PRESETS[raw.planner_preset] ? raw.planner_preset : null;
   plan.propagation_model = raw.propagation_model || plan.propagation_model;
   plan.geographic_path_enabled = Boolean(raw.geographic_path_enabled);
   plan.terrain_source = raw.terrain_source || '';
@@ -1297,6 +1614,7 @@ function planToProjectFile(plan) {
     ground_type: plan.ground_type,
     doublet_length_ft: plan.doublet_length_ft,
     match_ratio: plan.match_ratio,
+    planner_preset: plan.preset || null,
     itm_climate: 5,
     itm_refractivity_n: 301,
     itm_ground_permittivity: 15,
@@ -1661,7 +1979,7 @@ function fillProfileGaps(profile, label) {
   return profile.map((point, index) => ({ distance_km: point.distance_km, elevation_m: filled[index] }));
 }
 
-window.AntennaEngine = { FEET_TO_METERS, SPEED_OF_LIGHT_M_S, EARTH_RADIUS_KM, ANTENNA_TYPES, PROPAGATION_MODELS, CABLES, OBJECT_KINDS, DEFAULT_OBJECT_ATTENUATION_DB, defaultPlan, normalizeBearing, angularDifference, dipoleLengthFt, quarterWaveLengthFt, recommendedWireAzimuth, distanceToSegment, pointInsideBoundary, calculateDeployment, matchedLossDb, swrAdjustedLossDb, powerAfterLoss, azimuthRelativeGainDb, patternRelativeGainDb, patternForData, elevationRelativeGainDb, freeSpacePathLossDb, radioHorizonKm, firstFresnelMidpointM, terrainPathAnalysis, pathObstructionLossDb, installationShadowLossDb, calculateLinkBudget, haversineDistanceKm, initialBearingDeg, terrainProfileFromHgt, importTerrainCsv, importPatternCsv, importTouchstone, planFromProjectFile, planToProjectFile,
+window.AntennaEngine = { PRESETS, presetFor, FEET_TO_METERS, SPEED_OF_LIGHT_M_S, EARTH_RADIUS_KM, ANTENNA_TYPES, PROPAGATION_MODELS, CABLES, OBJECT_KINDS, DEFAULT_OBJECT_ATTENUATION_DB, defaultPlan, normalizeBearing, angularDifference, dipoleLengthFt, quarterWaveLengthFt, recommendedWireAzimuth, distanceToSegment, pointInsideBoundary, calculateDeployment, matchedLossDb, swrAdjustedLossDb, powerAfterLoss, azimuthRelativeGainDb, patternRelativeGainDb, patternForData, elevationRelativeGainDb, freeSpacePathLossDb, radioHorizonKm, firstFresnelMidpointM, terrainPathAnalysis, pathObstructionLossDb, installationShadowLossDb, calculateLinkBudget, haversineDistanceKm, initialBearingDeg, terrainProfileFromHgt, importTerrainCsv, importPatternCsv, importTouchstone, planFromProjectFile, planToProjectFile,
   tileNameFor, requiredTiles, pathEndpointsReady, parseHgtTile, terrainProfileFromTiles, fetchProfileFrom3DEP,
   saveTile, listTiles, loadTiles, deleteTile, nearestNetworkPoint, resonanceOf, importTrackXml, profileFromTrack, fillProfileGaps,
   ANTENNA_SPECS, specFor, estimatedGainDbi, isBeam, isVerticalFamily, recommendedAzimuthFor,
