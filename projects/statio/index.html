@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STATIO, SIGNUM and STATIO VNA | K4DIA</title>
-<meta name="description" content="STATIO is a station operating system for emergency communications and field operating, SIGNUM is the dashboard that runs it from one screen, and STATIO VNA is new firmware for the DeepVNA 101. All three work with no Internet and are free and open source.">
+<meta name="description" content="STATIO is a station operating system for emergency communications and field operating, SIGNUM is the dashboard that runs it from one screen, and STATIO VNA is firmware for the DeepVNA 101, now public at version 1.4.3. All three work with no Internet and are free and open source.">
 <link rel="canonical" href="https://k4dia.com/projects/statio/">
 <meta property="og:site_name" content="K4DIA">
 <meta property="og:type" content="website">
 <meta property="og:title" content="A radio station you can carry. No Internet required.">
-<meta property="og:description" content="A station operating system that works with no Internet, the dashboard that runs it, and new firmware for a handheld VNA. Free and open source.">
+<meta property="og:description" content="A station operating system that works with no Internet, the dashboard that runs it, and STATIO VNA 1.4.3, firmware for a handheld VNA you can download now.">
 <meta property="og:url" content="https://k4dia.com/projects/statio/">
 <meta property="og:image" content="https://k4dia.com/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -51,7 +51,7 @@
 <main id="main">
   <section class="pagehead">
     <p class="crumb"><a href="../../#projects">Projects</a> <span aria-hidden="true">/</span> STATIO, SIGNUM and STATIO VNA <span class="crumb-sep" aria-hidden="true">&middot;</span> <a class="crumb-discuss" href="#discuss">Discuss on GitHub</a></p>
-    <p class="pagestat"><span class="cstat-inline">Beta</span> <span class="cstat-inline"><a href="#release">Source release coming</a></span></p>
+    <p class="pagestat"><span class="cstat-inline"><a href="#vna-get">STATIO VNA 1.4.3 is out</a></span> <span class="cstat-inline"><a href="#release">STATIO and SIGNUM in beta</a></span></p>
     <h1>A radio station you can carry.<br>No Internet required.</h1>
     <p class="pagelede">STATIO is a station operating system for emergency
       communications and field operating. SIGNUM is the dashboard that runs
@@ -99,7 +99,8 @@
         <h3>STATIO VNA, the instrument</h3>
         <p>A new interface for the DeepVNA 101 handheld vector network
            analyzer, built on the open NanoVNA-F firmware. Pick a job, read
-           the answer, move on.</p>
+           the answer, move on. Version 1.4.3 is public, firmware and
+           source.</p>
         <p class="sto-go"><a href="#vna">More on STATIO VNA <span aria-hidden="true">&darr;</span></a></p>
       </div>
     </div>
@@ -254,7 +255,7 @@
   <section class="section sto" id="vna">
     <header class="sec-head">
       <div><h2>STATIO VNA: read the answer</h2></div>
-      <p class="sec-note">DeepVNA 101, hardware 3.2<br>Version 1.4.1, GPL-3.0</p>
+      <p class="sec-note">DeepVNA 101, hardware 3.2<br>Version 1.4.3, GPL-3.0</p>
     </header>
     <p class="hint">A new interface for the DeepVNA 101 handheld vector
       network analyzer, built on the open NanoVNA-F firmware. It turns the
@@ -273,11 +274,55 @@
             <tr><td>Hardware</td><td>DeepVNA 101 (HW3.2), STM32F103, Si5351, either display panel</td></tr>
             <tr><td>Range</td><td>50 kHz to 1350 MHz, 101 points per sweep on screen</td></tr>
             <tr><td>Languages</td><td>English, Espa&ntilde;ol, Deutsch, Fran&ccedil;ais, &#20013;&#25991;, &#26085;&#26412;&#35486;</td></tr>
-            <tr><td>Colors</td><td>Seven palettes, plus Night (dim red) and Sun (high contrast) over any of them</td></tr>
+            <tr><td>Colors</td><td>Eight palettes, plus Night (dim red) and Sun (high contrast) over any of them</td></tr>
+            <tr><td>Works with</td><td>SIGNUM on STATIO, over the same USB scan command a NanoVNA uses</td></tr>
             <tr><td>Base</td><td>NanoVNA-F by BH5HNU</td></tr>
             <tr><td>License</td><td>GPL-3.0</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section discuss" id="vna-get">
+    <div class="discuss-copy">
+      <h2>Version 1.4.3 is out</h2>
+      <p>The first public release, firmware and source, under GPL-3.0. It
+         installs the way DeepElec designed the DeepVNA 101 to take firmware:
+         a file copied to the analyzer's own USB disk. No extra software, no
+         drivers, no flashing tool. Keep the factory firmware from
+         deepelec.com. It goes on the same way, so it is your way back.</p>
+    </div>
+    <div class="discuss-actions">
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/releases/latest" rel="noopener">Download 1.4.3 <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA" rel="noopener">The code on GitHub</a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/blob/main/CHANGELOG.md" rel="noopener">What changed</a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/issues/new" rel="noopener">Report a problem</a>
+    </div>
+  </section>
+
+  <section class="section sto" id="vna-more">
+    <div class="sto-four sto-first">
+      <div class="ruleset">
+        <h3>Install it</h3>
+        <ol>
+          <li>Download update.bin and STATIO.LNG from the release. Check them against SHA256SUMS.txt if you like.</li>
+          <li>Keep the factory HW3.2 firmware from deepelec.com.</li>
+          <li>Switch the analyzer off and plug it into the computer with USB-C.</li>
+          <li>Hold the knob in and switch it on. It shows up as a disk.</li>
+          <li>Copy update.bin to that disk. Copy STATIO.LNG too for a language other than English.</li>
+          <li>Eject the disk, switch off, switch on.</li>
+          <li>Open Settings. The line at the bottom reads FIRMWARE, STATIO VNA 1.4.3.</li>
+        </ol>
+      </div>
+      <div class="ruleset">
+        <h3>New in 1.4.3</h3>
+        <ul class="ticks wide">
+          <li>Moving a marker by hand on the Analyzer opens a low strip over the marker readouts instead of a box over the plot, so the whole trace, dips included, stays in view while you turn the knob.</li>
+          <li>A new palette, Signal: the bright cyan of STATIO's Signal window style.</li>
+          <li>Settings shows the firmware version in large type on its own line, so you can see which version you have.</li>
+          <li>First public release, source included.</li>
+        </ul>
       </div>
     </div>
     <div class="tablewrap sto-gap">
@@ -331,14 +376,26 @@
         code, run in a desktop simulator, so they match the analyzer pixel
         for pixel.</figcaption>
     </figure>
+    <figure class="photo full sto-gap">
+      <img src="vna-colors.webp" width="2000" height="489"
+           alt="The same Antenna Check screen in ten looks, in two rows of five: the eight palettes Field, Desert, Woodland, Navy, Urban, Daylight, Nebula and Signal, then the Night mode in dim red and the Sun mode in high contrast on a white background."
+           loading="lazy" decoding="async">
+      <figcaption>Eight palettes: Field, Desert, Woodland, Navy, Urban,
+        Daylight, Nebula and Signal. Night (dim red, keeps your night
+        vision) and Sun (high contrast for glare) work over any of
+        them.</figcaption>
+    </figure>
     <p class="caveat">Above 270 MHz the analyzer works on the third harmonic
       and above 810 MHz on the fifth, with less signal each step up, so
-      readings above 810 MHz are noisier. The range above 900 MHz is new and
-      still being checked against the factory firmware.</p>
+      readings above 810 MHz are noisier. The factory firmware moves to the
+      fifth harmonic higher, above 900 MHz, so between 810 and 900 MHz the
+      two can read a little differently. The range above 900 MHz is still
+      being checked against the factory firmware.</p>
     <p class="hint sto-gap">STATIO VNA stands on other people's work: edy555
       for the NanoVNA, hugen for the harmonic idea that took it past
-      300 MHz, and BH5HNU for NanoVNA-F. DeepElec makes the DeepVNA 101, and
-      Leon Huang there answered when I asked for help.</p>
+      300 MHz, and BH5HNU for NanoVNA-F. A special thank you to Leon Huang at
+      DeepElec. His help made STATIO VNA possible, and he gave his blessing
+      to publish it as open source.</p>
     <p class="hint">STATIO VNA is still my own project and not a DeepElec
       product. Questions about it come to me, not to DeepElec or
       BH5HNU.</p>
@@ -364,11 +421,12 @@
 
   <section class="section terms" id="release">
     <div>
-      <h2>Where it stands, and where the source will be</h2>
-      <p>STATIO and SIGNUM run as a beta until the first public release.
-        STATIO VNA is at version 1.4.1 and running on my own analyzer. The
-        source for all three is not public yet. When it is, the images, the
-        firmware and the code will be linked from this page.</p>
+      <h2>Where each one stands</h2>
+      <p>STATIO VNA is public. Version 1.4.3, firmware and source, is on
+        <a href="https://github.com/STATIO-OS/STATIO-VNA" rel="noopener">GitHub</a>.
+        STATIO and SIGNUM run as a beta until the first public release, and
+        their source is not public yet. When it is, the images and the code
+        will be linked from this page.</p>
       <ul class="ticks wide">
         <li>STATIO and SIGNUM: GNU Affero General Public License, version 3 or later. There is no key, no trial and no account.</li>
         <li>STATIO VNA: GPL-3.0, the same as NanoVNA-F.</li>

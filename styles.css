@@ -1899,3 +1899,6 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
 .sto-vnatop { margin-top: 1.4rem; align-items: start; }
 .sto-vnatop table.bom.prc-two td:first-child { width: 30%; }
 @media (max-width: 860px) { .sto-field { grid-template-columns: 1fr; } .sto-four { grid-template-columns: 1fr; } .sto-vnatop { grid-template-columns: 1fr; } }
+.sto-four.sto-first { margin-top: 0; }
+.sto .ruleset ol li { margin-bottom: .55rem; }
+.terms p a { color: var(--rust-ink); }
