@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STATIO, SIGNUM and STATIO VNA | K4DIA</title>
-<meta name="description" content="STATIO is a station operating system for emergency communications and field operating, SIGNUM is the dashboard that runs it from one screen, and STATIO VNA is firmware for the DeepVNA 101, now public at version 1.4.3. All three work with no Internet and are free and open source.">
+<meta name="description" content="STATIO is a station operating system for emergency communications and field operating, SIGNUM is the dashboard that runs it from one screen, and STATIO VNA is firmware for the DeepVNA 101, now public. All three work with no Internet and are free and open source.">
 <link rel="canonical" href="https://k4dia.com/projects/statio/">
 <meta property="og:site_name" content="K4DIA">
 <meta property="og:type" content="website">
 <meta property="og:title" content="A radio station you can carry. No Internet required.">
-<meta property="og:description" content="A station operating system that works with no Internet, the dashboard that runs it, and STATIO VNA 1.4.3, firmware for a handheld VNA you can download now.">
+<meta property="og:description" content="A station operating system that works with no Internet, the dashboard that runs it, and STATIO VNA, firmware for a handheld VNA you can download now.">
 <meta property="og:url" content="https://k4dia.com/projects/statio/">
 <meta property="og:image" content="https://k4dia.com/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -51,7 +51,7 @@
 <main id="main">
   <section class="pagehead">
     <p class="crumb"><a href="../../#projects">Projects</a> <span aria-hidden="true">/</span> STATIO, SIGNUM and STATIO VNA <span class="crumb-sep" aria-hidden="true">&middot;</span> <a class="crumb-discuss" href="#discuss">Discuss on GitHub</a></p>
-    <p class="pagestat"><span class="cstat-inline"><a href="#vna-get">STATIO VNA 1.4.3 is out</a></span> <span class="cstat-inline"><a href="#release">STATIO and SIGNUM in beta</a></span></p>
+    <p class="pagestat"><span class="cstat-inline"><a href="../statio-vna/">STATIO VNA is out</a></span> <span class="cstat-inline"><a href="#release">STATIO and SIGNUM in beta</a></span></p>
     <h1>A radio station you can carry.<br>No Internet required.</h1>
     <p class="pagelede">STATIO is a station operating system for emergency
       communications and field operating. SIGNUM is the dashboard that runs
@@ -99,9 +99,8 @@
         <h3>STATIO VNA, the instrument</h3>
         <p>A new interface for the DeepVNA 101 handheld vector network
            analyzer, built on the open NanoVNA-F firmware. Pick a job, read
-           the answer, move on. Version 1.4.3 is public, firmware and
-           source.</p>
-        <p class="sto-go"><a href="#vna">More on STATIO VNA <span aria-hidden="true">&darr;</span></a></p>
+           the answer, move on. It is public, firmware and source.</p>
+        <p class="sto-go"><a href="../statio-vna/">More on STATIO VNA <span aria-hidden="true">&rarr;</span></a></p>
       </div>
     </div>
   </section>
@@ -255,13 +254,13 @@
   <section class="section sto" id="vna">
     <header class="sec-head">
       <div><h2>STATIO VNA: read the answer</h2></div>
-      <p class="sec-note">DeepVNA 101, hardware 3.2<br>Version 1.4.3, GPL-3.0</p>
+      <p class="sec-note">DeepVNA 101, hardware 3.2<br>GPL-3.0</p>
     </header>
     <p class="hint">A new interface for the DeepVNA 101 handheld vector
       network analyzer, built on the open NanoVNA-F firmware. It turns the
       analyzer into a field instrument: pick a job, read the answer, move
       on.</p>
-    <div class="twocol even sto-vnatop">
+    <div class="twocol sto-vnatop">
       <figure class="photo full">
         <img src="vna-photo.webp" width="1400" height="766"
              alt="A DeepVNA 101 handheld analyzer on burlap, running STATIO VNA. The home screen shows six large tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate and Log, with resume, display and settings buttons down the right side."
@@ -286,119 +285,14 @@
 
   <section class="section discuss" id="vna-get">
     <div class="discuss-copy">
-      <h2>Version 1.4.3 is out</h2>
-      <p>The first public release, firmware and source, under GPL-3.0. It
-         installs the way DeepElec designed the DeepVNA 101 to take firmware:
-         a file copied to the analyzer's own USB disk. No extra software, no
-         drivers, no flashing tool. Keep the factory firmware from
-         deepelec.com. It goes on the same way, so it is your way back.</p>
+      <h2>STATIO VNA has its own page</h2>
+      <p>Screens, install steps, the manuals and the download are all
+         there.</p>
     </div>
     <div class="discuss-actions">
-      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/releases/latest" rel="noopener">Download 1.4.3 <span aria-hidden="true">&rarr;</span></a>
-      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA" rel="noopener">The code on GitHub</a>
-      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/blob/main/CHANGELOG.md" rel="noopener">What changed</a>
-      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/issues/new" rel="noopener">Report a problem</a>
+      <a class="btn btn-onink" href="../statio-vna/">See STATIO VNA <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/releases/latest" rel="noopener">Latest release</a>
     </div>
-  </section>
-
-  <section class="section sto" id="vna-more">
-    <div class="sto-four sto-first">
-      <div class="ruleset">
-        <h3>Install it</h3>
-        <ol>
-          <li>Download update.bin and STATIO.LNG from the release. Check them against SHA256SUMS.txt if you like.</li>
-          <li>Keep the factory HW3.2 firmware from deepelec.com.</li>
-          <li>Switch the analyzer off and plug it into the computer with USB-C.</li>
-          <li>Hold the knob in and switch it on. It shows up as a disk.</li>
-          <li>Copy update.bin to that disk. Copy STATIO.LNG too for a language other than English.</li>
-          <li>Eject the disk, switch off, switch on.</li>
-          <li>Open Settings. The line at the bottom reads FIRMWARE, STATIO VNA 1.4.3.</li>
-        </ol>
-      </div>
-      <div class="ruleset">
-        <h3>New in 1.4.3</h3>
-        <ul class="ticks wide">
-          <li>Moving a marker by hand on the Analyzer opens a low strip over the marker readouts instead of a box over the plot, so the whole trace, dips included, stays in view while you turn the knob.</li>
-          <li>A new palette, Signal: the bright cyan of STATIO's Signal window style.</li>
-          <li>Settings shows the firmware version in large type on its own line, so you can see which version you have.</li>
-          <li>First public release, source included.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="tablewrap sto-gap">
-      <table class="bom ort-plain prc-two">
-        <caption>What it does</caption>
-        <thead><tr><th scope="col">Job</th><th scope="col">The answer you get</th></tr></thead>
-        <tbody>
-          <tr><td>Antenna Check</td><td>SWR at the dip, the dip frequency, R + jX, 2:1 bandwidth and SWR at both band edges. Pass or fail against your SWR limit.</td></tr>
-          <tr><td>Trim</td><td>Whether the antenna is too long or too short and how much to cut or add: from each leg of a dipole, at the end of a vertical or wire, or how far to push in or pull out a telescopic whip.</td></tr>
-          <tr><td>Cable Test</td><td>Distance to fault, with the worst fault and up to three faults marked, or one-way cable loss.</td></tr>
-          <tr><td>Band Scan</td><td>Every band in a group with its best SWR and how much of the band is under your limit.</td></tr>
-          <tr><td>Analyzer</td><td>S11 and S21 with three markers: log magnitude, SWR, Smith, phase and R + jX.</td></tr>
-          <tr><td>Calibrate</td><td>Open, short, load and an optional thru, by range or for the sweep on screen. It checks the part on the port before it keeps it.</td></tr>
-          <tr><td>Log</td><td>Results saved as Touchstone (S1P) files.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="twocol even sto-gap sto-field">
-      <figure class="photo full">
-        <img src="vna-field-20m.webp" width="1400" height="814"
-             alt="The DeepVNA 101 held over pine straw, running Antenna Check on 20 meters. The status bar reads CAL THIS SWEEP. SWR at the dip is over 10 in red, marked HIGH SWR and FAIL against a 2.0 limit, and a box at the bottom left reads CUT 5.8 IN, too long, each leg."
-             loading="lazy" decoding="async">
-        <figcaption>In the field on 20 m, calibrated for the sweep. This
-          antenna fails the 2.0 limit, and the box at the bottom left gives
-          the fix: cut 5.8 in from each leg.</figcaption>
-      </figure>
-      <figure class="photo full">
-        <img src="vna-field-33cm.webp" width="1400" height="812"
-             alt="The DeepVNA 101 held over pine straw, running Antenna Check on 33 centimeters, 902 to 928 MHz. SWR at the dip reads 1.66. A yellow banner across the chart reads NO CAL, no saved calibration covers this band."
-             loading="lazy" decoding="async">
-        <figcaption>Antenna Check on 33 cm. The yellow NO CAL banner means
-          no saved calibration covers this band, so this shows the screen,
-          not a measurement to trust.</figcaption>
-      </figure>
-    </div>
-    <figure class="photo full sto-gap">
-      <img src="vna-trim.webp" width="1636" height="504"
-           alt="Two STATIO VNA Trim screens side by side. The left reads TOO LONG, cut from each leg, 12.2 cm, for a dipole on 20 meters. The right reads TOO SHORT, pull out the top section, 13.2 cm, for a telescopic whip."
-           loading="lazy" decoding="async">
-      <figcaption>Trim. It also gives the range of cuts that puts the target
-        under your SWR limit, so the first cut can be the safe one.</figcaption>
-    </figure>
-    <p class="hint sto-gap">Values are typed on a pop-up keypad with kHz, MHz,
-      cm, m and ft keys, so the knob is not worn out spinning in a
-      frequency. The knob and touch both work everywhere.</p>
-    <figure class="photo full">
-      <img src="vna-screens.webp" width="1636" height="1488"
-           alt="Six STATIO VNA screens in the Field palette: the home screen with its six job tiles, Antenna Check with an SWR curve and a reading of 1.06 at the dip, Antenna Check on a Smith chart, the Analyzer keypad with unit keys, Band Scan with a bar for each band from 160 to 6 meters, and Calibrate with its saved ranges."
-           loading="lazy" decoding="async">
-      <figcaption>These screens are drawn by the firmware's own interface
-        code, run in a desktop simulator, so they match the analyzer pixel
-        for pixel.</figcaption>
-    </figure>
-    <figure class="photo full sto-gap">
-      <img src="vna-colors.webp" width="2000" height="489"
-           alt="The same Antenna Check screen in ten looks, in two rows of five: the eight palettes Field, Desert, Woodland, Navy, Urban, Daylight, Nebula and Signal, then the Night mode in dim red and the Sun mode in high contrast on a white background."
-           loading="lazy" decoding="async">
-      <figcaption>Eight palettes: Field, Desert, Woodland, Navy, Urban,
-        Daylight, Nebula and Signal. Night (dim red, keeps your night
-        vision) and Sun (high contrast for glare) work over any of
-        them.</figcaption>
-    </figure>
-    <p class="caveat">Above 270 MHz the analyzer works on the third harmonic
-      and above 810 MHz on the fifth, with less signal each step up, so
-      readings above 810 MHz are noisier. The factory firmware moves to the
-      fifth harmonic higher, above 900 MHz, so between 810 and 900 MHz the
-      two can read a little differently. The range above 900 MHz is still
-      being checked against the factory firmware.</p>
-    <p class="hint sto-gap">STATIO VNA stands on other people's work: edy555
-      for the NanoVNA, hugen for the harmonic idea that took it past
-      300 MHz, and BH5HNU for NanoVNA-F. A special thank you to Leon Huang at
-      DeepElec. His help made STATIO VNA possible, and he gave his blessing
-      to publish it as open source.</p>
-    <p class="hint">STATIO VNA is still my own project and not a DeepElec
-      product. Questions about it come to me, not to DeepElec or
-      BH5HNU.</p>
   </section>
 
   <section class="section sto" id="limits">
@@ -422,7 +316,7 @@
   <section class="section terms" id="release">
     <div>
       <h2>Where each one stands</h2>
-      <p>STATIO VNA is public. Version 1.4.3, firmware and source, is on
+      <p>STATIO VNA is public. The firmware and source are on
         <a href="https://github.com/STATIO-OS/STATIO-VNA" rel="noopener">GitHub</a>.
         STATIO and SIGNUM run as a beta until the first public release, and
         their source is not public yet. When it is, the images and the code

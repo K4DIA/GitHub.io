@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STATIO VNA, firmware for the DeepVNA 101 | K4DIA</title>
+<meta name="description" content="Free firmware that turns the DeepVNA 101 handheld analyzer into a field instrument. Pick a job, read the answer: antenna check, cable test, band scan. Open source, installs by copying one file.">
+<link rel="canonical" href="https://k4dia.com/projects/statio-vna/">
+<meta property="og:site_name" content="K4DIA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STATIO VNA: pick a job, read the answer">
+<meta property="og:description" content="Free firmware that turns the DeepVNA 101 handheld analyzer into a field instrument. Pick a job, read the answer: antenna check, cable test, band scan. Open source, installs by copying one file.">
+<meta property="og:url" content="https://k4dia.com/projects/statio-vna/">
+<meta property="og:image" content="https://k4dia.com/projects/statio-vna/og-statio-vna.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="../../brand/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../brand/favicon-180.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead" id="top">
+  <a class="brand" href="../../">
+    <img class="brand-logo" src="../../brand/logo.png" width="640" height="166"
+         alt="K4DIA" fetchpriority="high" decoding="async">
+    <span class="brand-lines"><span>Field &middot; Build &middot; Learn</span><span>Radio brings people together</span></span>
+  </a>
+  <nav class="mainnav" aria-label="Primary">
+    <a href="../../learn/">Learn</a>
+    <a href="../../#projects" class="is-here">Projects</a>
+    <a href="../../#tools">Tools</a>
+    <a href="../../downloads/">Downloads</a>
+    <a href="../../#articles">Articles</a>
+    <a href="../../#notes">Notes</a>
+  </nav>
+  <div class="masthead-tag"><strong>Amateur Radio</strong><span>Curiosity &middot; Experimentation &middot; Real connections</span></div>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav-mobile" aria-label="Open menu"><span></span><span></span><span></span></button>
+</header>
+<nav class="mainnav-mobile" id="mainnav-mobile" aria-label="Primary, small screens">
+  <a href="../../learn/"><i>01</i> Learn</a>
+  <a href="../../#projects"><i>02</i> Projects</a>
+  <a href="../../#tools"><i>03</i> Tools</a>
+  <a href="../../downloads/"><i>04</i> Downloads</a>
+  <a href="../../#articles"><i>05</i> Articles</a>
+  <a href="../../#notes"><i>06</i> Notes</a>
+  <a href="../../about/"><i>07</i> About</a>
+</nav>
+
+<main id="main">
+  <section class="pagehead">
+    <p class="crumb"><a href="../../#projects">Projects</a> <span aria-hidden="true">/</span> <a href="../statio/">STATIO</a> <span aria-hidden="true">/</span> STATIO VNA <span class="crumb-sep" aria-hidden="true">&middot;</span> <a class="crumb-discuss" href="https://github.com/STATIO-OS/STATIO-VNA/discussions" rel="noopener">Discuss on GitHub</a></p>
+    <p class="pagestat"><span class="cstat-inline"><a href="https://github.com/STATIO-OS/STATIO-VNA/releases/latest" rel="noopener">Released, free download</a></span></p>
+    <h1>STATIO VNA.<br>Pick a job, read the answer.</h1>
+    <p class="pagelede">Free firmware for the DeepVNA 101 handheld vector
+      network analyzer. It turns the analyzer into a field instrument: choose
+      Antenna, Cable or Band Scan, and the screen gives you the number you
+      came for and whether it passes.</p>
+    <p class="byline"><span>Built by <a href="../../about/">Tony Pelfanio, K4DIA</a></span><span>Open source, GPL-3.0</span><span>DeepVNA 101, hardware 3.2</span></p>
+  </section>
+
+  <section class="section sto">
+    <div class="twocol sto-vnatop">
+      <figure class="photo full">
+        <img src="deepvna-101.webp" width="1400" height="766"
+             alt="A DeepVNA 101 handheld analyzer on burlap, running STATIO VNA. The home screen shows six large tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate and Log." fetchpriority="high" decoding="async">
+        <figcaption>STATIO VNA running on my DeepVNA 101, Urban palette.</figcaption>
+      </figure>
+      <div class="tablewrap">
+        <table class="bom ort-plain prc-two">
+          <tbody>
+            <tr><td>Fits</td><td>DeepVNA 101, hardware 3.2, with either display panel. No other analyzer yet.</td></tr>
+            <tr><td>Range</td><td>50 kHz to 1350 MHz, 101 points per sweep on screen</td></tr>
+            <tr><td>Languages</td><td>English, Espa&ntilde;ol, Deutsch, Fran&ccedil;ais, &#20013;&#25991;, &#26085;&#26412;&#35486;</td></tr>
+            <tr><td>Controls</td><td>Knob and touch both work everywhere</td></tr>
+            <tr><td>Saves</td><td>Touchstone (S1P) files, read on a computer</td></tr>
+            <tr><td>Price</td><td>Free</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section discuss" id="download">
+    <div class="discuss-copy">
+      <h2>Download it</h2>
+      <p>The button opens the newest release on GitHub. Take update.bin, and
+         STATIO.LNG as well if you want a language other than English. The
+         release notes there say what changed.</p>
+    </div>
+    <div class="discuss-actions">
+      <a class="btn btn-solid" href="https://github.com/STATIO-OS/STATIO-VNA/releases/latest" rel="noopener">Get the latest release <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/blob/main/statio/docs/USER-MANUAL.md" rel="noopener">User manual</a>
+      <a class="btn btn-onink" href="https://github.com/STATIO-OS/STATIO-VNA/blob/main/statio/docs/FIELD-GUIDE.md" rel="noopener">Field guide</a>
+    </div>
+  </section>
+
+  <section class="section sto" id="screens">
+    <header class="sec-head">
+      <div><h2>What you get</h2></div>
+      <p class="sec-note">One job per screen<br>One answer, in large type</p>
+    </header>
+    <div class="sto-four sto-first">
+      <figure class="photo full">
+        <img src="antenna-check.webp" width="800" height="480"
+             alt="Antenna Check on 20 meters. SWR at the dip reads 1.06 in large type, marked PASS against a 2.0 limit, beside an SWR curve with the dip and the 2:1 bandwidth marked." loading="lazy" decoding="async">
+        <figcaption><strong>Antenna Check.</strong> SWR at the dip, impedance, 2:1 bandwidth and both band edges, with a pass or fail against your own SWR limit.</figcaption>
+      </figure>
+      <figure class="photo full">
+        <img src="band-scan.webp" width="800" height="480"
+             alt="Band Scan listing the bands from 160 to 6 meters, each with a bar, its best SWR, the frequency of that SWR and how much of the band is under the limit." loading="lazy" decoding="async">
+        <figcaption><strong>Band Scan.</strong> Every band in a group, its best SWR, and how much of the band is under your limit.</figcaption>
+      </figure>
+      <figure class="photo full">
+        <img src="cable-test.webp" width="800" height="480"
+             alt="Cable Test on RG-58. The worst fault reads 18.3 meters in large type, and three faults are marked on a distance plot." loading="lazy" decoding="async">
+        <figcaption><strong>Cable Test.</strong> Distance to the worst fault, with up to three marked, or one-way cable loss.</figcaption>
+      </figure>
+      <figure class="photo full">
+        <img src="calibrate.webp" width="800" height="480"
+             alt="The Calibrate screen, a list of frequency ranges with each one marked saved, not calibrated or tightest fit." loading="lazy" decoding="async">
+        <figcaption><strong>Calibrate.</strong> By range, open, short and load. It checks the part on the port before it keeps it.</figcaption>
+      </figure>
+    </div>
+    <p class="hint sto-gap">There is also a full Analyzer with S11, S21, a
+      Smith chart and three markers, a view that estimates how far to lengthen
+      or shorten an element, and a keypad for typing in frequencies.</p>
+    <figure class="photo full">
+        <img src="colors.webp" width="2000" height="489"
+             alt="The same Antenna Check screen in ten looks: the eight palettes Field, Desert, Woodland, Navy, Urban, Daylight, Nebula and Signal, then Night in dim red and Sun in high contrast on white." loading="lazy" decoding="async">
+        <figcaption>Eight palettes. Night (dim red, keeps your night vision) and Sun (high contrast for glare) work over any of them.</figcaption>
+      </figure>
+    <p class="caveat">The screens above are drawn by the firmware&#39;s own
+      interface code in a desktop simulator, with example antennas and cables.
+      Your numbers will differ.</p>
+  </section>
+
+  <section class="section sto" id="install">
+    <header class="sec-head">
+      <div><h2>Install it by copying a file</h2></div>
+      <p class="sec-note">No drivers<br>No flashing tool</p>
+    </header>
+    <div class="twocol">
+      <div class="ruleset">
+        <h3>Six steps</h3>
+        <ol>
+          <li>Save the factory HW3.2 firmware from deepelec.com first. It goes on the same way, so it is your way back.</li>
+          <li>Charge the battery. Switch the analyzer off and plug it into the computer with USB-C.</li>
+          <li>Hold the knob in and switch it on. It shows up as a disk.</li>
+          <li>Copy update.bin to that disk, and STATIO.LNG if you want another language.</li>
+          <li>Eject the disk, switch off, switch on.</li>
+          <li>Open Settings. The FIRMWARE line shows the version you just installed. Then calibrate before you measure.</li>
+        </ol>
+      </div>
+      <div class="warn" role="note">
+        <span class="warn-tag">Before you start</span>
+        <p><strong>This firmware is made for the DeepVNA 101,
+           hardware 3.2.</strong> The NanoVNA-H, H4, F V2 and F V3 are built
+           on different hardware designs, so please don&#39;t install it on
+           those models.<br><br><strong>Never transmit into the analyzer.</strong>
+           Take the radio off the feedline before you connect it.</p>
+      </div>
+    </div>
+    <p class="caveat">Readings above 810 MHz are noisier, because the analyzer
+      works on its fifth harmonic there. The range above 900 MHz is still
+      being checked against the factory firmware.</p>
+  </section>
+
+  <section class="section terms" id="credits">
+    <div>
+      <h2>Credit where it is due</h2>
+      <p>STATIO VNA is built on NanoVNA-F by BH5HNU, which grew from edy555&#39;s
+        NanoVNA, with hugen&#39;s harmonic idea behind the upper range. A special
+        thank you to Leon Huang at DeepElec, who helped make it possible and
+        gave his blessing to publish it as open source.</p>
+      <p>It is my own project and not a DeepElec product, so questions and
+        problems come to me: <a href="https://github.com/STATIO-OS/STATIO-VNA/issues" rel="noopener">report a
+        problem</a>, <a href="https://github.com/STATIO-OS/STATIO-VNA/discussions" rel="noopener">ask a
+        question</a>, or <a href="https://github.com/STATIO-OS/STATIO-VNA" rel="noopener">read the source</a>.
+        It is one part of <a href="../statio/">STATIO</a>, my station
+        operating system for field and emergency radio.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-call">
+    <img class="foot-logo" src="../../brand/logo-light.png" width="640" height="166"
+         alt="K4DIA" loading="lazy" decoding="async">
+    <span>Amateur Radio</span>
+  </div>
+  <p>Projects, code and field notes. Simple equipment, real people, farther together.</p>
+  <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+  <div class="foot-meta">
+    <span><a href="../../about/">About K4DIA</a></span>
+    <span>Contact <span id="k4-mail">tony at k4dia dot com</span></span>
+    <span class="visits" id="k4-visits" hidden>Visits <b></b></span>
+  </div>
+</footer>
+<script src="../../site.js"></script>
+</body>
+</html>

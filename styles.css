@@ -1902,3 +1902,29 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
 .sto-four.sto-first { margin-top: 0; }
 .sto .ruleset ol li { margin-bottom: .55rem; }
 .terms p a { color: var(--rust-ink); }
+
+/* ------------------------------------------------------------ home spotlight */
+/* One featured project under the hero. Olive, so it does not read as a
+   second Field Record band. */
+.spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(2.4rem, 5vw, 4rem) clamp(1.1rem, 3.4vw, 3rem);
+  background: var(--olive);
+  color: var(--sand);
+}
+.spotlight h2 { color: #f2ebd9; }
+.spotlight p { color: var(--sand-dim); max-width: 44rem; }
+.spotlight .logbook-points { color: #e2dac2; }
+.spotlight-art { display: block; }
+.spotlight-art img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid rgba(0,0,0,.45);
+  box-shadow: 0 14px 30px -12px rgba(0,0,0,.7);
+}
+@media (max-width: 860px) {
+  .spotlight { grid-template-columns: 1fr; }
+  .spotlight-art { order: -1; max-width: 30rem; }
+}
