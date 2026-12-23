@@ -1928,3 +1928,141 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
   .spotlight { grid-template-columns: 1fr; }
   .spotlight-art { order: -1; max-width: 30rem; }
 }
+
+/* ------------------------------------------------------------ hero buttons */
+/* The three buttons under the headline are one size: each as wide as the
+   longest label and all one height, in a row or stacked. */
+.hero .hero-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.4rem, max-content));
+  grid-auto-rows: 1fr;
+}
+.hero .hero-actions .btn { justify-content: center; }
+
+/* ------------------------------------------------------------ top band */
+/* The callsign banner across the top of the home page. The picture is built in
+   layers so it fills any width: olive ground and contour lines here, the
+   spectrum trace drawn by site.js, and the mark in the middle. */
+.topband {
+  position: relative;
+  height: clamp(104px, 13vw, 170px);
+  overflow: hidden;
+  background:
+    url(brand/banner-topo.svg) center / auto 100% no-repeat,
+    radial-gradient(ellipse 62% 150% at 50% 30%, #656b53 0%, #575d47 28%, #3f4333 62%, #2c2f25 100%);
+}
+.topband-trace { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.topband-mark {
+  position: absolute; left: 50%; top: 20%;
+  height: 50.67%; aspect-ratio: 1224 / 304;
+  transform: translateX(-50%);
+}
+.topband-mark img {
+  display: block; width: 100%; height: 100%;
+  filter: drop-shadow(0 2px 3px rgba(18,20,14,.45));
+}
+.topband-glint {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(brand/banner-mark.webp) center / 100% 100% no-repeat;
+          mask: url(brand/banner-mark.webp) center / 100% 100% no-repeat;
+  background:
+    linear-gradient(172deg, rgb(255 253 244 / var(--flash, 0)) 8%, rgb(250 231 184 / calc(var(--flash, 0) * .8)) 55%,
+                    rgb(212 184 126 / calc(var(--flash, 0) * .6)) 100%) 100% 0 / 15.5% 100% no-repeat,
+    linear-gradient(105deg, transparent 48%, rgba(255,250,232,.9) 50%, transparent 52%) calc(var(--glint, 1) * 100%) 0 / 300% 100% no-repeat;
+}
+/* With the banner on screen the menu bar does not repeat the logo: it fades
+   out and the two lines beside it slide over to the edge. Nothing in the bar
+   changes size. The logo comes back once the banner has scrolled away
+   (site.js sets .band-gone and measures --dock). */
+.topband + .masthead .brand-logo { transition: opacity .25s ease, visibility 0s; }
+.topband + .masthead .brand-lines { transition: transform .3s ease, border-color .3s ease; }
+.topband + .masthead:not(.band-gone) .brand-logo {
+  opacity: 0; visibility: hidden;
+  transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.topband + .masthead:not(.band-gone) .brand-lines {
+  transform: translateX(calc(-1 * var(--dock, 9.8rem)));
+  border-left-color: transparent;
+}
+/* The banner carries the callsign, so the hero under it does not say it again.
+   The heading stays in the page for search engines and screen readers. */
+.topband ~ main .hero .wordmark {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.topband ~ main .hero .tagline { display: none; }
+@media print { .topband { display: none; } }
+
+
+/* ------------------------------------------------------------ statio shapes */
+/* The cut-corner panel from STATIO and STATIO VNA: top-left and bottom-right
+   corners taken off at 45 degrees, one thin outline all the way round.
+   --cut is the size of the corner, --cut-line the colour of its edge. */
+.card, .artcard, .ruleset, .expect, .warn, .calc,
+.shot, .artshot, .tool-row, .tool-tag, .tests article, .steps li, .ranked li,
+.index-row, .btn, .dlbtn, .readmore, .menu-toggle,
+.cstat-inline, .cstat span, .verdict, .spotlight-art, .sto .photo.full {
+  --cut: 14px;
+  --cut-line: var(--paper-line);
+  --cut-fill: none;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+                     calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  border-radius: 0;
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--cut-line) calc(50% - 1px), var(--cut-line) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--cut-line) calc(50% - 1px), var(--cut-line) calc(50% + 1px), transparent calc(50% + 1px)),
+    var(--cut-fill);
+  background-size: var(--cut) var(--cut), var(--cut) var(--cut), auto;
+  background-position: left top, right bottom, 0 0;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+/* sizes */
+.card, .artcard { --cut: 18px; }
+.shot, .artshot, .tool-row, .spotlight-art, .sto .photo.full { --cut: 12px; }
+.btn, .dlbtn, .readmore, .index-row { --cut: 9px; }
+.menu-toggle { --cut: 7px; }
+.tool-tag { --cut: 6px; }
+.cstat-inline, .cstat span, .verdict { --cut: 5px; }
+
+/* fills that these boxes had before, kept under the corner lines */
+.card, .artcard, .ruleset, .expect, .warn { --cut-fill: var(--sheen-paper); }
+.tool-row, .tests article, .steps li, .ranked li { --cut-fill: var(--sheen-dark); --cut-line: rgba(0,0,0,.5); }
+.shot:not(.has-photo) {
+  --cut-fill: repeating-linear-gradient(135deg, rgba(29,27,23,.05) 0 8px, transparent 8px 16px);
+}
+.index-row {
+  --cut-line: rgba(0,0,0,.55);
+  --cut-fill: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.16) 42%, rgba(0,0,0,.30));
+}
+.index-row:hover, .index-row.is-active { --cut-fill: linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,.44)); }
+.warn { --cut-line: rgba(184,80,31,.6); }
+.tool-tag { --cut-line: rgba(216,162,74,.6); }
+.cstat span, .verdict { --cut-line: currentColor; }
+
+/* buttons: the outline colour follows the kind of button */
+.btn-solid, .dlbtn { --cut-line: transparent; }
+.btn-quiet { --cut-line: var(--ink); }
+.btn-onink, .btn-quiet.btn-onink { --cut-line: var(--sand); }
+.readmore { --cut-line: currentColor; }
+.artcard:hover { --cut-line: var(--rust); }
+
+/* pictures inside a cut frame need no line of their own */
+.spotlight-art, .sto .photo.full { --cut-line: transparent; display: block; }
+.sto .photo.full { clip-path: none; background-image: none; }
+.sto .photo.full img, .spotlight-art img {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.spotlight-art { clip-path: none; background-image: none; }
+
+/* a clipped box cannot throw its own shadow, so the row or grid that holds
+   it throws one for all of them */
+.cards, .rulesets, .sto-four, .artlist { filter: drop-shadow(0 10px 12px rgba(29,27,23,.13)); }
+.hero-actions, .discuss-actions { filter: drop-shadow(0 6px 8px rgba(29,27,23,.22)); }
+.tool-rows, .index-rows, .tests { filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+
+/* focus rings sit inside the shape, since anything outside it is cut off */
+.btn:focus-visible, .index-row:focus-visible, a.tool-row:focus-visible,
+.menu-toggle:focus-visible, .artcard:focus-visible, .readmore:focus-visible {
+  outline: 2px solid currentColor; outline-offset: -5px;
+}
