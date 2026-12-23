@@ -150,8 +150,18 @@
   var T = '0g0f0h0e0b0d0f0f0i0l0g0b090a0d0e0b090d0a080a0h0b0b0i0e0b0f0j0l0t141f1r272s3b3s4f4z5c5r6567696a655z5p5b4w4f3w3e2u2b1v1i160v0n0m0f0i0c0a0808070a0a0c0b0b0f0h0e0d0c0b090d0d0e0b08070a0b0e0c0c0f0h0j0q0x181j1x292n323b3n3s3u3u3r3l3f352s2d211n1c130s0l0f0c0d0j0k0j0f0a0b0b0a0c0f0c0b0a0a0b0h0b07090a0b0c0d0g0b0b0c0b0c0g0f0e090809080a08080a0e080605040a0f0e0f0l0u161k1x252a2a281y1p1e110r0l0i0c0b070505060b0d0c0a08080a0a0a0a0c09080c0g0c06070a0b0c0c0a0b090d0f0e0e0b0a0f0f0c0d0a080b0a0b0c0i0e0d0c0b090d0e0h0f0d0f0m0u191m1z282e2g2e271t1g120s0j0d0c0b090a0a090c0d0b0d0k0e0b090a0b090c0c0a0a0909090a0d0g090e0e0f0d0a08090c0c0807090a09080807080a0f0j0c0b0c09080d09080c0f0b0b0c0b09080a090e0f0d0e0i0n0v121b1j1m1o1m1e170z0s0m0i0e0d0h0g070707060909080f0b0a09080c0h0f0a0b0b0d0d0a0908080908080707080a090b0a0b0b0c0g0m0m0j0k0e0k0e0b0a090a0n0o0n0h0c0708070b0c0c070608090a0a0707080a0a0d0e0h0h0c080b0d0b090e0h0c090c0m0e0a0e0b080a0c0a09090b0d080605090c0c0b0b0d0c0b0b07070b0e0j0n0s121c1q262o393s4b4z5k5y6e6p6u6u6u6q6l6b5x5i524h3x3c2q281u1g130t0l0e0e0c0c0f0j0f0a0b0a0906080707090d09090g0e0h0j0q0x181j1x2d2o363l3w484c4e4e4b463y3m382t2f1z1m1a110t0k0e0d0h0c0b0g0j0e0b0e0d0e0c0c090909090a090b0c0a0c0d0d0e0g0k0q0x161h1w2c2o363l3w484c4c4c4b463x3k3a2t2f1z1m1a100q0k0g0c0d0j0k0d0808090806070b0c09090c0g0j0i0c0b0b0b09090b0c0e0b0a08080i0g0d08080f0b0c0d0e0j0q10191j1r1u1t1t1m1e160x0p0i0c0b0b0a0b0c0d08060a0e0m0m0i0d0c0c09090b0e0d090a0a0f0b0d0a0b0c0b0d05090a0b0d0d0d0l0d09080f0g0g0c0c0b0a0c0d0e0i0i0e0e0b090d0b0e0d070b0e0h0g0h0a0a0a0909090c0m0n0h0b0d0e0k0s101b1m1t1x1w1t1n1f150v0q0p0k0d0b0b0b0c0a0c0b0b0b0c0d0d0a0c0f0i0n0h0h0i0h09080708090c0b06080f0e0i0e0a0d0d0c0909090d0d0f0e0c0c0d0d0f0c090a0a0g0f0f0e0d0a080b0d0d0d0a0a0a080e0j0f0b0d0g0c090c0g0h0e0e0j0p0x141e1m1o1o1n1h1a110u0p0h0d0d0c0b0909080807080a090d0c0k0f0b0b0a090a0b080806080e0i0d0a0a0g0i0d070d0g0f0d0e0d0c080a090e0e0j0f0b0e0g0c0c0i0g0b070a0d0c0c0a0a0b0g0c0c0b0d0c0d0c0b0c0d0b09090a0b0a0808080908090a070c0g0l0j0c0b0b0b090c0b0d0c080a0b0e0b0a0b09080c0d0d0c0c0b0d0h0j0m0v141h1w2d2w3c3u4e4t585k5n5p5r5n5h584t4e3x3g302g1z1m1a0y0p0i0d0d0f0k0m0i0g0a0b0c0f0j0k0i0p0q0j0b070e0h0l0f0907080b0c0c080b0c0a090b0g0k0m0t121d1s292t3c3u4e4x5c5s63666767655y5o5a4v4f3w3e2t2b1w1l190y0l0f0e0e0b090d0a0c0h0f0e0h0b0c0h0a0b0g0i0c0a080a090a0d0a0f0h0m0p0t141g1s292u3e464t5f636v7i7z8k96999c9b9b99928r8e7u7b6q615d4t413c2u2e1x1g140s0l0e0f0d0b090a0b070a0c0b090a0c0i0i0d090a0a0b0e0f0c0d0c090e0d0d0e0f0a070a0a0a080406080a0a090404040408040c0c0c0808080c0g0c0c0g0g0g0c08080c0c0c08080808080g0g0g0k0k0o10141g1w282s3g3s4c505c5w686k6o6o6o6k6g685s5c4w4c3s382s2c1w1c140w0s0o0g0k0k0g080c0c0c08080c0c0c0c080404080c0c0c0c0c0c0c0g0g08080g0g0g0g0k0k0s0w141g1s242g2s303c3g3k3k3k3g3g3c342o2c1w1s1k18100s0o0k0g0g0g0c0808080808080c0c0c0c0c0g0c0804040c0c0g0c0c0g0k0k0k0s101c1o242k303k48505k686w7g808k8w989c9g9g9g9c988o847o70685k504c3k302g201o1c100w0s0o0g0c0c080808080c0c0c0c0c0c0c0g0g0c0c0g0o0s0s181k1s282o383o3w484k4s4s4s4o4g48403o3c2s281s1g18100w0o0k0c08080808080808080808080808080c0c0c0c080c08080c080c0g0c0808080c0g0c0c0g0c080808080c0c0c0c08040404080808080808080c0g0g0c0c080c0c0c0c0g0c080c0c0808080808080c0c0c0k0o0s0w10181c1k1o1s1w1w1s1o1o1k1c140w0o0k0g0c0c0c0c0g0g0g0g080404080c0g0c0c08080804040808080808080808080c0c08080c0c0c08080c0c08080808080c0g0c0c0g0c080c080c0c0c0c08080c0c0c0g0c0c0c0c0c0c0c0g0k0o0w181k1o1s20282g2k2k2k2g28201s1k180w0o0k0k0k0c0c0c080408080c0c0c080c0c080c0c080808040408080808080c0c0c0c0c0808080c0c0c0c0c0c0c0c0c0c0808080c0c0c0c080808080c0c0c08080808080c0g0c0g0k0s0s141c1g1k1o1s1s1s1s1o1k1c18100w0o0k0k0g08080c08080c0c0c0c0g0g0g0c08080c0c0c08080808080c0c0c0c0c08080808040408080804080808080808080c0c08080c0g0c0c0g0c0g0k0o0o141c1k1s202c2k2o2o2o2k2k2c241w1k1c100s0o0k0g0c08080c0c0c0g0c0c0c040408080c080408080808080808080c0g0c0c080c0c0804080c0c0c0c0c08080c0c0c0c0c0c0804080c0c0c0c0808080808080c0g0c0c0g0g0k0s1014181g1o1o1o1o1s1s1s1o1c18140s0o0k0g0c08080c0g0g0c0c080c0g0c08040404080c0c080c0c08080c0c0c0c08080c0c0c0c0808080808080c080c0g0c0c0c0c08080c0c0g0c0c08080c0c0c08080c0c0c08080c0k0w10141c1k1s2028282c2g2c28241w1o1g140w0s0k0g0g0c0c0c0c08080c0c080c0c080c0c080g0g08080808080c0c0g0g080c0c0c0c08080c0c0c08080808080804080c0c0c0c0808080c0c0c0c080808080c0k0k0k0s0s1014181g1o1o1o1o1k1g1g1818140s0o0o0k0g0c0c080c0c080g0c0c0c0c0c0808080c0c080c0c0g0c0c0g0c0c0c0c0c080804080c0c08080c0c0c080808080808080c08080c0g0g0c08080c0g0g0c0g0k0s141g1w2c2s3c3o3w4c4k4k4k4k4g4g4c3w3k382s2g1s1g14100o0o0k0c0c0c080c0g0c0c0c0c0g0g0g0g0g0g0g0k0o0s0w14181o282o303g444s5k6g707g848o949g9o9o9o9o9c908o887o6w6c5o4s483o2w2k241s1g140s0k0g0c0g0g0g0c0c080808040808080404080c0g0c0c0c08080c0g0g0g0k0o0w10141g1s242g2s2w343c3g3k3k3k3g382w2o2g241o1g18100s0k0c0c0c0c080c0c0c08080c0c08080c0c0c0808080c0c080408080808080808080c0g0k0o0s141g1s242o3c3w4c545k606c6k6o6o6s6s6k685s5c4w4c3s382o2c1w1k180s0s0o0k0g0g0g0c0808080808040804080c0c0c080c0c0c0c0c080c0c080804040408080c0c0a0c0b0a0909090b0b0b0l0i0d0e0h0h0h0d0b080c0b0a0c0c0d0f0j0p0x161h1v282l2v363c3h3j3j3i3c322t2e221q1d130u0p0i0g0e0b0b0c0a070g0h0g0a0a0b0g0c0h0b0b0b06080d0c0c09090b0c0b0b0i0i0k0q0y141e1s232f2p313a3g3h3g3d3a2z2p2b1z1p1b120t0o0i0f0c0b0b0a0c0a0709080c08070e0n0h0f0b0a0a070a0e090a090d0e0b0a0e0h0d0908090c0d0c0g0l0t111b1m202c2p323d3k3q3s3s3p3k392z2l271w1i160x0r0m0i0e0b0a09090b0h0906090d0e0f0c0e0h0f0g0g0d0d0e0e0d0f0j0o0w151g1t242g2r31393e3g3f3e39302q2c201p1b110t0n0h0e0c0e0c0a090a0a0a0a0b0e0h0d090a0b0d0d0c0a0a0f0k0f0d0a0h0h0h0a0a0d0b0a080b0g0d0a090c0908090c09090c0c0a07070a0c08060707090a0c0e0a0d0b0a0908090b0b08080a0e0c0a0a0909060f0a0a0c0e0e0d0f0f0h0b070b0h0j0k0k08090a0i0e0f0i0c0c0f0e0d0a08080d0e0n0n0f0a07090f0c0g0b090g0j0f0b0k0k0m0d0d0d0i0o0w181k1t1x20201v1n1b120s0l0f0e0k0b090a090a0b0d0i0f0f0f090807070b0e0l0h0d0b0b08080a0c0c08080909080b0c0c0d0b0e0d0f0h0c0f08090606080b0b0a0b0c0d0f0e0f0h0m0v131i1u282r3c3t4e4u5a5o5x62666766625q5a4v4a3s3d2t261q1d140v0p0l0k0e0e0b0d0e090d0e0e0d0b09080b0i0g0a0a090a0f0d0b0d0c0d0g0l0u131h1u282t3f3w4d4t585n5y62656564615m584v4b3q382p251r1f140v0q0k0e0a080706080f0c0706090g0b0d0d0a0b0h0j0g09080a0i0f0a0f0g0d0b0c0d0c0i0q101d1r242l363q494s595p646f6k6o6o6l6j675q5d4u493o332i221l19100p0m0k0f0e0k0f0a090b0909070d0d0d0e0c08060a0b07090808090h0b0a0c0e0c0d0d0g0n0w131c1q1z2a2k2u3136383939342t2j251v1j17100r0l0g0d0b0a0c0e0a0809080a0b0b0h0b0a0a0d0g0h0h0e0b0b0b0c080808080a0e0b0c0b090a0b0c0a0907080c0c0c0f0d0c0908090a0g0k0k0f0d0g0c0a0g0b0b0e0d0c0g0d0b0b0f0j0d080909080b0c0b0a0a0c0c0b0a0907090c0b0d0a0b0e0d0c0d0d0g0j0c0807090b090a0c0a090c0b09080c0e09070b0c0g0h0n0u121a1h1n1q1p1n1e150x0p0i0e0d0c0h0h0f0j0e0f0c0b0b0f0h0c0b0b0a0a0g0k0g090d0f0c080a0b0e0g0d090f0f0g0f0f0d0d0b0d0f0d080a0a0a0h0i0e0c0a0b0b0b0h0m0u111a1i1m1o1o1n1h170y0o0i0e0g0f0f0b0e0c0c0a0d0d0d0f0n0n0g0g0e0908080c0g0b0b0808090a0d080d0g0d0b08090a0b0c0c0d0g090e0j0d0c0h090505090a0b0f0j0i0e0d090b080i0i0i0h0h0j0e0b090b0e0g0k0r0z1a1l1w232626231v1h140s0k0h0f0c090908080a0a080d0j0e080b0f0f0h0e0b0b0e0h0c090f0h0a0b0f0b0b0d0d0d0e0c09070c0h0c0908080b0c0a09090a0b0a0d0g0c0d0e0i0o0z1c1p252k323r4a4w5g5y6h6u74787c7c7b776y6f605h4t4a3q322h201l1b100q0k0h0d0d0i0c06080a0b0a0806090b090b090d0k0i0j0f0a0b0c0d0d0f0n0w171m202f2y3l494s5e5z6i707d7p7u7y7y7y7u7l726l625e4s4a3o2z2f1x1k180w0q0m0h0c0b0c0c0b0b0a0d0b09080a0c0a0c0b070a080b0c0f0k0j0f0d0c090b0b0b0c0d0d0a0a0b0e0a0809090c0a0b070909090707080b090g0h0g0b0d0f0d090b0d0d0b0b0a070a090d0l0p0i0f0f0c0b';
   var N = T.length / 2, HALF = N / 2, V = new Float32Array(N);
   for (var i = 0; i < N; i++) V[i] = parseInt(T.substr(i * 2, 2), 36) / 4 - 3;
-  var ctx = cv.getContext('2d'), still = document.createElement('canvas'), sctx = still.getContext('2d');
-  var W = 0, H = 0, dpr = 1, s = 1, pts = null;
+  /* Three canvases. The page's own one holds the resting trace and is drawn
+     once. "lit" is the same trace at full brightness, also drawn once and kept
+     off the page. "hot" lies over the first and each frame gets one narrow
+     slice of "lit" copied onto it, so a frame is three small copies and no
+     line drawing at all. */
+  var ctx = cv.getContext('2d');
+  var hot = document.createElement('canvas'), hctx = hot.getContext('2d');
+  var lit = document.createElement('canvas'), lctx = lit.getContext('2d');
+  var win = document.createElement('canvas'), wctx = win.getContext('2d');
+  hot.className = 'topband-trace'; hot.setAttribute('aria-hidden', 'true');
+  cv.parentNode.insertBefore(hot, cv.nextSibling);
+  var W = 0, H = 0, dpr = 1, s = 1, pts = null, last = null, gv = '', fv = '';
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var seen = true, raf = 0, t0 = 0, idle = false, bar = band.nextElementSibling;
 
@@ -166,41 +176,58 @@
     c.beginPath();
     for (var j = 0; j < pts.length; j += 2) { if (j) c.lineTo(pts[j], pts[j + 1]); else c.moveTo(pts[j], pts[j + 1]); }
   }
+  /* A soft glow made of a few wide, faint strokes under the line. */
+  function glow(c, rgb, passes) {
+    for (var k = 0; k < passes.length; k++) {
+      trace(c); c.strokeStyle = 'rgba(' + rgb + ',' + passes[k][1] + ')';
+      c.lineWidth = Math.max(passes[k][2], passes[k][0] * s); c.stroke();
+    }
+  }
   function build() {
     var r = band.getBoundingClientRect();
     if (!r.width || !r.height) return false;
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     W = r.width; H = r.height; s = H / 300;
-    cv.width = still.width = Math.round(W * dpr); cv.height = still.height = Math.round(H * dpr);
+    cv.width = hot.width = lit.width = Math.round(W * dpr);
+    cv.height = hot.height = lit.height = win.height = Math.round(H * dpr);
+    win.width = Math.ceil(190 * s * dpr);
     var base = 231 * s, n = Math.ceil(W / s) + 2, u0 = -n / 2;
     pts = new Float32Array(n * 2);
     for (var j = 0; j < n; j++) { pts[j * 2] = W / 2 + (u0 + j) * s; pts[j * 2 + 1] = base - height(u0 + j) * s; }
-    var c = sctx;
+    var c = ctx;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     c.lineJoin = c.lineCap = 'round';
     trace(c); c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath();
     var g = c.createLinearGradient(0, base - 80 * s, 0, H);
     g.addColorStop(0, 'rgba(52,56,43,.78)'); g.addColorStop(.55, 'rgba(45,48,37,.95)'); g.addColorStop(1, 'rgba(30,32,25,1)');
     c.fillStyle = g; c.fill();
-    trace(c); c.strokeStyle = 'rgba(233,214,170,.16)'; c.lineWidth = Math.max(2, 4.5 * s);
-    c.shadowColor = 'rgba(240,222,180,.4)'; c.shadowBlur = 6 * s * dpr; c.stroke();
-    c.shadowBlur = 0; c.shadowColor = 'transparent';
+    glow(c, '238,220,178', [[10, .022, 4], [6.5, .04, 3], [4, .09, 1.8]]);
     trace(c); c.strokeStyle = '#cdb88d'; c.lineWidth = Math.max(1, 1.9 * s); c.stroke();
+    c = lctx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.lineJoin = c.lineCap = 'round';
+    glow(c, '255,238,196', [[20, .07, 7], [13, .12, 5], [8, .22, 3.4], [5, .5, 2.4]]);
+    trace(c); c.strokeStyle = 'rgb(255,247,224)'; c.lineWidth = Math.max(1.4, 2.6 * s); c.stroke();
+    g = wctx.createLinearGradient(0, 0, win.width, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    wctx.fillStyle = g;
+    hctx.clearRect(0, 0, hot.width, hot.height); last = null;
     return true;
   }
   function paint(sweep) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(still, 0, 0);
+    var w = win.width, h = win.height;
+    if (last !== null) { hctx.clearRect(last - 1, 0, w + 2, h); last = null; }
     if (sweep == null) return;
-    var R = 95 * s, x = -R + sweep * (W + 2 * R);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.save(); ctx.beginPath(); ctx.rect(x - R, 0, 2 * R, H); ctx.clip();
-    var g = ctx.createLinearGradient(x - R, 0, x + R, 0);
-    g.addColorStop(0, 'rgba(255,247,224,0)'); g.addColorStop(.5, 'rgba(255,247,224,1)'); g.addColorStop(1, 'rgba(255,247,224,0)');
-    ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = g;
-    ctx.shadowColor = 'rgba(255,238,196,.9)'; ctx.shadowBlur = 9 * s * dpr;
-    trace(ctx); ctx.lineWidth = Math.max(2.4, 5 * s); ctx.globalAlpha = .55; ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = Math.max(1.4, 2.6 * s); ctx.stroke();
-    ctx.restore();
+    var x = Math.round((-190 * s + sweep * (W + 190 * s)) * dpr);
+    var a = Math.max(0, x), b = Math.min(lit.width, x + w);
+    if (b <= a) return;
+    wctx.globalCompositeOperation = 'source-over';
+    wctx.clearRect(0, 0, w, h);
+    wctx.drawImage(lit, a, 0, b - a, h, a - x, 0, b - a, h);
+    wctx.globalCompositeOperation = 'destination-in';
+    wctx.fillRect(0, 0, w, h);
+    hctx.drawImage(win, x, 0);
+    last = x;
   }
   function frame(now) {
     raf = 0;
@@ -211,9 +238,10 @@
     else if (!idle) { paint(null); idle = true; }
     if (glint) {
       var q = (t - 3300) / 3000, on = q > 0 && q < 1;
-      glint.style.setProperty('--glint', on ? (.86 - .72 * q).toFixed(4) : '1');
-      var f = on && q > .74 ? Math.sin(Math.PI * (q - .74) / .26) : 0;
-      glint.style.setProperty('--flash', (f * f).toFixed(3));
+      var gp = on ? (.86 - .72 * q).toFixed(4) : '1';
+      var f = on && q > .74 ? Math.sin(Math.PI * (q - .74) / .26) : 0, fl = (f * f).toFixed(3);
+      if (gp !== gv) glint.style.setProperty('--glint', gv = gp);
+      if (fl !== fv) glint.style.setProperty('--flash', fv = fl);
     }
     raf = requestAnimationFrame(frame);
   }
