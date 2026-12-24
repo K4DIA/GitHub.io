@@ -2076,3 +2076,34 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
 /* The "Guides in other languages" button on the STATIO VNA page lands here.
    Stop short so the heading is not left under the menu bar. */
 #guides { scroll-margin-top: 4rem; }
+
+/* ------------------------------------------------------------ glow and tiled buttons */
+/* A thin warm glow held close to each cut-corner box in place of a dark
+   shadow, and buttons whose face is a field of small tiles that dips under
+   the pointer (site.js draws the tiles). A clipped box cannot glow by itself,
+   so the row or grid that holds a set of boxes does it, and the glow follows
+   each box's cut shape. --glow is the colour, as three numbers. */
+:root { --glow: 216,162,74; }
+.cards, .rulesets, .sto-four, .artlist > li,
+.hero-actions, .discuss-actions,
+.tool-rows, .tests, .steps, .ranked {
+  filter: drop-shadow(0 0 .6px rgba(var(--glow),.95)) drop-shadow(0 0 3px rgba(var(--glow),.5));
+}
+.artlist { filter: none; }
+/* a glow shows through a see-through face and stains it, so the boxes that
+   were tinted glass over their band get the same colour as a solid face */
+.tool-row, .tests article, .steps li, .ranked li { background-color: #323928; }
+a.tool-row:hover { background-color: #2a2f21; }
+.spotlight { --face: var(--olive); }
+.logbook, .discuss { --face: var(--ink); }
+.btn-quiet:not(:hover):not(.btn-onink) { background-color: #f6f1e5; }
+.btn-onink:not(:hover) { background-color: var(--face, transparent); }
+/* the tiled face: a canvas inside the button, under its lettering.
+   --tile is the face colour while pointed at, --tile-rest the colour at rest */
+.btn, .dlbtn { isolation: isolate; }
+.fx-tiles { position: absolute; z-index: -1; pointer-events: none; }
+.btn-solid, .dlbtn { --tile: 150,63,22; --tile-rest: 184,80,31; }
+.btn-quiet { --tile: 29,27,23; --tile-rest: 246,241,229; }
+.btn-onink { --tile: 217,208,182; --tile-rest: 29,27,23; }
+.spotlight .btn-onink { --tile-rest: 63,71,50; }
+@media print { .fx-tiles { display: none; } }

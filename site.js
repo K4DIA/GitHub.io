@@ -261,3 +261,146 @@
   else dock(true);
   document.addEventListener('visibilitychange', run);
 })();
+
+/* ------------------------------------------------------------ tiled buttons */
+(function () {
+  var HOSTS = '.btn, .dlbtn';
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  function px(v) { return parseFloat(v) || 0; }
+  /* The button face is a field of small triangular tiles, cut along the same
+     diagonal as the corners. A soft hollow forms where the pointer is: each
+     tile near it sinks by its own amount, darker the deeper it goes, and the
+     tiles round it stand as its walls. The hollow comes in from the left
+     edge, glides to the pointer and trails after it with some weight, the
+     way a finger drags through sand, then leaves by the right edge and the
+     face heals flat. Nothing loops and nothing moves once it is still. The
+     lettering stays flat on top. Drawn on a canvas inside the outline. */
+  function rgb(s) { var m = /(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : [150, 63, 22]; }
+  function field(host) {
+    var st = host._fxField;
+    if (st) return st;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var cv = document.createElement('canvas'); cv.className = 'fx-tiles'; cv.setAttribute('aria-hidden', 'true');
+    host.insertBefore(cv, host.firstChild);
+    return host._fxField = { cv: cv, ctx: cv.getContext('2d'), raf: 0, on: false, force: 0, last: 0, ax: 0, ay: 0, bx: 0, by: 0, tx: 0, ty: 0 };
+  }
+  function measure(host, st) {
+    var cs = getComputedStyle(host), r = host.getBoundingClientRect();
+    st.rect = r; st.w = r.width; st.h = r.height; st.bl = px(cs.borderLeftWidth); st.bt = px(cs.borderTopWidth);
+    st.cw = host.clientWidth; st.ch = host.clientHeight; st.cell = px(cs.getPropertyValue('--cut')) || 9;
+    st.cv.style.left = '0'; st.cv.style.top = '0'; st.cv.style.width = st.cw + 'px'; st.cv.style.height = st.ch + 'px';
+    st.hot = rgb(cs.getPropertyValue('--tile')); st.rest = rgb(cs.getPropertyValue('--tile-rest'));
+    st.reach = Math.max(26, st.h * .78);                     /* how far from its centre the hollow is felt, in px */
+  }
+  function press(host, x, y) {                              /* x, y: where the pointer is, inside the button; omit for a pass on its own */
+    if (calm) return;
+    var st = field(host);
+    if (!st.on && st.force < .02) {                          /* a fresh visit: the hollow starts at the left edge */
+      measure(host, st);
+      st.ax = st.bx = -st.reach * .6; st.ay = st.by = (y == null ? st.h * .5 : y);
+    }
+    st.on = true; st.auto = (x == null);
+    if (x == null) { st.tx = st.w + st.reach; st.ty = st.h * .5; } else { st.tx = x; st.ty = y; }
+    if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(function (ts) { dent(host, ts); }); }
+  }
+  function release(host) {
+    var st = host._fxField;
+    if (st && st.on) {                                       /* it goes on out by the right edge */
+      st.on = false; st.tx = st.w + st.reach;
+      if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(function (ts) { dent(host, ts); }); }
+    }
+  }
+  function dent(host, now) {
+    var st = host._fxField; st.raf = 0;
+    var dt = st.last ? Math.min(.05, (now - st.last) / 1000) : .016; st.last = now;
+    var ka = 1 - Math.exp(-dt * 4.6), kb = 1 - Math.exp(-dt * (st.auto ? 3.2 : 2.6));
+    if (st.auto) st.ax += dt * (st.w + st.reach * 1.6) / 1.8;         /* a pass on its own crosses at a steady pace */
+    else { st.ax += (st.tx - st.ax) * ka; st.ay += (st.ty - st.ay) * ka; }   /* first follower: eases toward the pointer */
+    st.bx += (st.ax - st.bx) * kb; st.by += (st.ay - st.by) * kb;      /* second follower: trails the first, which draws the hollow out */
+    if (st.auto && st.ax > st.w + st.reach * .55) st.on = false;
+    st.force += ((st.on ? 1 : 0) - st.force) * (1 - Math.exp(-dt * (st.on ? 3.4 : 2.0)));
+    var w = st.w, h = st.h, s = st.cell, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var cw = Math.round(st.cw * dpr), ch = Math.round(st.ch * dpr);
+    if (st.cv.width !== cw || st.cv.height !== ch) { st.cv.width = cw; st.cv.height = ch; }
+    var c = st.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch);
+    if (!st.on && st.force < .012) { st.force = 0; return; }             /* healed: canvas left clear, the plain face shows */
+    c.setTransform(dpr, 0, 0, dpr, -st.bl * dpr, -st.bt * dpr);
+    var col = host.matches(':hover') ? st.hot : st.rest, dim = (col[0] + col[1] + col[2]) < 210, pale = (col[0] + col[1] + col[2]) > 600;   /* dim: a near-black face, which cannot be shaded darker. pale: a paper face, shaded gently so dark lettering stays clear */
+    var cols = Math.ceil(w / s), rows = Math.ceil(h / s), live = [];
+    var ex = st.bx - st.ax, ey = st.by - st.ay, el = ex * ex + ey * ey, r0 = st.reach * .18, r1 = st.reach;
+    for (var i = 0; i < cols; i++) for (var n = 0; n < rows; n++) for (var half = 0; half < 2; half++) {
+      var x = i * s, y = n * s, gx = x + (half ? 2 : 1) * s / 3, gy = y + (half ? 2 : 1) * s / 3;
+      var u = el > .01 ? Math.max(0, Math.min(1, ((gx - st.ax) * ex + (gy - st.ay) * ey) / el)) : 0;
+      var dx = gx - (st.ax + ex * u), dy = gy - (st.ay + ey * u), dist = Math.sqrt(dx * dx + dy * dy);
+      var f = (dist - r0) / (r1 - r0); f = f < 0 ? 0 : f > 1 ? 1 : f; f = 1 - f * f * (3 - 2 * f);   /* 1 at the centre, easing to 0 at the rim */
+      var d = f * st.force;
+      if (d > .006) live.push([d, x, y, half, dx / (dist || 1), dy / (dist || 1)]);
+    }
+    live.sort(function (m, q) { return q[0] - m[0]; });      /* deepest first, so the higher tiles overlap them */
+    var k, t;
+    var pit = pale ? .62 : .3;
+    c.fillStyle = dim ? 'rgb(6,6,5)' : 'rgb(' + Math.round(col[0] * pit) + ',' + Math.round(col[1] * pit) + ',' + Math.round(col[2] * pit) + ')';
+    for (k = 0; k < live.length; k++) {                      /* the shaded pit under the sunken tiles: their walls */
+      t = live[k]; c.beginPath();
+      if (t[3]) { c.moveTo(t[1] + s, t[2]); c.lineTo(t[1] + s, t[2] + s); c.lineTo(t[1], t[2] + s); }
+      else { c.moveTo(t[1], t[2]); c.lineTo(t[1] + s, t[2]); c.lineTo(t[1], t[2] + s); }
+      c.closePath(); c.fill();
+    }
+    for (k = 0; k < live.length; k++) {
+      t = live[k]; var d2 = t[0], ox = d2 * s * .26, oy = d2 * s * .40, sc = 1 - .1 * d2;   /* a sunken tile sits lower and a little smaller */
+      var gx2 = t[1] + (t[3] ? 2 : 1) * s / 3, gy2 = t[2] + (t[3] ? 2 : 1) * s / 3;
+      c.save(); c.translate(gx2 + ox, gy2 + oy); c.scale(sc, sc); c.translate(-gx2, -gy2);
+      c.beginPath();
+      if (t[3]) { c.moveTo(t[1] + s, t[2]); c.lineTo(t[1] + s, t[2] + s); c.lineTo(t[1], t[2] + s); }
+      else { c.moveTo(t[1], t[2]); c.lineTo(t[1] + s, t[2]); c.lineTo(t[1], t[2] + s); }
+      c.closePath();
+      /* light falls from the upper left: the wall of the hollow that faces it brightens, the wall with its back to it darkens */
+      var slope = (t[4] * .62 + t[5] * .78) * 4 * d2 * (1 - d2), sh = 1 - (pale ? .16 : .34) * d2 + (pale ? .14 : .30) * slope + (t[3] ? -.035 : .035) * Math.min(1, d2 * 4);
+      var add = dim ? 255 * (.085 * Math.min(1, d2 * 2.2) + .2 * Math.max(0, slope)) : 0;   /* on a near-black face the hollow is shown by light on its tiles instead */
+      c.fillStyle = 'rgb(' + Math.max(0, Math.min(255, Math.round(col[0] * sh + add))) + ',' + Math.max(0, Math.min(255, Math.round(col[1] * sh + add * .97))) + ',' + Math.max(0, Math.min(255, Math.round(col[2] * sh + add * .88))) + ')';
+      c.fill(); c.restore();
+    }
+    /* pointer resting and everything caught up: hold this picture and stop drawing until it moves */
+    if (st.on && !st.auto && st.force > .996 && Math.abs(st.tx - st.ax) < .2 && Math.abs(st.ty - st.ay) < .2 && Math.abs(st.ax - st.bx) < .2 && Math.abs(st.ay - st.by) < .2) return;
+    st.raf = requestAnimationFrame(function (ts) { dent(host, ts); });
+  }
+  function swell(host, e) {
+    if (e && e.clientX != null) { var r = host.getBoundingClientRect(); press(host, e.clientX - r.left, e.clientY - r.top); }
+    else press(host);
+  }
+  function ebb(host) { release(host); }
+
+  /* ---- pointing, touching, coming into view ---- */
+  /* A touch screen has no pointer, so there the hollow crosses a button once
+     as it comes onto the screen, and again when it is touched. */
+  function mouse(e) { return !e.pointerType || e.pointerType === 'mouse' || e.pointerType === 'pen'; }
+  function host(e) { return e.target.closest && e.target.closest(HOSTS); }
+  document.addEventListener('pointerover', function (e) {
+    var t = mouse(e) && host(e);
+    if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) swell(t, e);
+  });
+  document.addEventListener('pointerout', function (e) {
+    var t = mouse(e) && host(e);
+    if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) ebb(t);
+  });
+  document.addEventListener('pointermove', function (e) {
+    var t = mouse(e) && host(e);
+    if (t && t._fxField && t._fxField.on) swell(t, e);
+  }, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    var t = !mouse(e) && host(e);
+    if (t) swell(t);
+  }, { passive: true });
+  if (touch && !calm && window.IntersectionObserver) {
+    var seen = new IntersectionObserver(function (list) {
+      list.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var t = en.target; seen.unobserve(t);
+        setTimeout(function () { swell(t); }, 250);
+      });
+    }, { threshold: .5 });
+    var all = document.querySelectorAll(HOSTS);
+    for (var i = 0; i < all.length; i++) seen.observe(all[i]);
+  }
+})();
