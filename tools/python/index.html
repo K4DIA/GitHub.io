@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python tools for amateur radio | K4DIA</title>
+<meta name="description" content="Five free Python tools for amateur radio: offline callsign lookup, band plan and license privileges, RF exposure check, DC power planner and field antenna calculator. One file each, nothing to install but Python.">
+<link rel="canonical" href="https://k4dia.com/tools/python/">
+<meta property="og:site_name" content="K4DIA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Python tools for amateur radio">
+<meta property="og:description" content="Five free Python tools for amateur radio: offline callsign lookup, band plan and license privileges, RF exposure check, DC power planner and field antenna calculator. One file each, nothing to install but Python.">
+<meta property="og:url" content="https://k4dia.com/tools/python/">
+<meta property="og:image" content="https://k4dia.com/brand/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="../../brand/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../brand/favicon-180.png">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+/* Terminal samples: what you type and what comes back. */
+.pytools .filelist li > div { min-width: 0; }
+.pytools .filelist li { scroll-margin-top: 5.5rem; }
+.term {
+  margin: 0 0 1.2rem; padding: 1.1rem 1.25rem; max-width: 52rem;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: var(--ink); color: #d9d0b6;
+  font: 400 .8rem/1.55 var(--mono); white-space: pre; tab-size: 4;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.term b { font-weight: 600; color: #f0e9d6; }
+.term .p { color: var(--amber-ink); user-select: none; }
+.term:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.pytools .after { margin-top: -.2rem; font-size: .94rem; color: var(--ink-faint); }
+.pytools .hint code, .steps code, .terms code { font: 400 .9em/1 var(--mono); }
+@media (max-width: 760px) { .term { font-size: .72rem; padding: .9rem 1rem; } }
+@media print { .term { background: #fff; color: #000; border: 1px solid #999; clip-path: none; } .term b, .term .p { color: #000; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead" id="top">
+  <a class="brand" href="../../">
+    <img class="brand-logo" src="../../brand/logo.png" width="640" height="166"
+         alt="K4DIA" fetchpriority="high" decoding="async">
+    <span class="brand-lines"><span>Field &middot; Build &middot; Learn</span><span>Radio brings people together</span></span>
+  </a>
+  <nav class="mainnav" aria-label="Primary">
+    <a href="../../learn/">Learn</a>
+    <a href="../../#projects">Projects</a>
+    <a href="../../#tools" class="is-here">Tools</a>
+    <a href="../../downloads/">Downloads</a>
+    <a href="../../#articles">Articles</a>
+    <a href="../../#notes">Notes</a>
+  </nav>
+  <div class="masthead-tag"><strong>Amateur Radio</strong><span>Curiosity &middot; Experimentation &middot; Real connections</span></div>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav-mobile" aria-label="Open menu"><span></span><span></span><span></span></button>
+</header>
+<nav class="mainnav-mobile" id="mainnav-mobile" aria-label="Primary, small screens">
+  <a href="../../learn/"><i>01</i> Learn</a>
+  <a href="../../#projects"><i>02</i> Projects</a>
+  <a href="../../#tools"><i>03</i> Tools</a>
+  <a href="../../downloads/"><i>04</i> Downloads</a>
+  <a href="../../#articles"><i>05</i> Articles</a>
+  <a href="../../#notes"><i>06</i> Notes</a>
+  <a href="../../about/"><i>07</i> About</a>
+</nav>
+
+<main id="main" class="pytools">
+
+  <section class="pagehead">
+    <p class="crumb"><a href="../../#tools">Tools</a> <span aria-hidden="true">/</span> Python tools</p>
+    <h1>Python tools</h1>
+    <p class="pagelede">Five small programs I wrote for my own station and
+      use at the bench and in the field. Each one is a single file. There is
+      nothing to install but Python, no account, and no internet needed once
+      the file is on your machine.</p>
+  </section>
+
+  <section class="section files">
+    <header class="sec-head">
+      <div>
+        <h2>The five</h2>
+      </div>
+      <p class="sec-note">One file each<br>Free and open</p>
+    </header>
+
+    <p class="hint">Every sample below is the real thing: the line after the
+      <code>$</code> is what you type, and the rest is what comes back. On a
+      Mac or Linux, type <code>python3</code> in place of <code>python</code>.</p>
+
+    <ul class="filelist">
+      <li id="callsign">
+        <div class="fmeta"><span class="ftype">PY</span><span>339 lines</span><span>13 kB</span></div>
+        <div>
+          <h3>Callsign lookup</h3>
+          <p>Look up any US callsign with no internet: name, town, license class and
+     when the license expires. You build the database once from the FCC's
+     public license file, and after that every lookup is instant and works
+     anywhere. Portable calls such as W1AW/4 are fine. The FCC puts out a
+     new file every week, so build again whenever you want fresh data.</p>
+          <pre class="term" tabindex="0"><span class="p">$</span> <b>python callsign.py --build</b>
+<span class="p">$</span> <b>python callsign.py w1aw/4</b>
+<span class="p">$</span> <b>python callsign.py --info</b></pre>
+          <p class="after">If the FCC server will not hand the file to the script, it tells you
+     how to fetch it with your browser and build from that.</p>
+          <a class="dlbtn" href="files/callsign.py" download>Download callsign.py</a>
+        </div>
+      </li>
+
+      <li id="bandplan">
+        <div class="fmeta"><span class="ftype">PY</span><span>543 lines</span><span>25 kB</span></div>
+        <div>
+          <h3>Band plan and privileges</h3>
+          <p>Am I allowed to transmit here, in this mode, at this power, with my
+     license? Give it a frequency and your class. It names the sub band,
+     lists what every class may do there, gives the power limit, and if you
+     are out of bounds it points to the nearest frequency you can use. Give
+     it a band and it lays the whole band out. It carries the 60 meter rules
+     that took effect in February 2026.</p>
+          <pre class="term" tabindex="0"><span class="p">$</span> <b>python bandplan.py 7.120 --class tech --mode ssb</b>
+=== Band plan and privileges, 7.120 MHz ===
+  Band: 40m   Sub band: 7.025 to 7.125 MHz
+  Used for: RTTY and data (ARRL band plan)
+  Limit here: 1500 W PEP
+  Privileges here by class:
+    Novice     : CW
+    Technician : CW
+    General    : CW, DATA
+    Advanced   : CW, DATA
+    Extra      : CW, DATA
+
+  YOU (Technician): allowed. CW, up to 200 W PEP
+  Mode Phone: NOT allowed here
+
+  Note: Phone is not allowed in this sub band. Move up to the phone segment.
+
+<span class="p">$</span> <b>python bandplan.py 40m --class general</b>
+=== 40m band, 7.000 to 7.300 MHz ===
+  Shown for: General
+
+  7.000 to 7.025   not yours                
+  7.025 to 7.125   CW, DATA                 1500 W PEP
+  7.125 to 7.175   not yours                
+  7.175 to 7.300   CW, IMAGE, PHONE         1500 W PEP</pre>
+          <a class="dlbtn" href="files/bandplan.py" download>Download bandplan.py</a>
+        </div>
+      </li>
+
+      <li id="rfexposure">
+        <div class="fmeta"><span class="ftype">PY</span><span>182 lines</span><span>8 kB</span></div>
+        <div>
+          <h3>RF exposure check</h3>
+          <p>Every US station has to evaluate its RF exposure. Power, frequency,
+     antenna gain and mode go in. Out come the FCC limits at that frequency,
+     how far people need to be from the antenna, and a pass or fail for a
+     distance you give it. The method is the one in FCC OET Bulletin 65.</p>
+          <pre class="term" tabindex="0"><span class="p">$</span> <b>python rfexposure.py 100 14.2 --mode FT8 --gain 6 --distance 8</b>
+RF exposure estimate (FCC OET 65)
+  Station   : 100 W PEP on 14.200 MHz, antenna gain 6 dBi
+  Operating : FT8 (duty 1), transmitting 50% of the time
+  Average   : 50.0 W, typical ground reflection, x2.56
+
+  General public (uncontrolled)        limit   0.8927 mW/cm2   keep at least 2.13 m (7.0 ft) away
+  You and your household (controlled)  limit   4.4634 mW/cm2   keep at least 0.95 m (3.1 ft) away
+
+  At 8.00 m: 0.0634 mW/cm2, which is 7.1% of the public limit: PASS
+
+  An estimate for planning, not a measurement. When unsure, add distance.</pre>
+          <a class="dlbtn" href="files/rfexposure.py" download>Download rfexposure.py</a>
+        </div>
+      </li>
+
+      <li id="dcpower">
+        <div class="fmeta"><span class="ftype">PY</span><span>165 lines</span><span>7 kB</span></div>
+        <div>
+          <h3>DC power planner</h3>
+          <p>How long the battery lasts, what the power lead costs you in volts, and
+     the thinnest wire that keeps the drop under your limit. It counts only
+     the part of the battery you can really use, which is most of a lithium
+     iron phosphate pack and about half of a lead acid one.</p>
+          <pre class="term" tabindex="0"><span class="p">$</span> <b>python dcpower.py --ah 50 --load 6 --awg 10 --length 12</b>
+DC power plan
+  Battery      : 50 Ah LiFePO4, of which 47.5 Ah is usable
+  Load         : 6.0 A average at 13.2 V
+  Runtime      : 7 h 55 m
+
+  Power lead   : 10 AWG, 12 ft one way
+  Voltage drop : 0.143 V (1.1%), leaving 13.06 V at the radio
+  Lost as heat : 0.9 W
+  Thinnest wire that keeps the drop under 3%: 14 AWG
+  (That is for voltage drop alone. The wire and its fuse must also be rated
+  to carry the current.)</pre>
+          <a class="dlbtn" href="files/dcpower.py" download>Download dcpower.py</a>
+        </div>
+      </li>
+
+      <li id="fieldantenna">
+        <div class="fmeta"><span class="ftype">PY</span><span>216 lines</span><span>9 kB</span></div>
+        <div>
+          <h3>Field antenna calculator</h3>
+          <p>Cutting lengths for the wire antennas people put up in the field:
+     dipole, inverted V, end fed half wave, quarter wave vertical, NVIS,
+     J pole and random wire, with a feed line choke. It also gives the
+     heading and distance between two grid squares, for pointing a beam.</p>
+          <pre class="term" tabindex="0"><span class="p">$</span> <b>python fieldantenna.py 40m --type dipole</b>
+=== Field antennas for 7.150 MHz  (wavelength 41.93 m) ===
+
+HALF-WAVE DIPOLE (flat top, fed center with coax or ladder line)
+  Total length :   65.45 ft ( 19.95 m)
+  Each leg     :   32.73 ft (  9.98 m)
+  Ideal height :   68.78 ft ( 20.96 m) (half a wavelength). Lower works and raises the angle.
+
+<span class="p">$</span> <b>python fieldantenna.py --heading FM02 JO01</b>
+=== Beam heading FM02 -&gt; JO01 ===
+  Short path :  45.5 deg true   (    6586 km,     4092 mi)
+  Long path  : 225.5 deg true   (   33444 km)</pre>
+          <a class="dlbtn" href="files/fieldantenna.py" download>Download fieldantenna.py</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section printing">
+    <div class="printing-copy">
+      <h2>How to run one</h2>
+      <p>If you have never run a Python program, this is all of it. The
+         tools print plain text, so they work the same in any terminal, on
+         a laptop or on a Raspberry Pi in a go box.</p>
+    </div>
+    <ol class="steps">
+      <li><span>01</span><div><strong>Get Python</strong>
+        Version 3.8 or newer. Most Linux machines already have it. On a Mac,
+        typing <code>python3</code> in Terminal offers to install it. On
+        Windows, get it from python.org and tick the box that adds Python to
+        PATH.</div></li>
+      <li><span>02</span><div><strong>Download a file</strong>
+        Save it anywhere. A folder of its own is tidy, and the callsign
+        database lands beside its script.</div></li>
+      <li><span>03</span><div><strong>Open a terminal in that folder</strong>
+        Terminal on a Mac or Linux, PowerShell on Windows.</div></li>
+      <li><span>04</span><div><strong>Ask it for help</strong>
+        <code>python bandplan.py --help</code> and the same for the others.
+        Every tool answers with its options and an example.</div></li>
+    </ol>
+  </section>
+
+  <section class="section terms">
+    <div>
+      <h2>Licensing</h2>
+      <p>These are free software under the
+         <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license noopener">GNU Affero General Public License</a>,
+         version 3 or later. Use them, read them, change them and share them.
+         If you pass on a changed copy, pass on your changes under the same
+         license. They are cut from SIGNUM, the field software inside
+         <a href="../../projects/statio/">STATIO</a>, where the same code
+         runs behind the dashboard.</p>
+      <p class="fineprint">The band plan was built from 47 CFR Part 97 and the
+         exposure limits from 47 CFR 1.1310 as they stood when these were
+         posted, and rules change. The exposure and antenna numbers are
+         estimates for planning, not measurements. The operator, not the
+         tool, is responsible for lawful operation. Check the current rules
+         before you transmit.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-call">
+    <img class="foot-logo" src="../../brand/logo-light.png" width="640" height="166"
+         alt="K4DIA" loading="lazy" decoding="async">
+    <span>Amateur Radio</span>
+  </div>
+  <p>Projects, code and field notes. Simple equipment, real people, farther together.</p>
+  <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+  <div class="foot-meta">
+    <span><a href="../../about/">About K4DIA</a></span>
+    <span>Contact <span id="k4-mail">tony at k4dia dot com</span></span>
+    <span class="visits" id="k4-visits" hidden>Visits <b></b></span>
+  </div>
+</footer>
+
+<script src="../../site.js"></script>
+</body>
+</html>
