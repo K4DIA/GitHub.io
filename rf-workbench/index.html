@@ -917,21 +917,21 @@ def({id:'spectrum',cat:'prop',full:true,title:'Spectrum Locator',
 def({id:'linkbudget',cat:'prop',wide:true,title:'Link Budget',
   blurb:'Follow the signal from transmitter to receiver through every gain and loss. See the received level and the fade margin you have left.',
   keys:'received power rx level fade margin system gain eirp path loss',
-  inputs:[N('pt','Transmit power','dBm',20),N('lt','Tx feeder & connector loss','dB',1),N('gt','Tx antenna gain','dBi',23),N('f','Frequency','freq',5.8,'GHz'),N('d','Path length','dist',10,'km'),N('lx','Other losses (rain, foliage, body)','dB',3),N('gr','Rx antenna gain','dBi',23),N('lr','Rx feeder & connector loss','dB',1),N('sens','Receiver sensitivity','dBm',-82)],
-  outputs:[O('prx','Received signal level','dBm',{big:true,d:1}),O('margin','Fade margin','dB',{d:1}),O('eirp','EIRP','dBm',{d:1}),O('eirpw','EIRP (watts)','pow'),O('fspl','Free-space path loss','dB',{d:1}),O('prxw','Received power','pow'),O('dmax','Range at 0 dB margin','dist')],
-  calc(v){const {pt,lt,gt,f,d,lx,gr,lr,sens}=v;if(!ok(pt,lt,gt,lx,gr,lr)||!pos(f,d))return {};
-    const fspl=FSPL(d,f),eirp=pt-lt+gt,prx=eirp-fspl-lx+gr-lr,r={prx,eirp,eirpw:dBm2W(eirp),fspl,prxw:dBm2W(prx)};
+  inputs:[S('ptu','Transmit power in',[['dBm',0],['watts',1]],0),N('ptd','Transmit power','dBm',20,null,{show:v=>v.ptu!==1}),N('pt','Transmit power','pow',0.1,'W',{show:v=>v.ptu===1}),N('lt','Tx feeder & connector loss','dB',1),N('gt','Tx antenna gain','dBi',23),N('f','Frequency','freq',5.8,'GHz'),N('d','Path length','dist',10,'km'),N('lx','Other losses (rain, foliage, body)','dB',3),N('gr','Rx antenna gain','dBi',23),N('lr','Rx feeder & connector loss','dB',1),N('sens','Receiver sensitivity','dBm',-82)],
+  outputs:[O('prx','Received signal level','dBm',{big:true,d:1}),O('margin','Fade margin','dB',{d:1}),O('ptxdbm','Transmit power','dBm',{d:1}),O('ptxw','Transmit power (watts)','pow'),O('eirp','EIRP','dBm',{d:1}),O('eirpw','EIRP (watts)','pow'),O('fspl','Free-space path loss','dB',{d:1}),O('prxw','Received power','pow'),O('dmax','Range at 0 dB margin','dist')],
+  calc(v){const pt=v.ptu===1?(pos(v.pt)?W2dBm(v.pt):NaN):v.ptd;const {lt,gt,f,d,lx,gr,lr,sens}=v;if(!ok(pt,lt,gt,lx,gr,lr)||!pos(f,d))return {};
+    const fspl=FSPL(d,f),eirp=pt-lt+gt,prx=eirp-fspl-lx+gr-lr,r={ptxdbm:pt,ptxw:dBm2W(pt),prx,eirp,eirpw:dBm2W(eirp),fspl,prxw:dBm2W(prx)};
     if(isN(sens)){r.margin=prx-sens;r.dmax=d*undB20(r.margin);
       r._status=r.margin>=20?['good','Robust: 20 dB or more of margin rides out deep multipath fades.']:r.margin>=10?['good','Healthy: typical fixed-link margin.']:r.margin>=0?['warn','Marginal: the link closes, but fades will cause dropouts.']:['bad',`Link fails. It is ${fix(-r.margin,1)} dB short of the receiver sensitivity.`];}
     return r;},
   viz(v,r){if(!isN(r.prx))return '';
-    const st=[['Tx out',v.pt],['Feeder',v.pt-v.lt],['EIRP',r.eirp],['Path',r.eirp-r.fspl],['Other',r.eirp-r.fspl-v.lx],['Rx ant',r.eirp-r.fspl-v.lx+v.gr],['Rx in',r.prx]];
+    const P=r.ptxdbm;const st=[['Tx out',P],['Feeder',P-v.lt],['EIRP',r.eirp],['Path',r.eirp-r.fspl],['Other',r.eirp-r.fspl-v.lx],['Rx ant',r.eirp-r.fspl-v.lx+v.gr],['Rx in',r.prx]];
     const ys=st.map(s=>s[1]).concat(isN(v.sens)?[v.sens]:[]);const [a,b]=yRange(ys,{pad:0.14});
     return chart({w:720,h:250,m:{l:52,b:30,t:18},x:{min:-0.3,max:6.3,ticks:[0,1,2,3,4,5,6],fmt:i=>st[i]?st[i][0]:''},y:{min:a,max:b,label:'dBm'},
       series:[{pts:st.map((s,i)=>[i,s[1]]),cls:'tr1',fill:'ar1'}],hl:isN(v.sens)?[{y:v.sens,label:VW<500?'Rx sensitivity':`Rx sensitivity ${fix(v.sens,1)} dBm`,left:true,below:true}]:[],
       mk:st.map((s,i)=>({x:i,y:s[1],label:fix(s[1],1),side:i<4?'r':'l',...(i===4?{below:true}:{})})),aria:'Signal level through the link'});},
-  fx:['EIRP = P<sub>tx</sub> − L<sub>tx</sub> + G<sub>tx</sub>','FSPL = 20·log₁₀(4π·d·f / c)','P<sub>rx</sub> = EIRP − FSPL − L<sub>other</sub> + G<sub>rx</sub> − L<sub>rx</sub>','Margin = P<sub>rx</sub> − Sensitivity'],
-  notes:'Assumes clear line of sight with the first Fresnel zone unobstructed. Use the Fresnel, Hata or knife-edge cards when the path is not clear.'
+  fx:['P<sub>tx</sub>(dBm) = 30 + 10·log₁₀(P<sub>tx</sub> in W)','EIRP = P<sub>tx</sub> − L<sub>tx</sub> + G<sub>tx</sub>','FSPL = 20·log₁₀(4π·d·f / c)','P<sub>rx</sub> = EIRP − FSPL − L<sub>other</sub> + G<sub>rx</sub> − L<sub>rx</sub>','Margin = P<sub>rx</sub> − Sensitivity'],
+  notes:'Transmit power can be entered in dBm or watts. Feeder, connector, path and gain figures stay in dB. Assumes clear line of sight with the first Fresnel zone unobstructed. Use the Fresnel, Hata or knife-edge cards when the path is not clear.'
 });
 
 def({id:'fspl',cat:'prop',title:'Free Space Path Loss',
