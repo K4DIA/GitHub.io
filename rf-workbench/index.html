@@ -20,13 +20,13 @@ Typefaces: Barlow Semi Condensed and IBM Plex, SIL Open Font License 1.1.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sideband RF Workbench | K4DIA</title>
-<meta name="description" content="114 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 95 of them draw a 3D plot you can turn and click.">
+<meta name="description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 105 of them draw a 3D plot you can turn and click.">
 <link rel="canonical" href="https://k4dia.com/rf-workbench/">
 <meta name="theme-color" content="#1d1b17">
 <meta property="og:site_name" content="K4DIA">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sideband RF Workbench">
-<meta property="og:description" content="114 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 95 of them draw a 3D plot you can turn and click.">
+<meta property="og:description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 105 of them draw a 3D plot you can turn and click.">
 <meta property="og:url" content="https://k4dia.com/rf-workbench/">
 <meta property="og:image" content="https://k4dia.com/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -466,7 +466,7 @@ body.printing-one .print-me{clip-path:none;border-radius:0}
   <nav class="k4-nav" aria-label="K4DIA site">
     <a href="/learn/">Learn</a><a href="/#projects">Projects</a><a href="/#tools" class="is-here">Tools</a><a href="/downloads/">Downloads</a><a href="/#articles">Articles</a><a href="/#notes">Notes</a>
   </nav>
-  <div class="k4-tag"><strong>Sideband RF Workbench</strong><span>114 calculators, 95 in 3D</span></div>
+  <div class="k4-tag"><strong>Sideband RF Workbench</strong><span>126 calculators, 105 in 3D</span></div>
 </header>
 
 <header class="top">
@@ -1564,6 +1564,244 @@ def({id:'reflatt',cat:'atten',title:'Reflection Attenuator',
   viz(v,r){if(!r._r)return '';return SC.svg(400,160,`<rect class="blk" x="130" y="24" width="140" height="72" rx="4"/><text class="sl" x="200" y="56" text-anchor="middle">3 dB 90°</text><text class="sl" x="200" y="70" text-anchor="middle">hybrid</text>${SC.t(40,40,'In','end')}${SC.w(40,40,130,40)}${SC.t(360,40,'Out')}${SC.w(270,40,360,40)}${SC.w(160,96,160,104)}${SC.el('R',160,104,160,140,'R',oh(r._r),'l')}${SC.gnd(160,140)}${SC.w(240,96,240,104)}${SC.el('R',240,104,240,140,'R',oh(r._r),'r')}${SC.gnd(240,140)}`,'Reflection attenuator');},
   fx:['|Γ| = 10<sup>−A/20</sup>','R = Z₀·(1 − |Γ|)/(1 + |Γ|)   or   Z₀·(1 + |Γ|)/(1 − |Γ|)']
 });
+/* ================= ANTENNAS & MATCHING (extra) ================= */
+const LM=x=>`${fmtNum(x,3)} m`;
+const LMi=x=>`${fmtNum(x,3)} m · ${fmtNum(x/0.0254,3)} in`;
+function antTable(head,rows){return {html:`<div class="tbw"><table class="tb"><thead><tr>${head.map((h,i)=>`<th${i?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="r"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};}
+
+/* ---- Yagi-Uda ---- */
+def({id:'yagi',cat:'ant',wide:true,title:'Yagi-Uda Designer',
+  blurb:'Starting element lengths and boom spacings for a Yagi with a reflector, a driven element and any number of directors, plus an estimated gain. Trim the driven element for match and optimise in a modeller.',
+  keys:'yagi uda antenna director reflector driven element gain beam boom design ham vhf uhf front to back',
+  inputs:[N('f','Design frequency','freq',146,'MHz'),S('nd','Directors',[1,2,3,4,5,6,8,10,12,15].map(k=>[String(k),k]),3),N('k','Velocity / end-effect factor','',0.95)],
+  outputs:[O('gain','Estimated gain','dBi',{big:true,d:1}),O('boom','Boom length','mft'),O('ne','Elements','',{txt:true}),O('tbl','Element lengths and boom positions','',{blk:true})],
+  calc(v){if(!pos(v.f,v.k))return {};const lam=C0/v.f,nd=v.nd;
+    const Lr=0.495*lam*v.k,Ld=0.473*lam*v.k,Ldir=0.440*lam*v.k;
+    const sRD=0.15*lam,sD1=0.18*lam,sDD=0.25*lam;
+    let p=0;const rows=[['Reflector',LMi(Lr),'0']];p+=sRD;rows.push(['Driven',LMi(Ld),LM(p)]);p+=sD1;
+    for(let i=1;i<=nd;i++){rows.push(['Director '+i,LMi(Ldir),LM(p)]);if(i<nd)p+=sDD;}
+    const boom=p,BL=boom/lam,gain=11.4+10*log10(BL+0.2);
+    return {gain,boom,ne:`${nd+2} total: 1 reflector, 1 driven, ${nd} director${nd>1?'s':''}`,tbl:antTable(['Element','Length','Boom position'],rows),_lam:lam,_Lr:Lr,_Ld:Ld,_Ldir:Ldir,_boom:boom,_nd:nd,_sRD:sRD,_sD1:sD1,_sDD:sDD};},
+  viz(v,r){if(!r._lam)return '';const W=720,H=180,x0=44,x1=W-30,y=96,sc=(x1-x0)/(r._boom||1),maxL=r._Lr;
+    const el=(len,xx,col)=>{const h=len/maxL*56;return `<line x1="${xx.toFixed(1)}" y1="${(y-h).toFixed(1)}" x2="${xx.toFixed(1)}" y2="${(y+h).toFixed(1)}" style="stroke:${col};stroke-width:3.4;stroke-linecap:round"/>`;};
+    let acc=0,s=`<line x1="${x0}" y1="${y}" x2="${(x0+r._boom*sc).toFixed(1)}" y2="${y}" style="stroke:var(--metal);stroke-width:4;stroke-linecap:round"/>`;
+    s+=el(r._Lr,x0,'var(--trace3)');acc+=r._sRD;s+=el(r._Ld,x0+acc*sc,'var(--accent)');acc+=r._sD1;
+    for(let i=0;i<r._nd;i++){s+=el(r._Ldir,x0+acc*sc,'var(--trace)');if(i<r._nd-1)acc+=r._sDD;}
+    s+=`<text class="dt2" x="${x0}" y="${y+74}">reflector</text><text class="dt2" x="${x0+r._sRD*sc}" y="${y-64}">driven</text><text class="dt2" x="${x1}" y="${y+74}" text-anchor="end">directors →</text>`;
+    return SC.svg(W,H,s,'Yagi boom layout, top view');},
+  fx:['Reflector ≈ 0.495·λ·K,  Driven ≈ 0.473·λ·K,  Directors ≈ 0.440·λ·K','Spacings: R→DE ≈ 0.15λ,  DE→D1 ≈ 0.18λ,  D→D ≈ 0.25λ','Gain(dBi) ≈ 11.4 + 10·log₁₀(boom/λ + 0.2)   (rough estimate)'],
+  notes:'These are thin-wire starting dimensions. Thicker elements need a small length correction, and the driven element is always trimmed for lowest SWR. Finish the design in a NEC modeller such as 4nec2 or EZNEC.'
+});
+
+/* ---- J-Pole & Slim Jim ---- */
+def({id:'jpole',cat:'ant',wide:true,title:'J-Pole & Slim Jim',
+  blurb:'End-fed half-wave antenna with an integrated quarter-wave matching stub. Gives the classic J-Pole and the folded Slim Jim dimensions for your band.',
+  keys:'j-pole jpole slim jim end fed half wave matching stub 2m vhf uhf antenna copper pipe',
+  inputs:[N('f','Frequency','freq',146,'MHz'),N('vf','Velocity factor (tube / wire)','',0.95)],
+  outputs:[O('jl','J-Pole: long radiator','mft',{big:true}),O('js','J-Pole: matching stub','mft'),O('jf','J-Pole: feed tap from bottom','mft'),O('jg','Conductor spacing','mft'),O('sl','Slim Jim: overall length','mft',{big:true}),O('sr','Slim Jim: radiator (folded ½λ)','mft'),O('ss','Slim Jim: matching stub','mft'),O('sf','Slim Jim: feed tap from bottom','mft')],
+  calc(v){if(!pos(v.f,v.vf))return {};const lam=C0/v.f;
+    return {jl:0.75*lam*v.vf,js:0.25*lam*v.vf,jf:0.025*lam,jg:0.02*lam,
+      sl:0.75*lam*v.vf,sr:0.5*lam*v.vf,ss:0.25*lam*v.vf,sf:0.025*lam,_lam:lam,_vf:v.vf};},
+  viz(v,r){if(!r._lam)return '';const lam=r._lam,vf=r._vf,W=420,H=250,scale=180/(0.75*lam*vf),bx=120,by=H-24;
+    const jl=0.75*lam*vf*scale,js=0.25*lam*vf*scale,gap=26;
+    let s=`<line class="cu" x1="${bx}" y1="${by}" x2="${bx}" y2="${by-jl}" style="stroke-width:5"/>`;
+    s+=`<line class="cu" x1="${bx+gap}" y1="${by}" x2="${bx+gap}" y2="${by-js}" style="stroke-width:5"/>`;
+    s+=`<line class="cu" x1="${bx}" y1="${by}" x2="${bx+gap}" y2="${by}" style="stroke-width:5"/>`;
+    const fy=by-0.025*lam*scale;s+=`<circle cx="${bx}" cy="${fy}" r="4" style="fill:var(--accent)"/><circle cx="${bx+gap}" cy="${fy}" r="4" style="fill:var(--accent)"/><text class="dt" x="${bx+gap+10}" y="${fy+4}">feed 50 Ω</text>`;
+    s+=`<text class="dt2" x="${bx-8}" y="${by-jl+4}" text-anchor="end">radiator</text><text class="dt2" x="${bx+gap+8}" y="${by-js+4}">stub</text><text class="dt" x="${bx-8}" y="${by-jl/2}" text-anchor="end">${LM(0.75*lam*vf)}</text>`;
+    return SC.svg(W,H,s,'J-Pole outline');},
+  fx:['λ = c/f','J-Pole: radiator ≈ 0.75·λ·VF,  stub ≈ 0.25·λ·VF,  feed ≈ 0.025λ up','Slim Jim: overall ≈ 0.75·λ·VF, radiator ≈ 0.5·λ·VF, stub ≈ 0.25·λ·VF'],
+  notes:'VF ≈ 0.95 for copper pipe or wire, a little lower for insulated wire. Move the feed tap up or down a few millimetres for the lowest SWR. The Slim Jim gives a touch more gain and a lower angle than the J-Pole.'
+});
+
+/* ---- End-Fed Half-Wave & random wire ---- */
+def({id:'efhw',cat:'ant',wide:true,title:'End-Fed Half-Wave & Random Wire',
+  blurb:'Half-wave wire length for an EFHW on any band and its harmonics, plus the classic non-resonant random-wire lengths that stay clear of high-impedance points.',
+  keys:'efhw end fed half wave random wire length magic lengths multiband antenna 49:1 9:1 unun harmonic',
+  inputs:[N('f','Band / frequency','freq',7.1,'MHz'),N('k','Wire velocity factor','',0.96)],
+  outputs:[O('hw','Half-wave length','mft',{big:true}),O('harm','Also a half-wave multiple on','',{txt:true}),O('rec','Recommended random-wire lengths','',{blk:true})],
+  calc(v){if(!pos(v.f,v.k))return {};const lam=C0/v.f,hw=lam/2*v.k;
+    const harm=[2,3,4].map(n=>`${fmtNum(v.f*n/1e6,4)} MHz (${n}×)`).join(', ');
+    const feet=[29,35.5,41,58,71,84,107,119,148,203,347,407,423];
+    const rows=feet.map(ft=>[`${ft} ft`,`${fmtNum(ft*0.3048,2)} m`]);
+    return {hw,harm,rec:antTable(['Length (ft)','Length (m)'],rows),_lam:lam};},
+  viz(v,r){if(!r._lam)return '';const W=720,H=90,x0=40,x1=W-40,y=44;
+    let s=`<line class="cu" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" style="stroke-width:4"/><circle cx="${x0}" cy="${y}" r="5" style="fill:var(--accent)"/><rect x="${x0-30}" y="${y-14}" width="24" height="28" rx="3" class="blk"/><text class="dt2" x="${x0-18}" y="${y+4}" text-anchor="middle">49:1</text><text class="dt" x="${(x0+x1)/2}" y="${y-10}" text-anchor="middle">${LM(r.hw)} half-wave wire</text><text class="dt2" x="${x1}" y="${y-10}" text-anchor="end">far end (high Z)</text>`;
+    return SC.svg(W,H,s,'End-fed half-wave');},
+  fx:['Half-wave ≈ 0.5·λ·K   (≈ 143·K / f<sub>MHz</sub> metres)','An EFHW is also a half-wave multiple on 2f, 3f, 4f … so it works on harmonically related bands'],
+  notes:'An EFHW is fed at a high-impedance point through a 49:1 (2401:50) transformer. The random-wire lengths above are chosen to avoid being a half-wave multiple on the HF bands, so a 9:1 unun and a tuner see a manageable impedance. Avoid lengths near a half-wavelength on any band you use.'
+});
+
+/* ---- Helical (axial mode) ---- */
+def({id:'helix',cat:'ant',wide:true,title:'Helical Antenna (Axial Mode)',
+  blurb:'Circularly-polarised axial-mode helix: circumference, pitch, turns, gain, beamwidth, axial ratio, feed impedance and reflector size.',
+  keys:'helical antenna axial mode helix circular polarization satellite turns pitch gain kraus reflector',
+  inputs:[N('f','Frequency','freq',1575,'MHz'),N('cl','Circumference C / λ','',1.0),N('a','Pitch angle','°',13),N('n','Number of turns','',10)],
+  outputs:[O('g','Gain (estimate)','dBi',{big:true,d:1}),O('C','Circumference','mft'),O('D','Coil diameter','mft'),O('S','Turn spacing (pitch)','mft'),O('len','Axial length','mft'),O('bw','Half-power beamwidth','°',{d:1}),O('ar','Axial ratio','',{d:3}),O('z','Feed impedance (approx)','Ω',{d:0}),O('gp','Reflector diameter (≥0.8λ)','mft')],
+  calc(v){if(!pos(v.f,v.cl,v.n)||!isN(v.a))return {};const lam=C0/v.f,C=v.cl*lam,D=C/PI,S=C*tan(rad(v.a)),sl=S/lam;
+    let _w='';if(v.cl<0.75||v.cl>1.33)_w='Axial mode needs C/λ roughly 0.75–1.33; outside that range the pattern breaks up.';
+    const g=10*log10(15*v.cl*v.cl*v.n*sl),bw=52/(v.cl*sqrt(v.n*sl)),ar=(2*v.n+1)/(2*v.n),z=140*v.cl;
+    return {g,C,D,S,len:v.n*S,bw,ar,z,gp:max(0.8*lam,D*1.15),_w:_w?[_w]:null,_lam:lam,_n:v.n};},
+  viz(v,r){if(!r._lam)return '';const W=720,H=190,x0=110,y=95,turns=min(r._n,14),coilW=Math.min(560,turns*38),ry=48,step=coilW/turns;
+    let d=`M${x0},${y}`;for(let i=0;i<=turns*24;i++){const t=i/24,ang=t*TAU,px=x0+t*step,py=y-ry*sin(ang);d+=` L${px.toFixed(1)},${py.toFixed(1)}`;}
+    let s=`<line x1="${x0-16}" y1="${y-64}" x2="${x0-16}" y2="${y+64}" style="stroke:var(--metal);stroke-width:6;stroke-linecap:round"/><text class="dt2" x="${x0-24}" y="${y+80}" text-anchor="middle">reflector</text>`;
+    s+=`<path d="${d}" style="fill:none;stroke:var(--cu);stroke-width:3.4;stroke-linejoin:round"/>`;
+    if(r._n>14)s+=`<text class="dt2" x="${x0+coilW+10}" y="${y+4}">… ${r._n} turns</text>`;
+    s+=`<text class="dt" x="${x0+coilW/2}" y="${y+80}" text-anchor="middle">${r._n} turns, ${fix(v.a,0)}° pitch</text>`;
+    return SC.svg(W,H,s,'Axial-mode helix, side view');},
+  fx:['C = (C/λ)·λ,   D = C/π,   S = C·tan(α)','Gain(dBi) ≈ 10·log₁₀(15·(C/λ)²·N·S/λ)   (Kraus)','HPBW ≈ 52 / ((C/λ)·√(N·S/λ)),   AR = (2N+1)/2N,   Z ≈ 140·(C/λ) Ω'],
+  notes:'The Kraus gain formula is optimistic beyond about 12–15 turns. Mount the helix over a ground plane or cup reflector at least 0.8λ across and match the roughly 140 Ω feed to 50 Ω.'
+});
+
+/* ---- Log-Periodic Dipole Array ---- */
+def({id:'lpda',cat:'ant',wide:true,title:'Log-Periodic Dipole Array (LPDA)',
+  blurb:'Carrel design of a wideband LPDA: number of elements, apex angle, boom length and the length and spacing of every dipole from τ and σ.',
+  keys:'log periodic dipole array lpda wideband antenna tau sigma carrel design directional',
+  inputs:[N('f1','Lowest frequency','freq',50,'MHz'),N('f2','Highest frequency','freq',1300,'MHz'),N('tau','Scale factor τ','',0.88),N('sig','Spacing factor σ','',0.05)],
+  outputs:[O('ne','Elements N','',{big:true,txt:true}),O('alpha','Apex half-angle α','°',{d:2}),O('boom','Boom length','mft'),O('l1','Longest element (½λ at f₁)','mft'),O('gest','Typical directivity','',{txt:true}),O('tbl','Element lengths and spacings','',{blk:true})],
+  calc(v){if(!pos(v.f1,v.f2,v.tau,v.sig)||v.f2<=v.f1||v.tau>=1||v.tau<=0.7)return {};
+    const alpha=atan((1-v.tau)/(4*v.sig)),Bar=1.1+7.7*pow(1-v.tau,2)/tan(alpha),Bs=(v.f2/v.f1)*Bar,N=ceil(1+ln(Bs)/ln(1/v.tau));
+    const lamMax=C0/v.f1,L1=lamMax/2;let R=(L1/2)/tan(alpha);const P=[];for(let n=0;n<N;n++){P.push({len:L1*pow(v.tau,n),R});R*=v.tau;}
+    const boom=P[0].R-P[N-1].R,rows=[];for(let n=0;n<N;n++){const d=n<N-1?(P[n].R-P[n+1].R):0;rows.push(['#'+(n+1),LM(P[n].len),n<N-1?LM(d):'—']);}
+    const gest=v.tau>=0.92?'10–11 dBi':v.tau>=0.88?'8.5–10 dBi':v.tau>=0.84?'7.5–8.5 dBi':'6.5–7.5 dBi';
+    return {ne:`${N} dipoles`,alpha:deg(alpha),boom,l1:L1,gest,tbl:antTable(['Element','Length','Spacing to next'],rows),_P:P,_boom:boom,_L1:L1};},
+  viz(v,r){if(!r._P)return '';const W=720,H=210,x0=40,x1=W-20,y=110,sc=(x1-x0)/(r._boom||1),maxL=r._L1;
+    let s=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" style="stroke:var(--metal);stroke-width:3"/>`;const R0=r._P[0].R;
+    for(const p of r._P){const xx=x0+(R0-p.R)*sc,h=p.len/maxL*74;s+=`<line x1="${xx.toFixed(1)}" y1="${(y-h).toFixed(1)}" x2="${xx.toFixed(1)}" y2="${(y+h).toFixed(1)}" style="stroke:var(--trace);stroke-width:2.6;stroke-linecap:round"/>`;}
+    s+=`<text class="dt2" x="${x0}" y="${y+92}">longest (f₁)</text><text class="dt2" x="${x1}" y="${y+92}" text-anchor="end">shortest (f₂), feed →</text>`;
+    return SC.svg(W,H,s,'LPDA element layout');},
+  fx:['α = atan[(1 − τ)/(4σ)]','B<sub>s</sub> = (f₂/f₁)·[1.1 + 7.7(1−τ)²·cot α],   N = 1 + ln(B<sub>s</sub>)/ln(1/τ)','Lₙ = L₁·τⁿ⁻¹,   spacing dₙ = R<sub>n</sub> − R<sub>n+1</sub>,   Rₙ₊₁ = τ·Rₙ'],
+  notes:'Element lengths and spacings follow the Carrel design. Feed at the short (high-frequency) end with a phase-reversing boom line, characteristic impedance about 50–75 Ω. Add a little length for element diameter and trim.'
+});
+
+/* ---- Pyramidal / Conical Horn ---- */
+def({id:'horn',cat:'ant',wide:true,title:'Horn Antenna (Pyramidal / Conical)',
+  blurb:'Gain, beamwidths and optimum flare length of a pyramidal or conical horn from its aperture, or the aperture needed for a target gain.',
+  keys:'horn antenna pyramidal conical gain aperture flare waveguide microwave beamwidth',
+  inputs:[S('m','Type',[['Pyramidal',0],['Conical',1]],0),N('f','Frequency','freq',10,'GHz'),N('aE','Aperture height a_E (E-plane)','len',7,'cm',{show:v=>v.m===0}),N('aH','Aperture width a_H (H-plane)','len',9,'cm',{show:v=>v.m===0}),N('dia','Aperture diameter','len',8,'cm',{show:v=>v.m===1}),N('eff','Aperture efficiency','%',51)],
+  outputs:[O('g','Gain','dBi',{big:true,d:1}),O('bwe','Beamwidth (E-plane)','°',{d:1}),O('bwh','Beamwidth (H-plane)','°',{d:1}),O('le','Optimum axial length (E)','len'),O('lh','Optimum axial length (H)','len'),O('sq','Square aperture for +3 dB more','',{txt:true})],
+  calc(v){if(!pos(v.f,v.eff))return {};const lam=C0/v.f,e=v.eff/100;
+    if(v.m===1){if(!pos(v.dia))return {};const g=dB10(e*pow(PI*v.dia/lam,2)),bw=70*lam/v.dia;
+      return {g,bwe:bw,bwh:bw,le:v.dia*v.dia/(3*lam),lh:v.dia*v.dia/(3*lam),_lam:lam,_type:1,_ap:[v.dia]};}
+    if(!pos(v.aE,v.aH))return {};const A=v.aE*v.aH,g=dB10(e*4*PI*A/(lam*lam));
+    return {g,bwe:56*lam/v.aE,bwh:67*lam/v.aH,le:v.aE*v.aE/(3*lam),lh:v.aH*v.aH/(2*lam),sq:'about '+fmtNum(sqrt(2)*max(v.aE,v.aH)*100,3)+' cm per side',_lam:lam,_type:0,_ap:[v.aH,v.aE]};},
+  viz(v,r){if(!r._lam)return '';const W=420,H=210,x0=60,cy=105,wg=26,mouth=r._type===1?r._ap[0]:r._ap[0],sc=Math.min(150/mouth,150/r._lam),mh=Math.min(150,mouth*sc),L=170;
+    const wy=22;let s=`<rect class="metal" x="${x0}" y="${cy-wg/2}" width="46" height="${wg}"/>`;
+    s+=`<path class="metal" d="M${x0+46},${cy-wg/2} L${x0+46+L},${cy-mh/2} L${x0+46+L},${cy+mh/2} L${x0+46},${cy+wg/2} Z" style="opacity:.9"/>`;
+    s+=`<line x1="${x0+46+L}" y1="${cy-mh/2}" x2="${x0+46+L}" y2="${cy+mh/2}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+    s+=`<text class="dt" x="${x0+46+L/2}" y="${cy+mh/2+22}" text-anchor="middle">${r._type===1?'Ø '+fmtNum(mouth*100,3)+' cm':fmtNum(r._ap[0]*100,3)+' cm'}</text><text class="dt2" x="${x0}" y="${cy-wg/2-6}">waveguide</text>`;
+    return SC.svg(W,H,s,'Horn profile');},
+  fx:['Pyramidal: G = ε·4π·a<sub>E</sub>·a<sub>H</sub> / λ²','Conical: G = ε·(π·D/λ)²   (ε ≈ 0.51 optimum)','HPBW<sub>E</sub> ≈ 56λ/a<sub>E</sub>,  HPBW<sub>H</sub> ≈ 67λ/a<sub>H</sub>,  optimum L ≈ a²/(2–3 λ)'],
+  notes:'Aperture efficiency of an optimum-gain horn is about 51 %. Longer horns reach higher efficiency (up to ~80 %) because the aperture phase error is smaller. Feed from the matching rectangular or circular waveguide.'
+});
+
+/* ---- Phased array / beam steering ---- */
+def({id:'phasedarray',cat:'ant',wide:true,title:'Phased Array & Beam Steering',
+  blurb:'Progressive phase shift and time delay to steer a uniform linear array to a chosen angle, with the resulting beamwidth, directivity and array-factor pattern.',
+  keys:'phased array beam steering progressive phase shift beamforming linear array grating beamwidth directivity',
+  inputs:[N('f','Frequency','freq',3,'GHz'),N('n','Number of elements','',8),N('d','Element spacing','',0.5),S('du','Spacing unit',[['λ',0],['mm',1]],0),N('th','Steer angle from broadside','°',30)],
+  outputs:[O('ph','Phase shift per element','°',{big:true,d:1}),O('dt','Time delay per element','time'),O('bw','Half-power beamwidth','°',{d:2}),O('dir','Directivity (est.)','dBi',{d:1}),O('gl','Grating lobe','',{txt:true})],
+  calc(v){if(!pos(v.f,v.n)||!isN(v.th)||!pos(v.d))return {};const lam=C0/v.f,d=v.du===1?v.d/1000:v.d*lam,dl=d/lam,th=rad(v.th);
+    const beta=-360*dl*sin(th),dt=d*sin(th)/C0,bwr=0.886*lam/(v.n*d*cos(th)),bw=deg(bwr),dir=dB10(v.n*2*dl>0?2*v.n*dl:v.n);
+    const glOK=dl<=1/(1+abs(sin(th)));
+    return {ph:beta,dt:abs(dt),bw:isFinite(bw)?bw:NaN,dir:dB10(2*v.n*dl),gl:glOK?`None (spacing ≤ ${fmtNum(1/(1+abs(sin(th))),3)}λ limit)`:`Present: spacing exceeds ${fmtNum(1/(1+abs(sin(th))),3)}λ`,_n:v.n,_dl:dl,_th:th,_beta:beta};},
+  viz(v,r){if(!isN(r._beta))return '';const N=r._n,dl=r._dl,beta=rad(r._beta);const angs=sweep(-90,90,361);
+    const af=angs.map(a=>{const psi=TAU*dl*sin(rad(a))+beta;const s=abs(sin(N*psi/2)),den=abs(sin(psi/2));const A=den<1e-6?N:s/den;return [a,20*log10(max(A/N,1e-3))];});
+    return chart({w:720,h:230,x:{min:-90,max:90,ticks:[-90,-60,-30,0,30,60,90],label:'angle from broadside (°)'},y:{min:-40,max:2,label:'dB',ticks:[-40,-30,-20,-10,-3,0]},series:[{pts:af,fill:'ar1'}],vl:[{x:v.th}],hl:[{y:-3,cls:'hl2',lcls:'hll2'}],aria:'Array factor pattern'});},
+  fx:['β = −(2π·d/λ)·sin θ₀   (progressive phase, per element)','Δt = d·sin θ₀ / c   (true time delay)','HPBW ≈ 0.886·λ / (N·d·cos θ₀),   D ≈ 10·log₁₀(2N·d/λ) dBi'],
+  notes:'Phase steering is frequency-dependent and squints with frequency; true time delay does not. Directivity is the uniform-array estimate for d ≈ λ/2. Watch the grating-lobe limit as you widen spacing or scan further.'
+});
+
+/* ---- Grating lobe ---- */
+def({id:'grating',cat:'ant',title:'Grating Lobe Limit',
+  blurb:'Maximum element spacing before grating lobes appear for a given scan angle, and the angle any grating lobe would sit at.',
+  keys:'grating lobe element spacing array scan angle lambda maximum spacing aliasing',
+  inputs:[N('f','Frequency','freq',3,'GHz'),N('th','Maximum scan angle','°',45),N('d','Element spacing','',0.6,null,{opt:true}),S('du','Spacing unit',[['λ',0],['mm',1]],0)],
+  outputs:[O('dmax','Max spacing (no grating lobe)','',{big:true,txt:true}),O('dmaxmm','Max spacing','mft'),O('stat','Your spacing','',{txt:true}),O('gla','Grating lobe angle','',{txt:true})],
+  calc(v){if(!pos(v.f)||!isN(v.th))return {};const lam=C0/v.f,lim=1/(1+abs(sin(rad(v.th))));
+    const r={dmax:`${fmtNum(lim,3)} λ`,dmaxmm:lim*lam};
+    if(pos(v.d)){const dl=v.du===1?v.d/1000/lam:v.d;if(dl<=lim){r.stat=`${fmtNum(dl,3)}λ — OK, below the ${fmtNum(lim,3)}λ limit`;r._info=['No grating lobe for scans up to this angle.'];}
+      else{const sg=sin(rad(v.th))-1/dl;r.stat=`${fmtNum(dl,3)}λ — exceeds the ${fmtNum(lim,3)}λ limit`;r.gla=abs(sg)<=1?`${fmtNum(deg(asin(sg)),1)}° from broadside`:'beyond real space';r._warn=['A grating lobe appears at this spacing and scan angle.'];}}
+    return r;},
+  fx:['No grating lobe while  d/λ ≤ 1 / (1 + |sin θ<sub>scan</sub>|)','Grating lobe angle:  sin θ<sub>g</sub> = sin θ₀ − λ/d'],
+  notes:'For a broadside array (no scan) the limit is one wavelength; half-wavelength spacing is the safe default that allows scanning to the horizon.'
+});
+
+/* ---- Dielectric Resonator Antenna (cylindrical) ---- */
+def({id:'dra',cat:'ant',wide:true,title:'Dielectric Resonator Antenna',
+  blurb:'Resonant frequency and radiation Q of a cylindrical dielectric resonator antenna in the broadside HEM₁₁δ mode, from its permittivity and dimensions.',
+  keys:'dielectric resonator antenna dra ceramic cylindrical hem11 resonant frequency permittivity mongia',
+  inputs:[N('er','Dielectric constant εr','',10),N('a','Radius a','len',5,'mm'),N('h','Height h','len',5,'mm')],
+  outputs:[O('f','Resonant frequency (HEM₁₁δ)','freq',{big:true}),O('q','Radiation Q','',{d:1}),O('bw','Impedance bandwidth (S≤2)','%',{d:1}),O('ratio','Aspect ratio a/h','',{d:3})],
+  calc(v){if(!pos(v.er,v.a,v.h))return {};const ah=v.a/(2*v.h);
+    const ka=(6.324/sqrt(v.er+2))*(0.27+0.36*ah+0.02*ah*ah);const f=ka*C0/(TAU*v.a);
+    const q=0.01007*pow(v.er,1.3)*ka*(1+100*Math.exp(-2.05*(v.a/(2*v.h)*(0.5-0.0125*v.a/(2*v.h)))));
+    const bw=q>0?(2-1)/(sqrt(2)*q)*100:NaN;
+    return {f,q,bw,ratio:v.a/v.h};},
+  fx:['ka = (6.324/√(εr+2))·[0.27 + 0.36(a/2h) + 0.02(a/2h)²]','f = ka·c / (2π·a)   (Mongia / Kishk, HEM₁₁δ)','BW = (s − 1) / (Q·√s)   at VSWR s'],
+  notes:'A semi-empirical model (Mongia and Kishk) accurate to a few percent for 0.4 < a/h < 6 and εr from about 8 to 40. Higher εr shrinks the antenna but narrows the bandwidth. Feed by a probe or a slot in the ground plane.'
+});
+
+/* ================= MATCHING (extra) ================= */
+
+/* ---- Single-stub tuner ---- */
+def({id:'stub',cat:'match',wide:true,title:'Single-Stub Tuner',
+  blurb:'Match a complex load with one shunt stub: the distance from the load to the stub and the stub length, for a short- or open-circuit stub, both solutions.',
+  keys:'single stub tuner matching shunt stub short open transmission line smith distance length',
+  inputs:[N('z0','Line impedance Z₀','Ω',50),N('R','Load resistance R','Ω',25),N('X','Load reactance X','Ω',-40),N('f','Frequency','freq',146,'MHz'),N('vf','Velocity factor','',0.66),S('st','Stub type',[['Short-circuit',0],['Open-circuit',1]],0)],
+  outputs:[O('d1','Distance d (solution 1)','',{big:true,txt:true}),O('l1','Stub length (solution 1)','',{txt:true}),O('d2','Distance d (solution 2)','',{txt:true}),O('l2','Stub length (solution 2)','',{txt:true})],
+  calc(v){if(!pos(v.z0,v.f,v.vf)||!ok(v.R,v.X)||v.R<=0)return {};
+    const zl=[v.R/v.z0,v.X/v.z0];// normalized
+    // reflection coeff
+    const gd=[(zl[0]-1),(zl[1])],gden=[(zl[0]+1),(zl[1])];
+    const g=cx.div(gd,gden);const gm=hypot(g[0],g[1]),gp=atan2(g[1],g[0]);
+    const lamG=v.vf*C0/v.f;const outs=[];
+    // two d solutions where real part of admittance = 1
+    for(const sgn of [1,-1]){
+      // solve using standard formulas
+      const R=v.R/v.z0,Xn=v.X/v.z0;
+      let t;const A=R;const denom=R-1;
+      if(Math.abs(R-1)<1e-9){t=-Xn/2;}else{const disc=R*((1-R)*(1-R)+Xn*Xn);t=(Xn+sgn*sqrt(disc))/(R-1);}
+      let d=atan(t)/TAU;if(d<0)d+=0.5; // in wavelengths (0..0.5)
+      // stub susceptance to cancel
+      const num=R*R*t-(1-Xn*t)*(Xn+t),den=R*R+(Xn+t)*(Xn+t);const B=num/den; // normalized susceptance at that point (b of load side)
+      // stub must provide -B
+      let l;const bs=-B;
+      if(v.st===0){ // short stub: b=-cot(2π l) -> for shunt short stub Y=-j cot(betal); susceptance = -cot; set -cot(2πl)=bs
+        l=-atan(1/bs)/TAU;}
+      else{ l=atan(bs)/TAU;}
+      if(l<0)l+=0.5;
+      outs.push({d,l});
+    }
+    const fmt=w=>`${fmtNum(w,4)} λ · ${LM(w*lamG)}`;
+    return {d1:fmt(outs[0].d),l1:fmt(outs[0].l),d2:fmt(outs[1].d),l2:fmt(outs[1].l),_lamG:lamG,_o:outs};},
+  viz(v,r){if(!r._o)return '';const o=r._o[0],W=440,H=160,y=60,x0=30,load=W-40,sx=load-90;
+    let s=`${SC.t(x0,y,'Z₀','end')}${SC.w(x0,y,sx,y)}${SC.dot(sx,y)}${SC.w(sx,y,load,y)}<rect class="blk" x="${load-6}" y="${y-16}" width="34" height="32" rx="3"/><text class="sl" x="${load+11}" y="${y+4}" text-anchor="middle">Z<tspan dy="3" font-size="8">L</tspan></text>`;
+    s+=`${SC.w(sx,y,sx,y+56)}<rect class="blk" x="${sx-21}" y="${y+56}" width="42" height="18" rx="2"/><text class="sl" x="${sx}" y="${y+68}" text-anchor="middle">${v.st===0?'short':'open'}</text>`;
+    s+=`<text class="dt" x="${(sx+load)/2}" y="${y-22}" text-anchor="middle">d = ${fmtNum(o.d,4)} λ</text><text class="dt" x="${sx+22}" y="${y+40}">stub ${fmtNum(o.l,4)} λ</text>`;
+    return SC.svg(W,H,s,'Single-stub tuner');},
+  fx:['Place a shunt stub a distance d from the load where the line admittance is Y = Y₀(1 + jb)','Stub susceptance −b cancels the imaginary part','Short stub: b = −cot(2πℓ/λ);  open stub: b = tan(2πℓ/λ)'],
+  notes:'Lengths are in guided wavelengths (λ·VF). Two spacing/length pairs match any load; the one with the shorter lengths usually gives the wider bandwidth. Verify on the Smith Chart card.'
+});
+
+/* ---- Common-mode choke / current balun ---- */
+def({id:'choke',cat:'match',wide:true,title:'RF Choke / Current Balun',
+  blurb:'Air-wound coax choke (ugly balun): the number of turns of coiled coax needed to reach a target common-mode choking reactance, and its inductance.',
+  keys:'rf choke current balun common mode choke ugly balun coax coil 1:1 feedline choke air core',
+  inputs:[N('f','Frequency','freq',14.2,'MHz'),N('dia','Coil diameter','len',110,'mm'),N('od','Coax outer diameter','len',10.3,'mm'),N('xt','Target choking reactance','Ω',1000)],
+  outputs:[O('nt','Turns needed','',{big:true,d:0}),O('L','Coil inductance','ind'),O('x','Reactance at f','Ω',{d:0}),O('len','Coax used','mft')],
+  calc(v){if(!pos(v.f,v.dia,v.od,v.xt))return {};const w=TAU*v.f,r=v.dia/2,mu0=4e-7*PI;
+    // solenoid: L = mu0 * N^2 * A / len, len = N*od  => L = mu0 * N * A / od ; X=wL -> N = X*od/(w*mu0*A)
+    const A=PI*r*r,N=v.xt*v.od/(w*mu0*A);const Nr=max(1,Math.round(N));const L=mu0*Nr*A/v.od,x=w*L,coax=Nr*PI*v.dia;
+    let _w='';if(Nr<3)_w='Very few turns; an air choke is weak here. Use a ferrite-core choke (type 31 or 43) for a compact, high-impedance current balun.';
+    return {nt:Nr,L,x,len:coax,_w:_w?[_w]:null,_dia:v.dia,_nt:Nr};},
+  viz(v,r){if(!r._nt)return '';const W=520,H=150,x0=90,y=75,turns=min(r._nt,16),coilW=min(360,turns*24),ry=40,step=coilW/max(turns,1);
+    let d=`M${x0},${y}`;for(let i=0;i<=turns*24;i++){const t=i/24,ang=t*TAU,px=x0+t*step,py=y-ry*sin(ang);d+=` L${px.toFixed(1)},${py.toFixed(1)}`;}
+    let s=`<path d="${d}" style="fill:none;stroke:var(--ink2);stroke-width:4;stroke-linejoin:round"/><text class="dt" x="${x0+coilW/2}" y="${y+64}" text-anchor="middle">${r._nt} turns of coax, ${fix(v.dia*1000,0)} mm coil</text>`;
+    return SC.svg(W,H,s,'Coax choke coil');},
+  fx:['Solenoid: L ≈ μ₀·N²·A/ℓ,   with coil length ℓ = N·(coax OD)','So L ≈ μ₀·N·A / OD   and   X = 2πf·L','Turns: N ≈ X·OD / (2πf·μ₀·A),   A = π(dia/2)²'],
+  notes:'An air-wound coax coil is the simple "ugly balun". Its choking is reactive and narrowband. For broadband, high-impedance current baluns use several turns of coax on a type 31 (HF) or type 43 (VHF) ferrite core, which add resistance as well as reactance.'
+});
 /* ================= TRANSMISSION LINES & PCB ================= */
 function msHJ(w,h,t,er){let we=w;if(t>0)we=w+(t/PI)*(1+ln(w/h>=1/(2*PI)?2*h/t:4*PI*w/t));const u=we/h,u0=w/h;
   const ee=(er+1)/2+(er-1)/2*(pow(1+12/u0,-0.5)+(u0<1?0.04*pow(1-u0,2):0));
@@ -2124,6 +2362,38 @@ def({id:'battery',cat:'amp',wide:true,title:'Battery Life',
     s=s.replace(/■/g,'');r._parts.forEach((p,i)=>{s+=`<rect x="${st?8:8+i*170}" y="${st?56+i*18:56}" width="9" height="9" style="fill:${cols[i]}"/>`;});return s+'</svg>';},
   fx:['I<sub>avg</sub> = Σ Iₖ·Dₖ','Life = C·(1 − derating) / (I<sub>avg</sub> + I<sub>self-discharge</sub>)'],
   notes:'Typical self-discharge: Li-SOCl₂ about 0.1 %/month, alkaline about 0.2 %/month, Li-ion about 2 %/month, NiMH 10–20 %/month (much less for LSD types). Pulse loads also reduce usable capacity on high-impedance cells.'
+});
+
+def({id:'runtime',cat:'amp',wide:true,title:'Station Battery Runtime',
+  blurb:'How many hours a radio runs on a battery, from its receive and transmit draw, the mode, how much of the time you are keyed, and what the battery chemistry will actually give up. Also checks whether the pack can deliver the keyed current at all.',
+  keys:'battery runtime hours radio portable pota sota lifepo4 lead acid amp hours transmit receive duty cycle field station how long bms continuous discharge c rate peukert',
+  inputs:[N('cap','Battery capacity','cap_mah',20,'Ah'),S('chem','Chemistry',[['LiFePO4, about 90 % usable',0.90],['Lead acid, AGM or gel, about 50 % usable',0.50],['Lithium-ion, about 80 % usable',0.80],['Custom usable fraction',-1]],0),N('use','Usable capacity','%',90,null,{show:v=>v.chem===-1}),N('imax','Battery max continuous discharge (from the label)','curr','','A',{opt:true}),
+    N('irx','Receive current','curr',1.0,'A'),N('itx','Transmit current while keyed','curr',20,'A'),S('mode','Mode',[['SSB phone: voice averages about a third of peak',0.35],['CW: key down about half the time',0.5],['FM or digital: full carrier the whole time',1.0]],0),N('tx','Time spent transmitting','%',33),N('acc','Accessories: tablet, lights, logger','curr','','A',{opt:true}),N('res','Reserve to keep at the end','%',0,null,{opt:true})],
+  outputs:[O('t','Runtime','time',{big:true}),O('iavg','Average current','curr'),O('ah','Usable capacity','',{f:x=>`${fmtNum(x/3600,4)}<span class="un">Ah</span>`}),O('load','Keyed load on the battery','',{txt:true}),O('rxonly','Listening only','time'),O('txonly','Keyed the whole time','time')],
+  calc(v){if(!pos(v.cap,v.irx)||!isN(v.itx)||v.itx<0||!isN(v.tx))return {};
+    const use=v.chem===-1?(isN(v.use)?v.use/100:NaN):v.chem;if(!pos(use)||use>1)return {};
+    const res=isN(v.res)?clamp(v.res,0,90)/100:0,t=clamp(v.tx,0,100)/100,duty=v.mode,acc=isN(v.acc)&&v.acc>0?v.acc:0,capAh=v.cap/3600,lead=v.chem===0.5;
+    // Lead acid loses capacity at high draw (Peukert); n = 1.2 is typical of AGM against the 20-hour rating.
+    const i20=capAh/20,pk=i=>lead&&i>i20?pow(i20/i,0.2):1;
+    const cap0=v.cap*use*(1-res),usableAt=i=>cap0*pk(i);
+    const irx=v.irx+acc,itxd=v.itx*duty+acc,iavg=v.irx*(1-t)+v.itx*duty*t+acc;if(!(iavg>0))return {};
+    const usable=usableAt(iavg),peak=v.itx+acc,c=peak/capAh;
+    const r={t:usable/iavg,iavg,ah:usable,rxonly:usableAt(irx)/irx,txonly:usableAt(itxd)/itxd,_cap0:cap0,_pk:pk,_irx:v.irx,_itxd:v.itx*duty,_acc:acc,
+      load:`${fmtNum(peak,3)} A = ${fmtNum(c,2)}C of a ${fmtNum(capAh,3)} Ah pack`};
+    const w=[],info=[];
+    if(pos(v.imax)){if(peak>v.imax)r._status=['bad',`The keyed load of ${fmtNum(peak,3)} A is over the battery's ${fmtNum(v.imax,3)} A continuous rating. The BMS will trip or the voltage will sag until the radio resets. Turn the power down or use a bigger pack.`];
+      else if(peak>0.8*v.imax)w.push(`The keyed load is within 20 % of the battery's ${fmtNum(v.imax,3)} A rating. It will hold, but the pack runs warm and the voltage sags on peaks.`);}
+    else if(lead){if(c>1)w.push(`${fmtNum(c,2)}C from lead acid. The voltage sags hard on every transmit peak and can drop under the 11.7 V most radios need, long before the amp-hours are gone. Keep lead acid under about 1C for a 100 W radio, which means 20 Ah or more.`);}
+    else{const lim=v.chem===0.8?0.5:1;if(c>lim)w.push(v.chem===0.8?`No discharge rating entered. Lithium-ion packs are often limited to about 0.5C by their BMS (${fmtNum(lim*capAh,3)} A from this one) and this load is ${fmtNum(c,2)}C. Check the label; if the rating is lower than the keyed current, the BMS cuts out mid-transmission.`:`No discharge rating entered. The generic LiFePO4 packs most operators buy (LiTime, Redodo, ECO-WORTHY, Chins, Weize and the unbranded ones) carry a 1C BMS: a 10 Ah pack gives 10 A, a 12 Ah pack 12 A, a 20 Ah pack 20 A. This load is ${fmtNum(c,2)}C, so a 1C pack of this size cuts out mid-transmission. Only the radio-market packs (Bioenno and a few others) are rated higher. Check the label or the spec sheet.`);
+    else if(v.chem===0.9&&c>0.8)info.push(`No discharge rating entered. A generic 1C LiFePO4 pack of this size is rated ${fmtNum(capAh,3)} A and this load is ${fmtNum(c,2)}C, close to its limit; the BMS holds, but the voltage sags on peaks. Check the label.`);}
+    if(lead&&iavg>i20)info.push(`Lead acid at this average draw gives about ${fix(pk(iavg)*100,0)} % of its 20-hour rating (Peukert), already applied to the usable capacity.`);
+    if(duty===1&&v.itx>=12)w.push('Digital at this current is full carrier for as long as you are keyed. Follow the radio’s AM or RTTY power rating, usually 25 to 50 W on a 100 W radio, not its SSB rating.');
+    if(lead&&res===0)w.push('Lead acid is already derated to half here. Running it flat on top of that shortens its life; keep some reserve.');
+    r._warn=w;r._info=info;return r;},
+  viz(v,r){if(!r._cap0)return '';const hrs=p=>{const i=r._irx*(1-p/100)+r._itxd*p/100+r._acc;return r._cap0*r._pk(i)/i/3600;};const pts=sweep(0,100,50).map(p=>[p,hrs(p)]);const ys=pts.map(q=>q[1]);const [a,b]=yRange(ys,{zero:true});
+    return chart({w:720,h:230,x:{min:0,max:100,ticks:[0,20,40,60,80,100],label:'time spent transmitting (%)'},y:{min:0,max:b,label:'hours'},series:[{pts,fill:'ar1'}],mk:[{x:clamp(v.tx,0,100),y:hrs(clamp(v.tx,0,100)),label:`${fmtNum(r.t/3600,3)} h at ${fmtNum(v.tx,3)} %`}],aria:'Runtime against time spent transmitting'});},
+  fx:['I<sub>avg</sub> = I<sub>rx</sub>·(1 − t) + I<sub>tx</sub>·D·t + I<sub>acc</sub>   (t = share of time keyed, D = mode duty)','Runtime = C · usable · (1 − reserve) / I<sub>avg</sub>','Lead acid: C<sub>eff</sub> = C · (I<sub>20</sub>/I<sub>avg</sub>)<sup>n−1</sup>, n ≈ 1.2','Keyed load in C = I<sub>tx</sub> / Ah'],
+  notes:'The same arithmetic as the Power Budget page in Field Record. Amp-hours are only half the question; the pack also has to deliver the keyed current. A 100 W HF radio draws 20 to 22 A keyed (the IC-7300 is rated 21 A, the IC-7100 22 A, the FT-891 about 22 A), and a 10 Ah pack asked for 20 A is being discharged at 2C. The generic LiFePO4 packs most operators buy (LiTime, Redodo, ECO-WORTHY, Chins, Weize and the unbranded Amazon packs) carry a 1C BMS: 10 A from 10 Ah, 12 A from 12 Ah, 20 A from 20 Ah, so a 100 W radio needs at least a 20 Ah generic pack and even that is at its limit on every transmit peak. The radio-market packs are rated higher (a Bioenno 12 Ah at 20 A, a 20 Ah at 30 A), and that is what you pay for. The limit is on the label or the spec sheet; exceed it and the BMS opens mid-transmission, the radio reboots, and the pack reconnects a moment later. Lead acid has no BMS, so it does not cut out, but it loses capacity at high draw and its voltage sags on every peak; a 12 Ah AGM gives about 8 Ah at a 1-hour rate and will drop under the 11.7 V floor of most radios well before it is empty. LiFePO4 holds its voltage almost to the end, so about 90 percent is usable; treat lead acid as 50 percent. Typical draws at 13.8 V: receive 0.5 to 1.5 A, a 5 W radio keyed 1.5 to 2.5 A, a 100 W radio keyed 18 to 22 A, and about 13 to 15 A turned down to 60 W. The SSB factor assumes the speech compressor is on; with it off, voice averages nearer 30 percent of key-down. The chemistry figure is already the reserve for LiFePO4, so leave the reserve at zero unless you want hours in hand at the end of the day.'
 });
 
 /* ================= PHYSICS & OPTICS ================= */
