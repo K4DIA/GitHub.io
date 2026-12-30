@@ -10,6 +10,16 @@ let built = null;          // the object URL of the last download, if any
 let estimateId = 0;
 let busy = false;
 let ready = false;   // the generator has finished loading
+let booting = false; // it has been asked to
+let waiting = false; // Build was pressed before it was ready
+
+// The generator is about 14 MB, so it is not fetched until somebody touches
+// the form. A visitor who only came to look pays nothing for it.
+function boot() {
+  if (booting) return;
+  booting = true;
+  worker.postMessage({ type: "init" });
+}
 
 // --------------------------------------------------------------------------
 // drawing the form
@@ -85,6 +95,7 @@ function radioRow(r) {
   box.type = "checkbox";
   box.dataset.group = "radios";
   box.value = r.id;
+  box.setAttribute("aria-label", "Include the " + r.name + " card");
   box.addEventListener("change", changed);
   box.addEventListener("click", (e) => e.stopPropagation());
   const name = document.createElement("span");
@@ -205,7 +216,7 @@ function changed() {
   const n = Number($("deployments").value);
   const bad = !(n >= 1 && n <= 60);
   $("deployments").setAttribute("aria-invalid", String(bad));
-  $("go").disabled = busy || bad || !cat || !ready;
+  $("go").disabled = busy || waiting || bad || !cat;
   if (bad) {
     $("pagecount").textContent = "—";
     $("sheetcount").textContent = "—";
@@ -215,6 +226,7 @@ function changed() {
     ? "Past about forty the book stops being packable, and building it here "
       + "asks a lot of a phone."
     : "";
+  if (!booting) return;
   estimateId += 1;
   worker.postMessage({ type: "estimate", config: config(), id: estimateId });
 }
@@ -262,7 +274,14 @@ function readFile(input) {
 }
 
 async function go() {
-  if (busy) return;
+  if (busy || waiting) return;
+  if (!ready) {
+    waiting = true;
+    $("go").disabled = true;
+    $("bar").classList.add("on");
+    boot();
+    return;
+  }
   busy = true;
   $("go").disabled = true;
   $("result").classList.remove("on");
@@ -347,6 +366,11 @@ worker.onmessage = (e) => {
     ready = true;
     status("Ready. Fill in what applies to you and build.");
     changed();
+    if (waiting) { waiting = false; go(); }
+    // keep a copy for the next visit, in case that one has no signal
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage("warm"));
+    }
   } else if (m.type === "estimate") {
     if (m.id !== estimateId || m.pages == null) return;
     $("pagecount").textContent = m.pages;
@@ -355,6 +379,8 @@ worker.onmessage = (e) => {
     finish();
     show(m.meta, m.pdf);
   } else if (m.type === "error") {
+    waiting = false;
+    if (!ready) booting = false;    // let the next touch try again
     finish();
     status(capital(m.text), true);
   }
@@ -372,7 +398,12 @@ async function start() {
     .forEach((id) => $(id).addEventListener("input", changed));
   $("go").addEventListener("click", go);
   stateChanged();
-  worker.postMessage({ type: "init" });
+  $("status").textContent = "Fill in your station, then build. The generator "
+    + "(about 14 MB) loads when you start.";
+  ["input", "change", "click"].forEach((type) =>
+    document.addEventListener(type, (e) => {
+      if (e.target.closest("section.card")) boot();
+    }));
 }
 
 start();

@@ -11,7 +11,7 @@
  * Bump VERSION whenever anything in logbook/ changes, or returning visitors
  * keep the old copy. The activate step clears every older cache.
  */
-const VERSION = "k4dia-logbook-v1";
+const VERSION = "k4dia-logbook-v2";
 
 /* The page itself and the small things it needs to open. */
 const SHELL = [
@@ -41,15 +41,11 @@ self.addEventListener("install", (event) => {
 
 /* The heavy pieces: the Python runtime, the two wheels and the book payload.
  *
- * These are not an extra download. The generator boots as soon as the page
- * opens, so the browser pulls every one of them on every visit whether the
- * operator presses the button or not. Holding them here costs nothing beyond
- * what already happened, and it is the difference between an offline visit
- * that works because the HTTP cache happened to keep a copy and one that
- * works because we kept it deliberately.
- *
- * Warmed after activation rather than during install so a slow first load is
- * never held up waiting for 13 MB of wasm. */
+ * The page fetches these only once somebody starts filling in the form, and
+ * then tells this worker to keep a copy of each. After one
+ * book, or one visit where the generator finished loading, it all works with
+ * no connection. They are not fetched ahead of that: 14 MB is too much to
+ * spend on a visitor who only opened the page. */
 const RUNTIME = [
   "./pyodide/pyodide.mjs",
   "./pyodide/pyodide.asm.mjs",
@@ -64,19 +60,21 @@ const RUNTIME = [
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
+    // Carry the runtime over from an older cache, so somebody who could build
+    // offline yesterday still can today.
+    const next = await caches.open(VERSION);
+    for (const n of names) {
+      if (!n.startsWith("k4dia-logbook-") || n === VERSION) continue;
+      const old = await caches.open(n);
+      for (const url of RUNTIME) {
+        const hit = await old.match(url);
+        if (hit && !(await next.match(url))) await next.put(url, hit);
+      }
+    }
     await Promise.all(names
       .filter((n) => n.startsWith("k4dia-logbook-") && n !== VERSION)
       .map((n) => caches.delete(n)));
     await self.clients.claim();
-
-    const cache = await caches.open(VERSION);
-    // One at a time. Eight parallel fetches, one of them 9 MB, competes with
-    // the page for the connection on exactly the slow link this is meant to
-    // help with.
-    for (const url of RUNTIME) {
-      if (await cache.match(url)) continue;
-      try { await cache.add(url); } catch (err) { /* next visit will try again */ }
-    }
   })());
 });
 
@@ -121,5 +119,18 @@ self.addEventListener("fetch", (event) => {
       cache.put(request, fresh.clone());
     }
     return fresh;
+  })());
+});
+
+/* The page says "warm" when the generator has finished loading. By then the
+   browser already holds these files, so this mostly copies them across. */
+self.addEventListener("message", (event) => {
+  if (event.data !== "warm") return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    for (const url of RUNTIME) {
+      if (await cache.match(url)) continue;
+      try { await cache.add(url); } catch (err) { /* next visit will try again */ }
+    }
   })());
 });

@@ -11,6 +11,7 @@ import os, re, subprocess, datetime
 
 BASE = "https://k4dia.com"
 SKIP_FILES = {"404.html"}
+SKIP_PATHS = {"learn/index-1.html", "rf-workbench/embed-example.html"}
 SKIP_DIRS = {".git", "fonts", "brand"}
 
 def url_for(path):
@@ -52,6 +53,8 @@ for root, dirs, files in os.walk("."):
         rel = os.path.normpath(os.path.join(root, f)).replace(os.sep, "/")
         if rel.startswith("./"):
             rel = rel[2:]
+        if rel in SKIP_PATHS:
+            continue
         pages.append(rel)
 pages.sort()
 

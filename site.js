@@ -65,14 +65,26 @@
 
     // Scrolling past a section turns the dial to it, so the panel keeps
     // saying where you are rather than where you last clicked.
-    // Rows that leave the page (the courses) have no section to watch, so
-    // they take a null slot and the observer simply skips them.
+    // Learn and About open their own pages, but each also has a section here
+    // with the same name, so the dial and the menu follow that.
     var targets = rows.map(function (r) {
       var href = r.getAttribute("href");
-      return href.charAt(0) === "#" ? document.querySelector(href) : null;
+      return document.getElementById(href.replace(/^#|\/$/g, ""));
     });
 
+    // Above the first section nothing is current, so nothing is lit.
+    function clearLive() {
+      rows.forEach(function (r) { r.classList.remove("is-active"); });
+      document.querySelectorAll(".mainnav a").forEach(function (a) { a.classList.remove("is-here"); });
+      current = 0;
+      pointAt(0);
+    }
+
     if ("IntersectionObserver" in window) {
+      var hero = document.querySelector(".hero");
+      if (hero) new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting) clearLive();
+      }, { rootMargin: "-45% 0px -45% 0px" }).observe(hero);
       var seen = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
@@ -80,8 +92,9 @@
           if (i >= 0) {
             current = i;
             makeLive(i);
-            var top = document.querySelector(".mainnav a[href='#" +
-                                             entry.target.id + "']");
+            var id = entry.target.id;
+            var top = document.querySelector(".mainnav a[href='#" + id +
+                                             "'], .mainnav a[href='" + id + "/']");
             document.querySelectorAll(".mainnav a").forEach(function (a) {
               a.classList.toggle("is-here", a === top);
             });
@@ -116,25 +129,17 @@
     s.src = "//gc.zgo.at/count.js";
     s.setAttribute("data-goatcounter", "https://" + GC + ".goatcounter.com/count");
     document.head.appendChild(s);
-    if (!box) return;
-    var slot = box.querySelector("b");
-    s.addEventListener("load", function () {
-      if (!window.goatcounter || !window.goatcounter.visit_count) return;
-      window.goatcounter.visit_count({
-        append: "#k4-visits b", path: "TOTAL", type: "html", no_branding: true
-      });
-      // Show the row only once a number actually lands. If the counter is
-      // unreachable or the site code is wrong the row stays out of sight
-      // rather than printing a bare "Visits" label.
-      var tries = 0, t = setInterval(function () {
-        if (slot && slot.textContent.replace(/\s/g, "") !== "") {
-          box.hidden = false;
-          clearInterval(t);
-        } else if (++tries > 25) {
-          clearInterval(t);
-        }
-      }, 200);
-    });
+    // GoatCounter also gives the total as a plain number. The row stays hidden
+    // until that number lands, so a blocked counter leaves no bare label.
+    if (!box || !window.fetch) return;
+    fetch("https://" + GC + ".goatcounter.com/counter/TOTAL.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.count) return;
+        box.querySelector("b").textContent = d.count;
+        box.hidden = false;
+      })
+      .catch(function () {});
   })();
 })();
 

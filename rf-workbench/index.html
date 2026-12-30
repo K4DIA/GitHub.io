@@ -429,7 +429,26 @@ svg text{font-family:var(--f-mono)}
   :root:not([data-theme="light"]) .k4-brand .lg-dark{display:block}}
 :root[data-theme="dark"] .k4-brand .lg-light{display:none}
 :root[data-theme="dark"] .k4-brand .lg-dark{display:block}
-@media (max-width:820px){.k4-mast{grid-template-columns:auto 1fr;gap:1rem}.k4-nav{display:none}}
+@media (max-width:820px){.k4-mast{grid-template-columns:auto 1fr auto;gap:1rem;z-index:45}.k4-nav{display:none}}
+@media (max-width:560px){.k4-tag{display:none}}
+/* the site menu on narrow screens: opens and closes with no script */
+.k4-menu{display:none}
+@media (max-width:820px){
+  .k4-menu{display:block;justify-self:end}
+  .k4-menu summary{display:grid;align-content:center;gap:5px;width:44px;height:44px;padding:0 10px;
+    list-style:none;cursor:pointer;border:1px solid var(--line)}
+  .k4-menu summary::-webkit-details-marker{display:none}
+  .k4-menu summary span{display:block;height:2px;background:var(--ink)}
+  .k4-menu[open] summary span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .k4-menu[open] summary span:nth-child(2){opacity:0}
+  .k4-menu[open] summary span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .k4-menu nav{position:absolute;left:0;right:0;top:100%;z-index:60;background:#1d1b17}
+  .k4-menu nav a{display:block;padding:16px 18px;color:#d9d0b6;text-decoration:none;
+    font:600 13px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;
+    border-bottom:1px solid rgba(217,208,182,.16)}
+}
+@media print{.k4-menu{display:none}}
+
 
 /* ---------- back to top ---------- */
 .totop{position:fixed;right:clamp(14px,3vw,26px);bottom:clamp(14px,3vw,26px);z-index:40;
@@ -492,10 +511,24 @@ body.printing-one .print-me{clip-path:none;border-radius:0}
     <img class="lg-dark" src="/brand/logo-light.png" width="640" height="166" alt="K4DIA">
   </a>
   <nav class="k4-nav" aria-label="K4DIA site">
-    <a href="/learn/">Learn</a><a href="/#projects">Projects</a><a href="/#tools" class="is-here">Tools</a><a href="/downloads/">Downloads</a><a href="/#articles">Articles</a><a href="/#notes">Notes</a>
+    <a href="/learn/">Learn</a><a href="/#projects">Projects</a><a href="/#tools" class="is-here">Tools</a><a href="/downloads/">Downloads</a><a href="/#articles">Articles</a><a href="/about/">About</a>
   </nav>
   <div class="k4-tag"><strong>Sideband RF Workbench</strong><span>126 calculators, 94 in 3D</span></div>
+  <details class="k4-menu fp-noprint"><summary aria-label="Site menu"><span></span><span></span><span></span></summary>
+    <nav aria-label="K4DIA site, small screens"><a href="/learn/">Learn</a><a href="/#projects">Projects</a><a href="/#tools">Tools</a><a href="/downloads/">Downloads</a><a href="/#articles">Articles</a><a href="/about/">About</a></nav></details>
 </header>
+<script>
+/* Escape, or a tap outside, closes the site menu. */
+(function () {
+  var m = document.querySelector(".k4-menu");
+  if (!m) return;
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); }
+  });
+  document.addEventListener("click", function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+})();
+</script>
+
 
 <header class="top">
   <div class="top-in">

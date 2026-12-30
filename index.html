@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K4DIA | Field Notes</title>
+<title>K4DIA | Radio projects, tools and courses</title>
 <meta name="description" content="Amateur radio projects, field tools and printable references from K4DIA. Simple equipment, real people, farther together.">
 <link rel="canonical" href="https://k4dia.com/">
 <meta property="og:site_name" content="K4DIA">
@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="brand/favicon-180.png">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
   <div class="topband-mark"><img src="brand/banner-mark.webp" width="1224" height="304" alt="" decoding="async"><span class="topband-glint" aria-hidden="true"></span></div>
 </div>
 <header class="masthead">
-  <a class="brand" href="#top">
+  <a class="brand" href="#top" aria-label="K4DIA, top of page">
     <img class="brand-logo" src="brand/logo.png" width="640" height="166"
          alt="K4DIA" fetchpriority="high" decoding="async">
     <span class="brand-lines">
@@ -38,17 +38,13 @@
 
   <nav class="mainnav" aria-label="Primary">
     <a href="learn/">Learn</a>
-    <a href="#projects" class="is-here">Projects</a>
+    <a href="#projects">Projects</a>
     <a href="#tools">Tools</a>
     <a href="#downloads">Downloads</a>
     <a href="#articles">Articles</a>
-    <a href="#notes">Notes</a>
+    <a href="about/">About</a>
   </nav>
 
-  <div class="masthead-tag">
-    <strong>Amateur Radio</strong>
-    <span>Curiosity &middot; Experimentation &middot; Real connections</span>
-  </div>
 
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav-mobile" aria-label="Open menu">
     <span></span><span></span><span></span>
@@ -61,8 +57,7 @@
   <a href="#tools"><i>03</i> Tools</a>
   <a href="#downloads"><i>04</i> Downloads</a>
   <a href="#articles"><i>05</i> Articles</a>
-  <a href="#notes"><i>06</i> Notes</a>
-  <a href="about/"><i>07</i> About</a>
+  <a href="about/"><i>06</i> About</a>
 </nav>
 
 <main id="main">
@@ -90,30 +85,20 @@
     </div>
 
     <div class="hero-copy">
-      <p class="coords">32.7765&deg; N<br>79.9311&deg; W</p>
+      <h1 class="hero-title"><span class="vh">K4DIA: </span>Radio projects,
+        tools and courses from a retired Marine</h1>
 
-      <h1 class="wordmark" data-text="K4DIA">K4DIA</h1>
-
-      <p class="tagline"><span class="tagline-rule"></span>Field-built / Bench-tested</p>
-
-      <p class="lede">Practical radio projects, small applications, and notes from
-        the workbench to the field.</p>
+      <p class="lede">Study for your license, build something that works, and
+        take it to the field. Everything here is free.</p>
 
       <div class="hero-actions">
-        <a class="btn btn-solid" href="#projects">View projects <span aria-hidden="true">&rarr;</span></a>
-        <a class="btn btn-quiet" href="#downloads">
-          <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 14V2h6l2 2h10v10z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          Browse files</a>
-        <a class="btn btn-quiet" href="#articles">
-          <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 1h16v14H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 5h10M5 8h10M5 11h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          Read articles</a>
+        <a class="btn btn-solid" href="learn/">Start learning <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn-quiet" href="rf-workbench/">RF Workbench</a>
+        <a class="btn btn-quiet" href="#projects">See projects</a>
       </div>
 
       <p class="creed">Build / Test / Improve / Repeat</p>
     </div>
-
-    <p class="stack stack-a" aria-hidden="true">Simple<br>equipment<br>real<br>people<br>farther<br>together</p>
-    <p class="stack stack-b" aria-hidden="true">Higher<br>signals<br>brighter<br>days</p>
 
     <aside class="panel" aria-label="Site index">
       <span class="screw screw-tl" aria-hidden="true"></span>
@@ -124,17 +109,16 @@
       <div class="panel-head">
         <h2>Site index</h2>
         <span class="panel-rule" aria-hidden="true"></span>
-        <span>Amateur radio</span>
       </div>
 
       <div class="panel-body">
         <div class="index-rows">
           <a class="index-row" href="learn/" data-freq="0"><i>01</i><span>Learn</span><b aria-hidden="true">&rarr;</b></a>
-          <a class="index-row is-active" href="#projects" data-freq="1"><i>02</i><span>Projects</span><b aria-hidden="true">&rarr;</b></a>
+          <a class="index-row" href="#projects" data-freq="1"><i>02</i><span>Projects</span><b aria-hidden="true">&rarr;</b></a>
           <a class="index-row" href="#tools" data-freq="2"><i>03</i><span>Tools</span><b aria-hidden="true">&rarr;</b></a>
           <a class="index-row" href="#downloads" data-freq="3"><i>04</i><span>Downloads</span><b aria-hidden="true">&rarr;</b></a>
           <a class="index-row" href="#articles" data-freq="4"><i>05</i><span>Articles</span><b aria-hidden="true">&rarr;</b></a>
-          <a class="index-row" href="#notes" data-freq="5"><i>06</i><span>Notes</span><b aria-hidden="true">&rarr;</b></a>
+          <a class="index-row" href="about/" data-freq="5"><i>06</i><span>About</span><b aria-hidden="true">&rarr;</b></a>
           <svg class="waveform" viewBox="0 0 240 20" aria-hidden="true">
             <path d="M0 10h96" stroke="#7d8468" stroke-width="1"/>
             <path d="M96 10 l4-6 3 12 3-9 3 7 3-10 4 8 3-4 4 2" fill="none" stroke="#c9c0a6" stroke-width="1.4"/>
@@ -210,15 +194,11 @@
             <span class="knob" aria-hidden="true"><span class="knob-face"><span class="knob-mark"></span></span></span>
           </div>
           <p class="dial-ends"><span>Min</span><span>Max</span></p>
-        </div>
-      </div>
-
-      <div class="panel-foot">
-        <p class="panel-list">Ideas<br>Experiments<br>Notes<br>A more capable tomorrow</p>
-        <div class="plate">
-          <span>Good signals</span>
-          <span class="plate-rule" aria-hidden="true"></span>
-          <span>Better people</span>
+          <div class="plate">
+            <span>Good signals</span>
+            <span class="plate-rule" aria-hidden="true"></span>
+            <span>Better people</span>
+          </div>
         </div>
       </div>
     </aside>
@@ -245,6 +225,69 @@
            alt="A DeepVNA 101 handheld analyzer running STATIO VNA, its home screen showing six job tiles: Antenna, Cable, Band Scan, Analyzer, Calibrate and Log."
            loading="lazy" decoding="async">
     </a>
+  </section>
+
+  <section class="section tools" id="tools">
+    <div class="tools-intro">
+      <h2>Small tools.<br>Useful answers.</h2>
+      <p>Lightweight applications for radio work, written to be understandable,
+         downloadable, and useful with no signal at all.</p>
+    </div>
+    <div class="tool-rows">
+      <a class="tool-row tool-lead" href="rf-workbench/">
+        <img src="rf-workbench/fresnel-card.webp" width="1100" height="376"
+             alt="The workbench's Fresnel zone calculator: a blue zone in 3D between two towers, clearing a hill." loading="lazy" decoding="async">
+        <span><strong>Sideband RF Workbench</strong>126 calculators for RF,
+          propagation, antennas, transmission lines, PCB and circuits. 94 of
+          them have a 3D view you can turn. Runs entirely in your browser.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row" href="./logbook/">
+        <span class="tool-tag">PDF</span>
+        <span><strong>Field Record generator</strong>Builds a printable logbook for your station.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row" href="tools/antenna-planner/">
+        <span class="tool-tag">RF</span>
+        <span><strong>Portable antenna field planner</strong>Wire lengths, feed line loss, patterns, take-off and a link budget.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-py" href="tools/python/#callsign">
+        <span class="tool-tag">PY</span>
+        <span><strong>Callsign lookup</strong>Name, town, license class and expiry for any US call, with no internet.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-py" href="tools/python/#bandplan">
+        <span class="tool-tag">PY</span>
+        <span><strong>Band plan and privileges</strong>Can I transmit here, in this mode, at this power, with my license?</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-py" href="tools/python/#rfexposure">
+        <span class="tool-tag">PY</span>
+        <span><strong>RF exposure check</strong>The FCC limits at your frequency and how far people need to be from the antenna.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-py" href="tools/python/#dcpower">
+        <span class="tool-tag">PY</span>
+        <span><strong>DC power planner</strong>Battery runtime, voltage drop in the power lead and the wire gauge to use.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-py" href="tools/python/#fieldantenna">
+        <span class="tool-tag">PY</span>
+        <span><strong>Field antenna calculator</strong>Cutting lengths for wire antennas and headings between grid squares.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row tool-pyall" href="tools/python/">
+        <span class="tool-tag">PY</span>
+        <span><strong>Five Python tools</strong>Callsign lookup, band plan and privileges, RF exposure, DC power and field antennas.</span>
+        <em>Open</em>
+      </a>
+      <a class="tool-row" href="downloads/">
+        <span class="tool-tag">DOC</span>
+        <span><strong>Reference sheets</strong>Printable field references and checklists.</span>
+        <em>Open files</em>
+      </a>
+    </div>
   </section>
 
   <section class="logbook" id="logbook">
@@ -290,8 +333,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Firmware / Test gear</p>
           <h3>STATIO VNA: pick a job, read the answer</h3>
+          <p class="ctag">Firmware / Test gear</p>
           <p>Free firmware that turns the DeepVNA 101 handheld analyzer into
              a field instrument. Antenna check, cable test and band scan,
              each with one answer in large type. Out now.</p>
@@ -304,8 +347,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Software / EMCOMM</p>
           <h3>STATIO, SIGNUM and STATIO VNA</h3>
+          <p class="ctag">Software / EMCOMM</p>
           <p>A station operating system that works with no Internet, the
              dashboard that runs it from one screen, and firmware for a
              handheld VNA. STATIO VNA is out now, free and open
@@ -319,8 +362,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Software / Raspberry Pi</p>
           <h3>CHIVERTO: speak English. They hear Italian.</h3>
+          <p class="ctag">Software / Raspberry Pi</p>
           <p>A Raspberry Pi that translates a voice contact both ways with
              no internet. English plus 29 languages, callsigns left alone,
              and the code is on GitHub to take and pick apart.</p>
@@ -333,8 +376,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Restoration / HF</p>
           <h3>A dead Sunair RT-9000D, fixed with a $25 part</h3>
+          <p class="ctag">Restoration / HF</p>
           <p>A dead 125 W government HF set, six hours on the bench, and one
              open switch contact. With a first look inside its LPA-9600
              kilowatt amplifier.</p>
@@ -347,8 +390,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Antennas / 3D printed</p>
           <h3>Printed whip loading coils</h3>
+          <p class="ctag">Antennas / 3D printed</p>
           <p>Three base-loading coils on one grooved form: fixed, twist-to-tune
              on ball contacts, and a tripod hub that puts a 17 ft whip on
              80 through 30 m. STL, STEP, manual and BOM.</p>
@@ -361,8 +404,8 @@
                alt="" loading="lazy" decoding="async">
         </div>
         <div class="card-copy">
-          <p class="ctag">Radio design / Own work</p>
           <h3>PERMAN-FMR AN/PRC-736</h3>
+          <p class="ctag">Radio design / Own work</p>
           <p>My own superheterodyne manpack, 1.5 to 470 MHz, drawn from
              scratch since 2015. Formerly the MB-470. The full block diagram
              is up, four sheets, true sidetone included.</p>
@@ -370,12 +413,17 @@
         </div>
       </article>
       <article class="card">
-        <div class="shot" data-label="Photo to come"></div>
+        <div class="shot has-photo">
+          <img src="projects/common-mode-choke/air-choke-card-600.webp" width="600" height="463"
+               alt="The air-wound version of the choke: thirteen turns of black coax on a PVC form."
+               loading="lazy" decoding="async">
+        </div>
         <div class="card-copy">
-          <p class="ctag">RF / Feed line</p>
           <h3>1:1 common-mode choke</h3>
+          <p class="ctag">RF / Feed line</p>
           <p>Twelve turns of RG-58 on a ferrite ring, to keep RF off the
-             feed line of an attic loop fed through an AH-4.</p>
+             feed line of an attic loop fed through an AH-4. The photo is the
+             bigger air-wound version, which is covered too.</p>
           <a href="projects/common-mode-choke/">Build sheet <span aria-hidden="true">&rarr;</span></a>
         </div>
       </article>
@@ -388,68 +436,13 @@
             <a href="https://www.dxzone.com/buddipole-deluxe/" rel="nofollow noopener" target="_blank">DXZone</a></span>
         </div>
         <div class="card-copy">
-          <p class="ctag">Antennas / Decision</p>
           <h3>Portable antenna selection</h3>
+          <p class="ctag">Antennas / Decision</p>
           <p>Four ways to put up one antenna and change bands from the radio,
              compared against a budget and an IC-706MkII.</p>
           <a href="projects/portable-antenna/">The comparison <span aria-hidden="true">&rarr;</span></a>
         </div>
       </article>
-    </div>
-  </section>
-
-  <section class="section tools" id="tools">
-    <div class="tools-intro">
-      <h2>Small tools.<br>Useful answers.</h2>
-      <p>Lightweight applications for radio work, written to be understandable,
-         downloadable, and useful with no signal at all.</p>
-    </div>
-    <div class="tool-rows">
-      <a class="tool-row" href="./logbook/">
-        <span class="tool-tag">PDF</span>
-        <span><strong>Field Record generator</strong>Builds a printable logbook for your station.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="rf-workbench/">
-        <span class="tool-tag">RF</span>
-        <span><strong>Sideband RF Workbench</strong>126 calculators for RF, propagation, antennas, transmission lines, PCB and circuits. Most have a chart of the answer with a cursor readout, and 92 also have a 3D view you can turn. Runs entirely in your browser.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/antenna-planner/">
-        <span class="tool-tag">RF</span>
-        <span><strong>Portable antenna field planner</strong>Wire lengths, feed line loss, patterns, take-off and a link budget.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/python/#callsign">
-        <span class="tool-tag">PY</span>
-        <span><strong>Callsign lookup</strong>Name, town, license class and expiry for any US call, with no internet.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/python/#bandplan">
-        <span class="tool-tag">PY</span>
-        <span><strong>Band plan and privileges</strong>Can I transmit here, in this mode, at this power, with my license?</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/python/#rfexposure">
-        <span class="tool-tag">PY</span>
-        <span><strong>RF exposure check</strong>The FCC limits at your frequency and how far people need to be from the antenna.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/python/#dcpower">
-        <span class="tool-tag">PY</span>
-        <span><strong>DC power planner</strong>Battery runtime, voltage drop in the power lead and the wire gauge to use.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="tools/python/#fieldantenna">
-        <span class="tool-tag">PY</span>
-        <span><strong>Field antenna calculator</strong>Cutting lengths for wire antennas and headings between grid squares.</span>
-        <em>Open</em>
-      </a>
-      <a class="tool-row" href="downloads/">
-        <span class="tool-tag">DOC</span>
-        <span><strong>Reference sheets</strong>Printable field references and checklists.</span>
-        <em>Open files</em>
-      </a>
     </div>
   </section>
 
@@ -528,14 +521,109 @@
     </ul>
   </section>
 
-  <section class="section notes" id="notes">
-    <div class="stamp" aria-hidden="true"><span>Field</span><strong>Log</strong></div>
+  <section class="section notes" id="about">
+    <div class="stamp" aria-hidden="true"><span>Op</span><strong>Tony</strong></div>
     <div>
-      <h2>Field notes</h2>
-      <p>Short write-ups on installations, portable operations, component
-         choices, test results, failures, and the fixes worth remembering.</p>
-      <p class="cstat standalone"><span>No entries yet</span> The first
-           write-ups go up as the current builds finish.</p>
+      <h2>Who is behind this</h2>
+      <p>I am a retired United States Marine and served for 20 years, retiring
+         at the rank of Gunnery Sergeant. I enjoy building practical tools,
+         experimenting with radio equipment, and solving problems that come up
+         in the field.</p>
+      <a class="textlink" href="about/">More about me <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </section>
+
+  <section class="section learnband" id="learn">
+    <header class="sec-head">
+      <div>
+        <h2>Learn the radio, not just the answers</h2>
+      </div>
+      <p class="sec-note">Three license courses<br>30 modules, no charge</p>
+    </header>
+    <p class="llead">Three courses take you from your first callsign to Extra.
+      Each one is told as a story at the workbench, so the rules and the math
+      arrive when you need them, and the exam follows from knowing the radio.</p>
+    <ol class="lsteps">
+      <li><strong>Learn</strong>Read a module. Ten to a course, in plain language, with drawings.</li>
+      <li><strong>Check</strong>Answer a few questions after each section. There are 366 across the three courses.</li>
+      <li><strong>Practice</strong>Take a full-length practice exam. Miss one and it links you back to the lesson.</li>
+      <li><strong>Test</strong>Sit the real exam with a volunteer examiner team, then climb to the next license.</li>
+    </ol>
+    <div class="lcards">
+      <article class="lcard" style="--ca:#B4530A;--cad:#8A3F07">
+        <svg class="lc-rank" viewBox="0 0 20 11" width="40" aria-hidden="true"><path d="M3 8.0 L10 1.0 L17 8.0" fill="none" stroke="#B4530A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3><a href="learn/hub-tech.html">Technician</a></h3>
+        <p>Start here. The license that puts you on the air, and the course that makes you ready to use it.</p>
+        <p class="lfacts">35 questions on the exam, 26 to pass</p>
+        <ol class="lmods" aria-label="Technician modules">
+            <li><a href="learn/tech-module-01.html">The Rules of the Road</a></li>
+            <li><a href="learn/tech-module-02.html">The Wave</a></li>
+            <li><a href="learn/tech-module-03.html">Electricity You Can Use</a></li>
+            <li><a href="learn/tech-module-04.html">The Parts Bin</a></li>
+            <li><a href="learn/tech-module-05.html">Inside the Radio</a></li>
+            <li><a href="learn/tech-module-06.html">Modes, Digital, and Space</a></li>
+            <li><a href="learn/tech-module-07.html">Antennas and Feed Lines</a></li>
+            <li><a href="learn/tech-module-08.html">Setting Up the Station</a></li>
+            <li><a href="learn/tech-module-09.html">On the Air</a></li>
+            <li><a href="learn/tech-module-10.html">Nobody Gets Hurt</a></li>
+        </ol>
+        <a class="lgo" href="learn/hub-tech.html">Start the course <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      <article class="lcard" style="--ca:#1E6E5C;--cad:#155043">
+        <svg class="lc-rank" viewBox="0 0 20 17.5" width="40" aria-hidden="true"><path d="M3 14.5 L10 7.5 L17 14.5" fill="none" stroke="#1E6E5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8.0 L10 1.0 L17 8.0" fill="none" stroke="#1E6E5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3><a href="learn/hub-gen.html">General</a></h3>
+        <p>HF opens end to end. Propagation, the parts bin, and the world on the other side of sunset.</p>
+        <p class="lfacts">35 questions on the exam, 26 to pass</p>
+        <ol class="lmods" aria-label="General modules">
+            <li><a href="learn/gen-module-01.html">Rules of the Bigger Map</a></li>
+            <li><a href="learn/gen-module-02.html">The Sun Is Your Repeater</a></li>
+            <li><a href="learn/gen-module-03.html">Electricity, Round Two</a></li>
+            <li><a href="learn/gen-module-04.html">The Deeper Parts Bin</a></li>
+            <li><a href="learn/gen-module-05.html">Circuits Worth Understanding</a></li>
+            <li><a href="learn/gen-module-06.html">Signals, Sidebands, and Digital</a></li>
+            <li><a href="learn/gen-module-07.html">Antennas That Work the World</a></li>
+            <li><a href="learn/gen-module-08.html">The HF Station</a></li>
+            <li><a href="learn/gen-module-09.html">HF Operating</a></li>
+            <li><a href="learn/gen-module-10.html">Safety at HF Power</a></li>
+        </ol>
+        <a class="lgo" href="learn/hub-gen.html">Open the course <span aria-hidden="true">&rarr;</span></a>
+      </article>
+      <article class="lcard" style="--ca:#4A4494;--cad:#37326E">
+        <svg class="lc-rank" viewBox="0 0 20 24" width="40" aria-hidden="true"><path d="M3 21.0 L10 14.0 L17 21.0" fill="none" stroke="#4A4494" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14.5 L10 7.5 L17 14.5" fill="none" stroke="#4A4494" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8.0 L10 1.0 L17 8.0" fill="none" stroke="#4A4494" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3><a href="learn/hub-extra.html">Extra</a></h3>
+        <p>Every privilege there is. Then the VE table and an Elmer's chair, where you hand it on.</p>
+        <p class="lfacts">50 questions on the exam, 37 to pass</p>
+        <ol class="lmods" aria-label="Extra modules">
+            <li><a href="learn/extra-module-01.html">Rules of the Whole Map</a></li>
+            <li><a href="learn/extra-module-02.html">Propagation at the Edges</a></li>
+            <li><a href="learn/extra-module-03.html">The Mathematics of Resonance</a></li>
+            <li><a href="learn/extra-module-04.html">Semiconductors and the Deep Parts Bin</a></li>
+            <li><a href="learn/extra-module-05.html">Circuits, End to End</a></li>
+            <li><a href="learn/extra-module-06.html">Signals in Full</a></li>
+            <li><a href="learn/extra-module-07.html">Antennas as Engineering</a></li>
+            <li><a href="learn/extra-module-08.html">Measurement and the Honest Receiver</a></li>
+            <li><a href="learn/extra-module-09.html">Operating at the Frontier</a></li>
+            <li><a href="learn/extra-module-10.html">Safety, One Last Time</a></li>
+        </ol>
+        <a class="lgo" href="learn/hub-extra.html">Open the course <span aria-hidden="true">&rarr;</span></a>
+      </article>
+    </div>
+    <h3 class="lshelf-title">On the reference shelf</h3>
+    <div class="lshelf">
+      <a class="lbook" href="learn/neets/">
+        <img src="learn/neets/files/covers/14173A.jpg" alt="" loading="lazy" decoding="async">
+        <span><strong>NEETS</strong>The Navy Electricity and Electronics
+          Training Series, all 24 modules, from direct current through fiber
+          optics. Written to teach a beginner.
+          <em>Open the series <span aria-hidden="true">&rarr;</span></em></span>
+      </a>
+      <a class="lbook" href="learn/reference/">
+        <img src="learn/reference/files/covers/MCRP-3-40.3C.jpg" alt="" loading="lazy" decoding="async">
+        <span><strong>Reference library</strong>The Marine Corps Antenna
+          Handbook, MIL-HDBK-419A on grounding and bonding, the Sunair RT-9000
+          manuals, and the MARS operator course.
+          <em>Open the library <span aria-hidden="true">&rarr;</span></em></span>
+      </a>
     </div>
   </section>
 </main>
@@ -555,6 +643,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=3"></script>
+<script src="site.js?v=5"></script>
 </body>
 </html>

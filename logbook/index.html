@@ -78,6 +78,33 @@
     text-transform: uppercase; color: var(--sand);
   }
   .backhome:hover span { color: #f4efe3; }
+  .k4-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+  .k4-top .backhome { margin-bottom: 0; }
+  .k4-wide { display: flex; gap: 22px; }
+  .k4-wide a { font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--sand); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+  .k4-wide a:hover { color: #f4efe3; border-color: var(--amber); }
+  header.masthead { position: relative; }
+  @media (max-width: 860px) { .k4-wide { display: none; } header.masthead { padding-top: 14px; } }
+  .k4-menu nav { top: 72px !important; }
+
+/* the site menu on narrow screens: opens and closes with no script */
+.k4-menu{display:none}
+@media (max-width:860px){
+  .k4-menu{display:block;justify-self:end}
+  .k4-menu summary{display:grid;align-content:center;gap:5px;width:44px;height:44px;padding:0 10px;
+    list-style:none;cursor:pointer;border:1px solid rgba(217,208,182,.45)}
+  .k4-menu summary::-webkit-details-marker{display:none}
+  .k4-menu summary span{display:block;height:2px;background:#f4efe3}
+  .k4-menu[open] summary span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .k4-menu[open] summary span:nth-child(2){opacity:0}
+  .k4-menu[open] summary span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .k4-menu nav{position:absolute;left:0;right:0;top:100%;z-index:60;background:#1d1b17}
+  .k4-menu nav a{display:block;padding:16px 18px;color:#d9d0b6;text-decoration:none;
+    font:600 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+    border-bottom:1px solid rgba(217,208,182,.16)}
+}
+@media print{.k4-menu{display:none}}
   h1 {
     margin: 0;
     font: 700 40px/0.95 var(--display);
@@ -201,18 +228,34 @@
 
 <header class="masthead">
   <div class="wrap">
+    <div class="k4-top">
     <a class="backhome" href="../">
       <img src="../brand/logo-light.png" width="640" height="166" alt="K4DIA">
       <span>Back to the site</span>
     </a>
+    <nav class="k4-wide" aria-label="K4DIA site"><a href="../learn/">Learn</a><a href="../#projects">Projects</a><a href="../#tools">Tools</a><a href="../downloads/">Downloads</a><a href="../#articles">Articles</a><a href="../about/">About</a></nav>
+    <details class="k4-menu"><summary aria-label="Site menu"><span></span><span></span><span></span></summary>
+    <nav aria-label="K4DIA site, small screens"><a href="../learn/">Learn</a><a href="../#projects">Projects</a><a href="../#tools">Tools</a><a href="../downloads/">Downloads</a><a href="../#articles">Articles</a><a href="../about/">About</a></nav></details>
+    </div>
     <h1>Field Record</h1>
     <p>A printable logbook for portable operating, built around the outing
        rather than the contact. Describe your station, choose what goes in,
        and take the PDF away.</p>
   </div>
 </header>
+<script>
+/* Escape, or a tap outside, closes the site menu. */
+(function () {
+  var m = document.querySelector(".k4-menu");
+  if (!m) return;
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); }
+  });
+  document.addEventListener("click", function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+})();
+</script>
 
-<div class="wrap">
+<main class="wrap">
 
 <noscript>
   This page builds the book in your browser, so it needs JavaScript. Without
@@ -315,7 +358,7 @@
       <strong id="sheetcount">&mdash;</strong> sheets printed both sides</span>
   </div>
   <div class="bar" id="bar"><i></i></div>
-  <div id="status">Starting the generator.</div>
+  <div id="status">Fill in your station to begin.</div>
   <div class="result" id="result">
     <dl id="result-facts"></dl>
     <a class="dl" id="download" href="#" download>Download the PDF</a>
@@ -330,7 +373,7 @@
      the book, is responsible for lawful operation.</p>
 </footer>
 
-</div>
+</main>
 
 <script>
   /* Registered here rather than in app.js so a failure to register can never

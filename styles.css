@@ -1493,7 +1493,6 @@ table.compare tr td:first-child { font-family: var(--sans); font-size: .94rem; c
   .index-row i { font-size: .58rem; letter-spacing: .14em; }
   .index-row span { font-size: .68rem; letter-spacing: .12em; }
   .index-row b { display: none; }
-  .index-row:last-of-type { grid-column: 1 / -1; }   /* the odd one out spans, on purpose */
   .waveform { grid-column: 1 / -1; height: 16px; margin-top: .35rem; }
 
   /* the dial keeps its job, at a size a thumb-held radio would carry */
@@ -1904,15 +1903,15 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
 .terms p a { color: var(--rust-ink); }
 
 /* ------------------------------------------------------------ home spotlight */
-/* One featured project under the hero. Olive, so it does not read as a
-   second Field Record band. */
+/* One featured project under the hero. Ink, because the olive tools band
+   comes straight after it. */
 .spotlight {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
   gap: clamp(1.5rem, 4vw, 3.5rem);
   align-items: center;
   padding: clamp(2.4rem, 5vw, 4rem) clamp(1.1rem, 3.4vw, 3rem);
-  background: var(--olive);
+  background: var(--ink);
   color: var(--sand);
 }
 .spotlight h2 { color: #f2ebd9; }
@@ -1984,13 +1983,6 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
   transform: translateX(calc(-1 * var(--dock, 9.8rem)));
   border-left-color: transparent;
 }
-/* The banner carries the callsign, so the hero under it does not say it again.
-   The heading stays in the page for search engines and screen readers. */
-.topband ~ main .hero .wordmark {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
-.topband ~ main .hero .tagline { display: none; }
 @media print { .topband { display: none; } }
 
 
@@ -2094,8 +2086,7 @@ table.bom.prc-two td:first-child { width: 32%; font-weight: 600; color: var(--in
    were tinted glass over their band get the same colour as a solid face */
 .tool-row, .tests article, .steps li, .ranked li { background-color: #323928; }
 a.tool-row:hover { background-color: #2a2f21; }
-.spotlight { --face: var(--olive); }
-.logbook, .discuss { --face: var(--ink); }
+.spotlight, .logbook, .discuss { --face: var(--ink); }
 .btn-quiet:not(:hover):not(.btn-onink) { background-color: #f6f1e5; }
 .btn-onink:not(:hover) { background-color: var(--face, transparent); }
 /* the tiled face: a canvas inside the button, under its lettering.
@@ -2105,5 +2096,126 @@ a.tool-row:hover { background-color: #2a2f21; }
 .btn-solid, .dlbtn { --tile: 150,63,22; --tile-rest: 184,80,31; }
 .btn-quiet { --tile: 29,27,23; --tile-rest: 246,241,229; }
 .btn-onink { --tile: 217,208,182; --tile-rest: 29,27,23; }
-.spotlight .btn-onink { --tile-rest: 63,71,50; }
 @media print { .fx-tiles { display: none; } }
+
+/* ------------------------------------------------------------ narrow screens */
+/* A tablet gives the site index the full width; a phone reads the small notes
+   under a heading from the left, like the heading. */
+@media (max-width: 1024px) {
+  .panel { max-width: none; }
+}
+@media (max-width: 720px) {
+  .sec-note { text-align: left; }
+  .sec-head { gap: .8rem; }
+}
+.lost h1 { margin: 0 0 1rem; font: 700 clamp(2.4rem, 6vw, 4rem)/.95 var(--display); text-transform: uppercase; }
+.lost { min-height: 46vh; }
+
+/* ------------------------------------------------------------ home, December 2026 */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+.hero-title {
+  margin: 0 0 1.2rem; max-width: 15em; text-wrap: balance;
+  font: 700 clamp(2.3rem, 4.5vw, 3.9rem)/1 var(--display);
+  letter-spacing: .005em;
+}
+.creed { font-size: .75rem; letter-spacing: .2em; line-height: 1.5; }
+
+/* small print: what is left of it can be read */
+.brand-lines { font-size: .75rem; letter-spacing: .1em; }
+.sec-note { font-size: .78rem; letter-spacing: .12em; }
+.masthead { grid-template-columns: auto 1fr; }
+.mainnav { justify-content: flex-end; }
+.dial-label, .dial-ends { font-size: .75rem; letter-spacing: .12em; }
+.plate { font-size: .75rem; letter-spacing: .1em; margin-top: 1rem; text-align: center; }
+.crumb, .ctag, .shot-credit, .foot-call span, .foot-meta { font-size: .75rem; letter-spacing: .1em; }
+
+/* learn: the last and fullest section */
+.lcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem;
+  filter: drop-shadow(0 0 .6px rgba(var(--glow),.95)) drop-shadow(0 0 3px rgba(var(--glow),.5)); }
+.lcard {
+  --cut: 18px;
+  display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.6rem;
+  color: var(--ink); text-decoration: none;
+  background:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--paper-line) calc(50% - 1px), var(--paper-line) calc(50% + 1px), transparent calc(50% + 1px)) left top / 18px 18px no-repeat border-box,
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--paper-line) calc(50% - 1px), var(--paper-line) calc(50% + 1px), transparent calc(50% + 1px)) right bottom / 18px 18px no-repeat border-box,
+    #f5f0e4;
+  border: 1px solid var(--paper-line);
+  clip-path: polygon(19px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% - 19px), calc(100% - 19px) calc(100% + 1px), -1px calc(100% + 1px), -1px 19px);
+}
+.lc-rank { height: 48px; width: 40px; margin-bottom: 1.1rem; }
+.lcard h3 { font: 700 1.9rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; margin-bottom: .6rem; }
+.lcard h3 a { text-decoration: none; }
+.lcard p { margin: 0 0 .9rem; font-size: 1rem; color: var(--ink-mid); }
+.lcard .lfacts { font-weight: 600; font-size: .95rem; color: var(--cad); }
+.lmods { margin: 0 0 1.4rem; padding: .9rem 0 0 1.7rem; border-top: 1px solid var(--paper-line); font-size: .97rem; color: var(--ink-faint); }
+.lmods li { padding: .16rem 0; }
+.lmods a { color: var(--ink-soft); text-decoration: none; }
+.lmods a:hover, .lcard h3 a:hover { color: var(--cad); text-decoration: underline; text-underline-offset: 3px; }
+.lgo { margin-top: auto; padding: .4rem 0; align-self: flex-start; font: 600 .77rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cad); text-decoration: none; }
+.lgo:hover { text-decoration: underline; }
+.llead { max-width: 46rem; margin: 0 0 1.8rem; font-size: clamp(1.02rem, 1.7vw, 1.16rem); color: var(--ink-mid); }
+.lsteps { list-style: none; counter-reset: ls; margin: 0 0 2.2rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+.lsteps li { counter-increment: ls; padding-top: .9rem; border-top: 2px solid var(--ink); font-size: .97rem; color: var(--ink-mid); }
+.lsteps strong { display: block; margin-bottom: .3rem; font: 700 1.3rem/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.lsteps strong::before { content: counter(ls) ". "; color: var(--rust-ink); }
+.lshelf-title { margin: 2.6rem 0 1.1rem; font: 700 1.6rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+.lshelf { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.lbook { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.3rem; align-items: start; color: var(--ink-mid); text-decoration: none; }
+.lbook img { display: block; width: 100%; height: auto; border: 1px solid var(--paper-line); box-shadow: 0 2px 4px -2px rgba(29,27,23,.18), 0 14px 28px -14px rgba(29,27,23,.30); }
+.lbook strong { display: block; margin-bottom: .4rem; font: 600 1.28rem/1.2 var(--sans); color: var(--ink); }
+.lbook em { display: block; margin-top: .9rem; font: 600 .77rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--rust-ink); }
+.lbook:hover em { text-decoration: underline; }
+
+/* project cards: the title leads, its category sits under it */
+.card-copy h3 { font-size: 1.28rem; line-height: 1.22; margin-bottom: .45rem; }
+.card-copy .ctag { margin-bottom: .75rem; font-size: .75rem; line-height: 1.35; color: var(--ink-faint); }
+
+/* the workbench, first and biggest of the tools */
+.tool-lead { grid-template-columns: 1fr auto; padding: 0 0 1.2rem; row-gap: 1.1rem; }
+.tool-lead img { grid-column: 1 / -1; display: block; width: 100%; height: auto; }
+.tool-lead > span { padding-left: 1.3rem; }
+.tool-lead > em { padding-right: 1.3rem; }
+.tool-row.tool-lead span strong { font-size: 1.28rem; margin-bottom: .2rem; }
+.tool-pyall { display: none; }
+@media (min-width: 1025px) { .hero .hero-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 40rem; }
+  .hero .hero-actions .btn { padding-inline: .4rem; letter-spacing: .1em; white-space: nowrap; }
+  .tools-intro { position: sticky; top: 6rem; align-self: start; } }
+
+@media (max-width: 1024px) {
+  .lcards { grid-template-columns: 1fr; gap: 1rem; }
+  .lcard { display: grid; grid-template-columns: 40px 1fr; column-gap: 1.2rem; }
+  .lcard > * { grid-column: 2; }
+  .lcard .lc-rank { grid-column: 1; grid-row: 1 / span 3; margin: .1rem 0 0; }
+  .lgo { justify-self: start; }
+  .lmods { columns: 2; column-gap: 2rem; }
+  .lsteps, .lshelf { grid-template-columns: 1fr 1fr; }
+  .masthead { grid-template-columns: 1fr auto; }
+}
+@media (max-width: 720px) {
+  .hero .hero-actions { grid-template-columns: 1fr; }
+  /* the module list is one tap away on the course page */
+  .lmods { display: none; }
+  .lsteps { grid-template-columns: 1fr; gap: 1rem; }
+  .lshelf { grid-template-columns: 1fr; }
+  .lbook { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .tool-py { display: none; }
+  .tool-pyall { display: grid; }
+  .tool-lead { grid-template-columns: 1fr; }
+  .tool-lead > em { grid-column: 1; padding-left: 1.3rem; }
+  .index-row i, .panel .dial-label, .panel .dial-ends { font-size: .75rem; }
+  .index-row span { font-size: .78rem; }
+  .plate { margin-top: .6rem; }
+  /* a small picture beside the title, with the words under both */
+  .card:not(:has(.credited)) {
+    grid-template-columns: 6.6rem minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+    column-gap: 1rem; row-gap: 0; padding: .85rem;
+  }
+  .card:not(:has(.credited)) .shot { grid-row: 1 / span 2; min-height: 0; height: 6.6rem; align-self: start; padding: .25rem; }
+  .card:not(:has(.credited)) .card-copy { display: contents; }
+  .card:not(:has(.credited)) .card-copy > h3 { align-self: end; font-size: 1.2rem; }
+  .card:not(:has(.credited)) .card-copy > .ctag { align-self: start; margin: 0; }
+  .card:not(:has(.credited)) .card-copy > p:not(.ctag) { grid-column: 1 / -1; margin: .9rem 0 .8rem; }
+  .card:not(:has(.credited)) .card-copy > a { grid-column: 1 / -1; padding: .35rem 0 .5rem; }
+}

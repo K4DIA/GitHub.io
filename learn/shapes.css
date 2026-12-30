@@ -1,0 +1,58 @@
+/* The site's cut-corner shape for the Learn pages: top-left and bottom-right
+   corners taken off at 45 degrees, one thin outline all the way round. Loaded
+   after each page's own styles. Boxes with a coloured left edge keep it.
+   The backgrounds are marked important because each page sets a plain fill on
+   hover and on right and wrong answers, which would wipe the corner lines. */
+:root { --glow: 216,162,74; }
+.course, .refcard, .how, .progress, ol.modules a, .anchor, .check, .skills, #exam .q,
+details.pool > summary, details.review > summary, details.fig-quiz summary, .pq, #restudy,
+.opt, .btn, #complete, #submit, .navlink.next, .menu-toggle, .num {
+  --cut: 14px; --cut-line: var(--paper-line); --cl: 1px;
+  clip-path: polygon(calc(var(--cut) + 1px) -1px, calc(100% + 1px) -1px,
+                     calc(100% + 1px) calc(100% - var(--cut) - 1px),
+                     calc(100% - var(--cut) - 1px) calc(100% + 1px),
+                     -1px calc(100% + 1px), -1px calc(var(--cut) + 1px));
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--cut-line) calc(50% - 1px), var(--cut-line) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--cut-line) calc(50% - 1px), var(--cut-line) calc(50% + 1px), transparent calc(50% + 1px)) !important;
+  background-size: var(--cut) var(--cut) !important;
+  background-position: left top, right bottom !important;
+  background-repeat: no-repeat !important;
+  background-origin: border-box !important;
+}
+.course, .refcard { --cut: 18px; background-color: #f5f0e4; }
+.course { --cut-line: var(--paper-line); }
+.course:hover, .refcard:hover { --cut-line: var(--ca); background-color: #fbf7ec; }
+.check, .how, .progress { background-color: #f5f0e4; }
+.opt { --cut: 8px; }
+.opt:hover { --cut-line: var(--accent); }
+#exam .q.right { --cut-line: var(--ok); }
+#exam .q.wrong { --cut-line: var(--no); }
+.q.done .opt.right, .q.graded .opt.correct { --cut-line: var(--ok); }
+.q.done .opt.picked-wrong, .q.graded .opt.chosen-wrong { --cut-line: var(--no); }
+.q.done .opt:not(.right):not(.picked-wrong) { --cut-line: var(--paper-line); }
+.skills { --cut-line: var(--accent); }
+.btn, #complete, #submit, .navlink.next { --cut: 9px; --cut-line: transparent; }
+.btn-quiet, .navlink.next { --cut-line: var(--ink); }
+.menu-toggle { --cut: 7px; }
+.num { --cut: 6px; --cut-line: var(--accent); }
+li.done .num { --cut-line: var(--ok); }
+ol.modules a { --cut: 12px; background-color: #f5f0e4; }
+ol.modules a:hover { --cut-line: var(--accent); }
+/* the thin glow comes from whatever holds a set of boxes */
+.courses, .refcards, ol.modules {
+  filter: drop-shadow(0 0 .6px rgba(var(--glow),.95)) drop-shadow(0 0 3px rgba(var(--glow),.5));
+}
+/* a focus ring outside the shape would be cut off, so it sits inside */
+.course:focus-visible, .refcard:focus-visible, ol.modules a:focus-visible, .opt:focus-visible,
+.btn:focus-visible, #complete:focus-visible, #submit:focus-visible, .navlink.next:focus-visible,
+.menu-toggle:focus-visible, details > summary:focus-visible { outline-offset: -5px; }
+
+/* menu bar and small print, matching the rest of the site */
+.masthead { grid-template-columns: auto 1fr; }
+.mainnav { justify-content: flex-end; }
+.brand-lines { font-size: .75rem; letter-spacing: .1em; }
+.crumb, .cmeta, .refcard .cmeta, .msub, .next-up, figcaption, .foot-call span, .foot-meta,
+.anchor-lead, .plbl, .ptip span, .secnum { font-size: .75rem; letter-spacing: .1em; }
+@media (max-width: 1024px) { .brand-lines { display: none; } }
+@media (max-width: 860px) { .masthead { grid-template-columns: 1fr auto; } }

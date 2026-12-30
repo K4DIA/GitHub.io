@@ -95,7 +95,7 @@ a { color: inherit; }
 .foot-call { display: flex; align-items: center; gap: .9rem; }
 .foot-logo { display: block; height: 1.6rem; width: auto; }
 .foot-call span { font: 400 .58rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
-.site-foot p { margin: 0; }
+.site-foot p { margin: 0; font-size: .78rem; line-height: 1.5; color: var(--sand-dim); }
 .site-foot > a { font: 600 .68rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
   text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
 .foot-meta { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: .5rem 1.8rem;
@@ -149,7 +149,7 @@ ol.modules a:hover { border-color: var(--accent); }
   border: 1px solid var(--accent); color: var(--accent-dark);
   font: 600 .78rem/1 var(--mono); letter-spacing: .04em; }
 li.done .num { background: var(--ok); border-color: var(--ok); color: #f0e9d6; }
-li.done .num::before { content: "¹3"; }
+li.done .num::before { content: "\2713"; }
 li.done .num span { display: none; }
 .mtitle { font-weight: 600; }
 .msub { font: 400 .6rem/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase;
@@ -159,6 +159,7 @@ li.done .num span { display: none; }
 .foot { margin-top: 2.1rem; font-size: .95rem; color: var(--ink-mid); }
 .foot a { color: var(--accent-dark); font-weight: 600; }
 </style>
+<link rel="stylesheet" href="shapes.css?v=1">
 </head>
 <body>
 <header class="masthead" id="top">
@@ -166,13 +167,12 @@ li.done .num span { display: none; }
     <img class="brand-logo" src="logo.png" width="640" height="166" alt="K4DIA" decoding="async">
     <span class="brand-lines"><span>Field &middot; Build &middot; Learn</span><span>Radio brings people together</span></span>
   </a>
-  <nav class="mainnav" aria-label="Primary"><a href="index.html" class="is-here">Learn</a><a href="../#projects">Projects</a><a href="../#tools">Tools</a><a href="../downloads/">Downloads</a><a href="../#articles">Articles</a><a href="../#notes">Notes</a></nav>
-  <div class="masthead-tag"><strong>Amateur Radio</strong><span>Licensed is not the same as ready</span></div>
+  <nav class="mainnav" aria-label="Primary"><a href="index.html" class="is-here">Learn</a><a href="../#projects">Projects</a><a href="../#tools">Tools</a><a href="../downloads/">Downloads</a><a href="../#articles">Articles</a><a href="../about/">About</a></nav>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainnav-mobile" aria-label="Open menu">
     <span></span><span></span><span></span>
   </button>
 </header>
-<nav class="mainnav-mobile" id="mainnav-mobile" aria-label="Primary, small screens"><a href="index.html"><i>01</i> Learn</a><a href="../#projects"><i>02</i> Projects</a><a href="../#tools"><i>03</i> Tools</a><a href="../downloads/"><i>04</i> Downloads</a><a href="../#articles"><i>05</i> Articles</a><a href="../#notes"><i>06</i> Notes</a><a href="../about/"><i>07</i> About</a></nav>
+<nav class="mainnav-mobile" id="mainnav-mobile" aria-label="Primary, small screens"><a href="index.html"><i>01</i> Learn</a><a href="../#projects"><i>02</i> Projects</a><a href="../#tools"><i>03</i> Tools</a><a href="../downloads/"><i>04</i> Downloads</a><a href="../#articles"><i>05</i> Articles</a><a href="../about/"><i>06</i> About</a></nav>
 <main>
 <p class="crumb"><a href="index.html">Learn</a><span class="sep">/</span><span>Technician course</span></p>
 <div class="coursehead"><svg class="rank" width="30" height="16" viewBox="0 0 20 11.0" aria-label="Level 1 mark" role="img"><path d="M3 8.0 L10 1.0 L17 8.0" fill="none" stroke="#B4530A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>The Technician Course</h1></div>
@@ -239,22 +239,17 @@ li.done .num span { display: none; }
   s.src = "//gc.zgo.at/count.js";
   s.setAttribute("data-goatcounter", "https://" + GC + ".goatcounter.com/count");
   document.head.appendChild(s);
-  if (!box) return;
-  var slot = box.querySelector("b");
-  s.addEventListener("load", function () {
-    if (!window.goatcounter || !window.goatcounter.visit_count) return;
-    window.goatcounter.visit_count({
-      append: "#k4-visits b", path: "TOTAL", type: "html", no_branding: true
-    });
-    var tries = 0, t = setInterval(function () {
-      if (slot && slot.textContent.replace(/\s/g, "") !== "") {
-        box.hidden = false;
-        clearInterval(t);
-      } else if (++tries > 25) {
-        clearInterval(t);
-      }
-    }, 200);
-  });
+  // GoatCounter also gives the total as a plain number. The row stays hidden
+  // until that number lands, so a blocked counter leaves no bare label.
+  if (!box || !window.fetch) return;
+  fetch("https://" + GC + ".goatcounter.com/counter/TOTAL.json")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.count) return;
+      box.querySelector("b").textContent = d.count;
+      box.hidden = false;
+    })
+    .catch(function () {});
 })();
 </script>
 <script>
