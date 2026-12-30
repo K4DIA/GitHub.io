@@ -20,13 +20,13 @@ Typefaces: Barlow Semi Condensed and IBM Plex, SIL Open Font License 1.1.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sideband RF Workbench | K4DIA</title>
-<meta name="description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 92 of them have a 3D view you can turn.">
+<meta name="description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 94 of them have a 3D view you can turn.">
 <link rel="canonical" href="https://k4dia.com/rf-workbench/">
 <meta name="theme-color" content="#1d1b17">
 <meta property="og:site_name" content="K4DIA">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sideband RF Workbench">
-<meta property="og:description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 92 of them have a 3D view you can turn.">
+<meta property="og:description" content="126 radio and electronics calculators on one page: link budgets, path loss, Fresnel zones, antennas, matching networks, filters, transmission lines and circuits. 94 of them have a 3D view you can turn.">
 <meta property="og:url" content="https://k4dia.com/rf-workbench/">
 <meta property="og:image" content="https://k4dia.com/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -225,12 +225,13 @@ table.tb tr.hi td{color:var(--accent);font-weight:600}
 .v3.flat{border-radius:8px 8px 0 0;margin-bottom:0}
 .v3.flat .v3-bar{border-bottom:0}
 .v3.flat+.viz{border-radius:0 0 8px 8px;border-top:0}
+.v3.ant .v3-box,.card.wide .v3.ant .v3-box{height:470px}
 .v3.max{position:fixed;inset:0;z-index:200;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .v3.max .v3-box{height:auto!important}
 .v3.max canvas{touch-action:none}
 .v3-lock{overflow:hidden}
 @media (pointer:coarse){.v3 button,.v3 select{height:44px;padding-inline:10px}.v3 select{font-size:16px}}
-@media (max-width:559px){.card .v3-box,.card.wide .v3-box,.card.full .v3-box{height:300px}.v3-seg [data-w=front]{display:none}.v3-bar{gap:5px}.v3-span{order:9;flex:1 1 100%}}
+@media (max-width:559px){.card .v3-box,.card.wide .v3-box,.card.full .v3-box{height:300px}.card .v3.ant .v3-box{height:430px}.v3-seg [data-w=front]{display:none}.v3-bar{gap:5px}.v3-span{order:9;flex:1 1 100%}}
 
 /* ---------- svg vocabulary ---------- */
 svg text{font-family:var(--f-mono)}
@@ -493,7 +494,7 @@ body.printing-one .print-me{clip-path:none;border-radius:0}
   <nav class="k4-nav" aria-label="K4DIA site">
     <a href="/learn/">Learn</a><a href="/#projects">Projects</a><a href="/#tools" class="is-here">Tools</a><a href="/downloads/">Downloads</a><a href="/#articles">Articles</a><a href="/#notes">Notes</a>
   </nav>
-  <div class="k4-tag"><strong>Sideband RF Workbench</strong><span>126 calculators, 92 in 3D</span></div>
+  <div class="k4-tag"><strong>Sideband RF Workbench</strong><span>126 calculators, 94 in 3D</span></div>
 </header>
 
 <header class="top">
@@ -2785,6 +2786,7 @@ void main(){
   vec3 l=normalize(vec3(-.45,.9,.55));float d=max(dot(n,l),0.),h=.5+.5*n.y;
   float s=pow(max(dot(n,normalize(l+v)),0.),48.),r=pow(1.-max(dot(n,v),0.),3.);
   vec3 c=K.rgb*(.36+.26*h+.56*d)+vec3(.75,.9,1.)*s*.09+K.rgb*r*.3;
+  if(A.w<1.5&&A.x>0.){float q=reflect(-v,n).y;c=mix(c,K.rgb*(.3+1.15*smoothstep(-.35,.95,q)),A.x*.5)+vec3(1.,.97,.92)*pow(max(dot(n,normalize(l+v)),0.),80.)*A.x*.75;}
   if(A.w>1.5){c=mix(c,vec3(.86,.96,1.),ln(A.z,.6)*.42);c=mix(c,vec3(.02,.06,.1),max(ln(A.x,.45),ln(A.y,.45))*.22);}
   o=vec4(tn(c)*K.a,K.a);}`;
   function init(){
@@ -2825,7 +2827,7 @@ void main(){
   /* ---- camera ---- */
   function camera(o,w,h,B,pad){
     const cy=cos(o.pitch),e=[sin(o.yaw)*cy,sin(o.pitch),cos(o.yaw)*cy],f=e.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),k=1/tan(0.24),ar=w/h;
-    const T=[(B[0]+B[3])/2,(B[1]+B[4])/2,(B[2]+B[5])/2],cs=[];for(let i=0;i<8;i++)cs.push([B[i&1?3:0],B[i&2?4:1],B[i&4?5:2]]);
+    const T=[(B[0]+B[3])/2,(B[1]+B[4])/2,(B[2]+B[5])/2],cs=[];if(B.pts)cs.push(...B.pts);else for(let i=0;i<8;i++)cs.push([B[i&1?3:0],B[i&2?4:1],B[i&4?5:2]]);
     const ax=(1-2*pad[0]/w),ay=(1-2*pad[1]/h);let lo=.5,hi=80,sx=0,sy=0;const span=m=>{let a=1e9,b=-1e9,q=1e9,s=-1e9;for(const c of cs){const d=sub(c,T),z=m+dot(d,f);if(z<.1)return null;const x=dot(d,r)*k/z/ar,y=dot(d,u)*k/z;a=min(a,x);b=max(b,x);q=min(q,y);s=max(s,y);}return [a,b,q,s];};
     for(let i=0;i<26;i++){const m=(lo+hi)/2,g=span(m);if(g&&g[1]-g[0]<2*ax&&g[3]-g[2]<2*ay)hi=m;else lo=m;}
     {const g=span(hi);sx=-(g[0]+g[1])/2;sy=-(g[2]+g[3])/2+(pad[2]||0)/h;}
@@ -2987,6 +2989,261 @@ function bowl3(re,im,lab,inv){const L=[],Y=g=>g*g*.95,R=1,hit=[];
       for(let k=1;k<=4;k++)for(let i=0;i<72;i++){const a=i/72*TAU,b=(i+1)/72*TAU,q=k/4;G.line([q*cos(a),0,q*sin(a)],[q*cos(b),0,q*sin(b)],G3.C.wall,.9);}
       L.push({p:[re,Y(g)+.14,-im],t:lab,k:'m'},{p:[-1.12,.95,0],t:'short'},{p:[1.12,.95,0],t:'open'},{p:[0,1.05,-1.02],t:'+jX'},{p:[0,1.05,1.02],t:'−jX'},{p:[0,-.05,1.2],t:`${fix(g*g*100,1)} % reflected`,k:'t'});}};}
 
+/* ================= physical antennas, built from the calculator's own numbers =================
+   Everything is laid out in meters and scaled once by k. Colors: copper or orange carries the feed. */
+const AL=[.74,.78,.82],CUP=[.86,.5,.26],BLK=[.2,.22,.25],INSU=[.88,.88,.84],POLE=[.44,.48,.53],ROPE=[.6,.55,.42],STEEL=[.55,.6,.65],BRASS=[.84,.68,.36],GRASS=[.15,.235,.155],BENCH=[.17,.2,.235],PCBG=[.1,.34,.22],CUF=[.66,.37,.19],CERA=[.9,.86,.76],LITE=[.52,.74,.93];
+const LDIR=(()=>{const a=[-.45,.9,.55],m=hypot(...a);return a.map(x=>x/m);})();
+const mix3=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+/* tape measure style: inches, then feet and inches */
+const lTape=x=>{if(x<2.5)return lIn(min(x,.9),4)===lIn(x,4)?lIn(x,4):fmtNum(x/.0254,4)+' in';let i=round(x/.0254*10)/10,f=floor(i/12+1e-9);return `${fmtNum(f,5)} ft ${fmtNum(i-f*12,3)} in`;};
+const COIN=.32,WHO=s=>s>2.5?'Person is 1.75 m tall.':s>COIN?'Drink can is 122 mm tall.':'Coin is a US quarter.';
+class Kit{
+  constructor(G,k,s,gy){this.G=G;this.k=k;this.s=s;this.gy=gy;this.rm=.0055;}
+  fit(P){const n=ceil(P.length/60);P.forEach((p,i)=>{if(i%n===0||i===P.length-1)this.s.pts.push(p);});}
+  w(p){return p.map(x=>x*this.k);}
+  put(b,p,n,c,al,gl){this.G.v(b,p,n,c,al,[gl,0,0,1]);}
+  shade(P,R){if(this.gy==null)return;const y=this.gy*this.k+.002,f=p=>[p[0]-LDIR[0]*(p[1]-y)/LDIR[1],y,p[2]-LDIR[2]*(p[1]-y)/LDIR[1]];
+    for(let i=1;i<P.length;i++){const a=f(P[i-1]),b=f(P[i]),d=[b[0]-a[0],0,b[2]-a[2]],m=hypot(d[0],d[2]);if(P[i][1]<y-.001||m<1e-6)continue;const n=[-d[2]/m*R,0,d[0]/m*R],q=(p,s)=>[p[0]+n[0]*s,y,p[2]+n[2]*s];this.G.quad(q(a,1),q(b,1),q(b,-1),q(a,-1),[0,0,0],.3,[0,0,0,0]);}}
+  /* round bar or wire through points; the frame is carried along so a helix does not twist */
+  path(pts,r,c,gl=.6,o={}){const P=pts.map(p=>this.w(p));this.fit(P);const R=max(r*this.k,o.rm??this.rm),S=o.s||12,b=this.G.t,n=P.length;if(R>.025)for(const p of [P[0],P[n-1]])for(const a of [-R,R]){this.fit([[p[0]+a,p[1],p[2]],[p[0],p[1],p[2]+a]]);if(abs(P[n-1][1]-P[0][1])<R)this.fit([[p[0],p[1]+a,p[2]]]);}let u=null,pr=null;const cap=(p,t,ring,s)=>{for(let k=0;k<S;k++)for(const q of [p,ring[k][0],ring[k+1][0]])this.put(b,q,t.map(x=>x*s),c,1,gl);};
+    for(let i=0;i<n;i++){const t=G3.norm(G3.sub(P[min(n-1,i+1)],P[max(0,i-1)]));if(!u)u=abs(t[1])>.9?[1,0,0]:[0,1,0];const d=G3.dot(u,t);u=G3.norm(u.map((x,j)=>x-t[j]*d));const w=[t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0]],ring=[];
+      for(let k=0;k<=S;k++){const a=k/S*TAU,m=[0,1,2].map(j=>u[j]*cos(a)+w[j]*sin(a));ring.push([P[i].map((x,j)=>x+m[j]*R),m]);}
+      if(pr)for(let k=0;k<S;k++)for(const m of [pr[k],pr[k+1],ring[k],ring[k],pr[k+1],ring[k+1]])this.put(b,m[0],m[1],c,1,gl);
+      if(i===0)cap(P[i],t,ring,-1);if(i===n-1)cap(P[i],t,ring,1);pr=ring;}
+    if(!o.ns)this.shade(P,R);}
+  rod(a,b,r,c,gl,o){this.path([a,b],r,c,gl,o);}
+  ball(p,r,c){this.G.ball(this.w(p),max(r*this.k,this.rm),c);}
+  box(p,s,c,gl=0,m=0){const h=s.map(x=>max(x*this.k,m)/2),q=this.w(p);this.fit([-1,1].flatMap(i=>[-1,1].flatMap(j=>[-1,1].map(l=>[q[0]+i*h[0],q[1]+j*h[1],q[2]+l*h[2]]))));const x=[gl,0,0,1],v=(i,j,k)=>[q[0]+i*h[0],q[1]+j*h[1],q[2]+k*h[2]],Q=(...a)=>this.G.quad(...a,c,1,x);
+    Q(v(-1,1,-1),v(-1,1,1),v(1,1,1),v(1,1,-1));Q(v(-1,-1,-1),v(1,-1,-1),v(1,-1,1),v(-1,-1,1));Q(v(-1,-1,1),v(1,-1,1),v(1,1,1),v(-1,1,1));Q(v(-1,-1,-1),v(-1,1,-1),v(1,1,-1),v(1,-1,-1));Q(v(-1,-1,-1),v(-1,-1,1),v(-1,1,1),v(-1,1,-1));Q(v(1,-1,-1),v(1,1,-1),v(1,1,1),v(1,-1,1));
+    if(this.gy!=null&&q[1]>this.gy*this.k-.001){const y=this.gy*this.k+.002,z=q[1]-h[1]-y,f=(i,k,t)=>[q[0]+i*h[0]-LDIR[0]*t/LDIR[1],y,q[2]+k*h[2]-LDIR[2]*t/LDIR[1]],T=z+2*h[1];this.G.quad(f(-1,-1,T),f(-1,1,T),f(1,1,T),f(1,-1,T),[0,0,0],.26,[0,0,0,0]);}}
+  /* ground or bench that fades out at the rim */
+  floor(R,c,x=0,z=0){const y=this.gy*this.k,o=[x*this.k,y,z*this.k],r=R*this.k,A=[.95,.95,.9,.6,.22,0],N=56,b=this.G.g,P=(i,a)=>[o[0]+r*i/5*cos(a),y,o[2]+r*i/5*sin(a)];
+    for(let i=0;i<5;i++)for(let k=0;k<N;k++){const a=k/N*TAU,e=(k+1)/N*TAU;for(const [q,j] of [[P(i,a),i],[P(i+1,a),i+1],[P(i,e),i],[P(i,e),i],[P(i+1,a),i+1],[P(i+1,e),i+1]])this.G.v(b,q,[0,1,0],c,A[j],[0,0,0,1]);}}
+  /* dimension bar: two ticks and a line, set off from the part, with thin lines back to it */
+  dim(a,b,off,n,v,o={}){const G=this.G,A=this.w(a),B=this.w(b),p=A.map((x,i)=>x+off[i]),q=B.map((x,i)=>x+off[i]),t=G3.norm(G3.sub(q,p)),m=hypot(...off),u=m>1e-6?off.map(x=>x/m*.028):abs(t[1])>.7?[.028,0,0]:[0,.028,0],c=o.c||LITE;this.fit([p,q]);
+    G.tube([p,q],.0032,c,1,1);for(const e of [p,q])G.tube([e.map((x,i)=>x-u[i]),e.map((x,i)=>x+u[i])],.0032,c,1,1);
+    if(m>.02){G.line(A,p,c,.45);G.line(B,q,c,.45);}
+    const f=o.at??.5;this.tag(p.map((x,i)=>x+(q[i]-x)*f),n,v,1);}
+  tag(p,n,v,raw){this.s.C.push({p:raw?p:this.w(p),n,...(v==null?{}:typeof v==='string'?{a:v}:{a:lMm(v,4),b:lTape(v)})});}
+  hit(a,b,n,t){const A=this.w(a),B=this.w(b),e=.018;this.s.hit.push({b:[...A.map((x,i)=>min(x,B[i])-e),...A.map((x,i)=>max(x,B[i])+e)],n,t,no:1});}
+  /* something familiar to judge the size by */
+  ref(size,x,z){const y=this.gy;
+    if(size>2.5){const S=(p,q,r,c)=>this.path([p,q],r,c,0,{s:10,rm:.002}),sh=[.42,.5,.62],pt=[.25,.29,.36],sk=[.78,.62,.5];
+      for(const s of [-1,1]){S([x+s*.09,y+.05,z],[x+s*.08,y+.85,z],.07,pt);S([x+s*.23,y+.82,z+.03],[x+s*.2,y+1.38,z],.045,sh);this.ball([x+s*.23,y+.78,z+.03],.05,sk);}
+      S([x,y+.85,z],[x,y+1.4,z],.155,sh);S([x,y+1.4,z],[x,y+1.5,z],.055,sk);this.ball([x,y+1.63,z],.115,sk);this.hit([x-.25,y,z-.15],[x+.25,y+1.75,z+.15],'Person','1.75 m (5 ft 9 in) tall, for scale');return 'Person is 1.75 m tall.';}
+    if(size>COIN){this.path([[x,y,z],[x,y+.115,z]],.033,[.72,.2,.17],.5,{s:24});this.path([[x,y+.115,z],[x,y+.122,z]],.027,AL,.7,{s:24});this.hit([x-.033,y,z-.033],[x+.033,y+.122,z+.033],'Drink can','122 mm (4.8 in) tall, for scale');return 'Drink can is 122 mm tall.';}
+    this.path([[x,y,z],[x,y+.00175,z]],.01213,[.78,.79,.8],.8,{s:36,rm:0});this.path([[x,y+.00175,z],[x,y+.0019,z]],.0098,[.64,.65,.67],.8,{s:36,rm:0});this.hit([x-.012,y,z-.012],[x+.012,y+.003,z+.012],'US quarter','24.3 mm (0.955 in) across, for scale');return 'Coin is a US quarter.';}
+}
+/* o: size to fit (m), B in meters, view, build(K) */
+const ANT=(o)=>{const k=2.4/o.size,s={scene:1,solid:1,L:[],C:[],pts:[],hit:[],name:o.name||'Antenna',note:o.note,yaw:o.yaw??.5,pitch:o.pitch??.3,vars:o.vars,part:o.part,vlab:o.vlab,noax:o.noax,B:o.B.map(x=>x*k),
+  tip:h=>`<b>${h.n}</b><br>${h.t}`,build(G){s.C.length=0;s.hit.length=0;s.pts.length=0;o.build(new Kit(G,k,s,o.gy),k);}};return s;};
+const ANTS=new Set(['yagi','jpole','efhw','helix','lpda','horn','patch','dra','phasedarray','dish','dipole']);
+const pick3=(st,V)=>{const p=st.o3.part;return V.some(q=>q[0]===p)?p:V[0][0];};
+const both=(x,n=4)=>`${lMm(x,n)} (${lTape(x)})`;
+const arc3=(c,r,a,b,f,n=40)=>Array.from({length:n+1},(_,i)=>f(c,r,a+(b-a)*i/n));
+/* flat arrow lying in the air, showing which way the antenna fires */
+const arrow3=(K,a,b,n,v)=>{const A=K.w(a),B=K.w(b),t=G3.norm(G3.sub(B,A)),e=B.map((x,i)=>x-t[i]*.11);K.G.tube([A,e],.009,G3.C.acc,1,1);K.G.cone(e,B,.034,G3.C.acc);K.fit([A,B]);K.tag(A.map((x,i)=>x+(B[i]-x)*.6),n,v,1);};
+/* coax connector at p pointing along unit vector d, true SMA or N size through f */
+const conn3=(K,p,d,f=1)=>{const q=t=>p.map((x,i)=>x+d[i]*t*f);K.rod(q(0),q(.0018),.0062*f,BRASS,.8,{s:4,rm:0});K.rod(q(.0018),q(.0095),.0031*f,BRASS,.8,{rm:0,s:16});};
+
+Object.assign(S3,{
+  yagi(v,r,st){if(!(r._lam>0)||!isN(r._boom))return null;const V=[['a','Whole antenna'],['f','Driven element close up']],part=pick3(st,V),{_Lr:Lr,_Ld:Ld,_Ldir:Li,_boom:b,_nd:nd,_lam:lam}=r;
+    const er=clamp(lam*.0023,.0008,.0127),br=clamp(b*.0065,er*1.9,.038),xs=[0,r._sRD];for(let i=0;i<nd;i++)xs.push(r._sRD+r._sD1+i*r._sDD);
+    if(part==='f'){const w=er*24;return ANT({vars:V,part,vlab:'Look at',size:w*2,B:[-w*.95,-w*.55,-w*.8,w*.95,w*.42,w*.8],yaw:.6,pitch:.5,note:'Shown as a plain split driven element. A gamma or hairpin match would go here. Tube sizes are typical.',
+      build(K){K.rod([-w*.95,0,0],[w*.95,0,0],br,AL,.75,{s:24});const y=br+er*2.2,g=er*1.1;
+        K.box([0,br+er*1.1,0],[er*6,er*2.4,er*13],BLK,.3);
+        for(const s of [-1,1]){K.rod([0,y,s*g],[0,y,s*w*.8],er,CUP,.8,{s:24});K.rod([0,y+er*.9,s*er*3],[0,y+er*2.3,s*er*3],er*.3,STEEL,.8);K.box([0,y,s*er*5],[er*3,er*2.5,er*1.1],BLK,.2);}
+        const P=(s)=>[[0,y+er*1.9,s*er*3],[er*2.5,y+er*3,s*er*2.3],[er*5,y+er*2.2,s*er*.7],[er*6.5,br+er*1.8,0]];K.path(P(1),er*.2,CUP,.6);K.path(P(-1),er*.24,STEEL,.6);
+        K.path([[er*6.2,br+er*1.6,0],[er*9,br+er*.75,0],[w*.95,br+er*.75,0]],er*.62,BLK,.4,{s:16});K.rod([w*.6,0,0],[w*.63,0,0],br*1.09,BLK,.2,{s:24});
+        K.tag([0,y,w*.55],'Driven element',Ld);K.tag([0,y,0],'Gap at the center','coax connects here');K.tag([-w*.6,br,0],'Boom','');K.tag([w*.8,br+er,0],'Coax to radio','');K.tag([0,br+er,-er*5.5],'Insulating block','');}});}
+    const h=max(Lr*.42,.0),gy=-h,mx=b*.46,sz=max(b,Lr)*1.12,xr=-Lr*.12;
+    return ANT({vars:V,part,vlab:'Look at',size:sz,gy,B:[-Lr*.2,gy,-Lr*.56,b+max(Lr*.3,b*.12),Lr*.06,Lr*.62],yaw:-.52,pitch:.46,note:`Lengths and spacings to scale. Tube thickness and mast are typical. ${WHO(sz)}`,
+      build(K,k){K.floor(sz*.85,sz>2.5?GRASS:BENCH,b*.5,0);
+        K.rod([-br*3,0,0],[b+br*3,0,0],br,AL,.75,{s:20});
+        let near=xs.reduce((a,x)=>abs(x-mx)<abs(a-mx)?x:a,1e9),m=abs(near-mx)<br*4?near+br*5:mx;if(m>b)m=b*.5;
+        K.rod([m,gy,0],[m,br*1.6,0],br*1.15,POLE,.6,{s:20});K.box([m,0,br*.2],[br*4.2,br*3.6,br*3.4],STEEL,.6);
+        const y=br*.95;xs.forEach((x,i)=>{const L=i===0?Lr:i===1?Ld:Li;K.box([x,y*.7,0],[er*4,er*2.4,br*3.2],BLK,.2);
+          if(i===1){for(const s of [-1,1])K.rod([x,y,s*er*1.2],[x,y,s*L/2],er,CUP,.8);K.box([x,y+er*1.6,0],[br*2.8,br*1.7,br*3],BLK,.3,.03);}else K.rod([x,y,-L/2],[x,y,L/2],er,AL,.75);
+          K.hit([x,y,-L/2],[x,y,L/2],i===0?'Reflector':i===1?'Driven element':'Director '+(i-1),`${both(L)} long<br>${i?both(x)+' from the reflector':'the back end of the boom'}`);});
+        const cx=[[xs[1],br*1.7,0],[xs[1]+(m-xs[1])*.12,-br*1.15,0],[m+(m>xs[1]?-1:1)*br*1.5,-br*1.15,0],[m+(m>xs[1]?-1:1)*br*1.5,gy,0]];K.path(cx,br*.3,BLK,.4,{rm:.006});
+        const o=.1,zf=Lr/2;K.dim([0,gy,zf],[b,gy,zf],[0,.004,.1],'Boom',b);
+        K.dim([0,y,-Lr/2],[0,y,Lr/2],[-o,0,0],'Reflector',Lr,{at:.62});K.dim([xs[1],y,-Ld/2],[xs[1],y,Ld/2],[.035,.0,0],'Driven element',Ld,{at:.88,c:[.98,.72,.45]});K.dim([b,y,-Li/2],[b,y,Li/2],[o,0,0],nd>1?'Each director':'Director',Li,{at:.2});
+        K.dim([0,y,zf],[xs[1],y,zf],[0,0,.07],'Reflector to driven',r._sRD);K.dim([xs[1],y,zf],[xs[2],y,zf],[0,0,.07],'Driven to director 1',r._sD1);if(nd>1)K.dim([xs[2],y,zf],[xs[3],y,zf],[0,0,.07],'Director spacing',r._sDD);
+        arrow3(K,[b+.13/k,y,0],[b+.13/k+Lr*.0+.32/k,y,0],'Beam this way',`about ${fix(r.gain,1)} dBi`);K.ref(sz,-Lr*.12,-Lr*.5);}});},
+
+  jpole(v,r,st){if(!(r._lam>0))return null;const V=[['b','J-Pole and Slim Jim'],['j','J-Pole'],['s','Slim Jim'],['f','Feed point close up']],part=pick3(st,V),g=r.jg,H=r.jl,Q=r.js,tr=min(.0079,g*.21),jf=r.jf;
+    const jp=(K,x)=>{K.path([[x,0,0],[x,H,0]],tr,CUP,.85,{s:18});K.rod([x,0,0],[x+g,0,0],tr,CUP,.85,{s:18});K.rod([x+g,0,0],[x+g,Q,0],tr,CUP,.85,{s:18});for(const p of [[x,0,0],[x+g,0,0]])K.ball(p,tr*1.22,CUP);for(const [a,h] of [[x,H],[x+g,Q]])K.rod([a,h-tr,0],[a,h+tr*.4,0],tr*1.2,CUP,.85,{s:18});};
+    const wt=min(.004,tr*.5),sg=g*.5;
+    const sj=(K,x)=>{const top=[],bot=[],R=g/2;for(let i=0;i<=16;i++){const a=PI*i/16;top.push([x+R-R*cos(a),H-R+R*sin(a),0]);bot.push([x+R+R*cos(a),R-R*sin(a),0]);}
+      K.path([[x+g,Q,0],...bot,...top,[x+g,Q+sg,0]],wt,CUP,.85,{s:14});
+      for(let i=0;i<9;i++){const y=H*(.07+.107*i);if(abs(y-Q)>g*.7&&abs(y-jf)>g*.5)K.rod([x-wt,y,0],[x+g+wt,y,0],wt*.8,INSU,0);}K.box([x+g,Q+sg/2,0],[wt*2.6,sg+wt*6,wt*2.6],INSU);};
+    const feed=(K,x,cl)=>{const t=cl||tr;for(const s of [0,g])K.rod([x+s,jf-t*.8,0],[x+s,jf+t*.8,0],t*1.35,STEEL,.8,{s:18});K.path([[x+t,jf,t*1.4],[x+g*.42,jf-g*.12,t*3],[x+g*.5,jf-g*.55,t*4]],t*.22,BRASS,.7);K.path([[x+g-t,jf,t*1.4],[x+g*.6,jf-g*.12,t*3],[x+g*.52,jf-g*.55,t*4]],t*.26,STEEL,.7);};
+    if(part==='f'){const w=max(g*1.6,jf*1.6),lo=-w*.55;return ANT({vars:V,part,vlab:'Show',size:w*2.1,B:[-w*.55,lo,-w*.4,g+w*.55,jf+w*.9,w*.45],yaw:.45,pitch:.22,note:'J-Pole in 1/2 in copper pipe where the spacing allows. The Slim Jim taps in the same way.',
+      build(K){K.rod([0,0,0],[0,jf+w*.9,0],tr,CUP,.85,{s:30});K.rod([g,0,0],[g,jf+w*.9,0],tr,CUP,.85,{s:30});K.rod([0,0,0],[g,0,0],tr,CUP,.85,{s:30});K.rod([-tr*1.25,0,0],[tr*1.9,0,0],tr*1.18,CUP,.85,{s:30});K.rod([0,-tr*1.9,0],[0,tr*1.9,0],tr*1.18,CUP,.85,{s:30});K.rod([g,-tr*1.2,0],[g,tr*1.9,0],tr*1.18,CUP,.85,{s:30});K.rod([g-tr*1.9,0,0],[g,0,0],tr*1.18,CUP,.85,{s:30});K.rod([0,lo,0],[0,0,0],tr,POLE,.6,{s:30});
+        feed(K,0);const c=[[g*.51,jf-g*.5,tr*4],[g*.51,jf-g*.95,tr*4.2],[g*.55,-g*.3,tr*4.2],[g*.55,lo,tr*4]];K.path(c,min(tr*.62,.0052),BLK,.45,{s:20});
+        K.dim([-tr,0,0],[-tr,jf,0],[-.17,0,0],'Tap height',jf);K.dim([0,jf+w*.72,0],[g,jf+w*.72,0],[0,0,.12],'Spacing, centers',g);
+        K.tag([0,jf+w*.45,tr],'To the long side','coax center');K.tag([g,jf+w*.3,tr],'To the stub','coax shield');K.tag([g*.55,-g*.7,tr*4],'50 Ω coax','');K.tag([0,lo*.7,tr],'Mast','can be grounded');}});}
+    const two=part==='b',sep=two?H*.62:0,mb=H*.16,gy=-mb,sz=H*1.2,X1=sep+g;
+    return ANT({vars:V,part,vlab:'Show',size:sz,gy,B:[-H*.12,gy,-H*.12,X1+H*.12,H*1.01,H*.12],yaw:.3,pitch:.16,note:`Lengths and spacing to scale. ${WHO(sz)}`,
+      build(K,k){K.floor(H*.62,sz>2.5?GRASS:BENCH,X1/2,0);
+        const co=(x)=>K.path([[x+g*.51,jf-g*.5,tr*4],[x+g*.51,-g,tr*4],[x+g*.51,gy,tr*4]],.0027,BLK,.4,{rm:.0045});
+        if(part!=='s'){jp(K,0);feed(K,0);co(0);K.rod([0,gy,0],[0,0,0],tr*1.1,POLE,.6);
+          K.dim([0,0,0],[0,H,0],[-.12,0,0],two?'J-Pole long side':'Long radiator',r.jl,{at:.62});K.dim([g,0,0],[g,Q,0],[.09,0,0],two?'J-Pole stub':'Matching stub',Q,{at:.7});K.tag([0,jf,0],two?'J-Pole feed tap':'Feed tap',jf);if(!two)K.dim([0,Q*.8,0],[g,Q*.8,0],[0,0,.03],'Spacing',g);
+          K.hit([0,0,0],[0,H,0],'J-Pole long side',both(H));K.hit([g,0,0],[g,Q,0],'J-Pole stub',both(Q));}
+        if(part!=='j'){const x=sep;sj(K,x);feed(K,x,wt*1.3);co(x);K.rod([x+g*.5,gy,-tr*2],[x+g*.5,H*.1,-tr*2],tr*.9,POLE,.4);
+          K.dim([x+g,Q+sg,0],[x+g,H,0],[.11,0,0],two?'Slim Jim radiator':'Folded radiator',r.sr,{at:.4});K.dim([x+g,0,0],[x+g,Q,0],[.11,0,0],two?'Slim Jim stub':'Matching stub',r.ss);if(two)K.tag([x,H,0],'Slim Jim overall',r.sl);else K.dim([x,0,0],[x,H,0],[-.12,0,0],'Overall',r.sl,{at:.6});K.tag([x+g,jf,0],two?'Slim Jim feed tap':'Feed tap',r.sf);
+          K.hit([x,0,0],[x,H,0],'Slim Jim, unbroken side',both(H));K.hit([x+g,Q+sg,0],[x+g,H,0],'Slim Jim folded radiator',both(r.sr));K.hit([x+g,0,0],[x+g,Q,0],'Slim Jim stub',both(Q));}
+        K.ref(sz,two?sep*.55:H*.2,-H*.05);}});},
+
+  efhw(v,r,st){if(!isN(r.hw)||!(r.hw>0))return null;const FT=[29,35.5,41,58,71,84,107,119,148,203,347,407,423],V=[['h','Half-wave, 49:1 transformer'],['f','Half-wave feed box close up'],['g','Random wire feed box close up'],...FT.map(f=>['r'+f,`Random wire, ${f} ft`])],part=pick3(st,V);
+    if(part==='f'||part==='g'){const un=part==='g',W=.115,H=.12,D=.056;return ANT({vars:V,part,vlab:'Show',size:.27,B:[-.095,-.115,-.03,.105,.115,.05],yaw:.42,pitch:.2,note:`Lid off. A typical ${un?'9:1':'49:1'} build on a 2.4 in ferrite core. Not part of the calculation.`,
+      build(K){const c=[.34,.38,.42],t=.003;K.box([0,0,-D/2],[W,H,t],c,.1);K.box([-W/2,0,0],[t,H,D],c,.1);K.box([W/2,0,0],[t,H,D],c,.1);K.box([0,H/2,0],[W+t,t,D],c,.1);K.box([0,-H/2,0],[W+t,t,D],c,.1);
+        /* toroid, square section, 61 / 35.5 / 12.7 mm */
+        const cy=.008,ro=.0305,ri=.01775,zf=.004,h2=.00635,G=K.G,N=56,x=[.15,0,0,1],P=(R,a,z)=>K.w([R*cos(a),cy+R*sin(a),zf+z]),fc=[.24,.25,.27];
+        for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU;G.quad(P(ri,a,h2),P(ro,a,h2),P(ro,b,h2),P(ri,b,h2),fc,1,x);G.quad(P(ro,a,-h2),P(ro,b,-h2),P(ro,b,h2),P(ro,a,h2),fc,1,x);G.quad(P(ri,a,-h2),P(ri,b,-h2),P(ri,b,h2),P(ri,a,h2),fc,1,x);}
+        const wind=(n,a0,a1,r,col,e)=>{const q=[],m=n*4,s=[[ro+r+e,h2+r+e],[ro+r+e,-h2-r-e],[ri-r-e,-h2-r-e],[ri-r-e,h2+r+e]];for(let i=0;i<=m;i++){const a=a0+(a1-a0)*i/m,[R,z]=s[i%4];q.push([R*cos(a),cy+R*sin(a),zf+z]);}K.path(q,r,col,.7,{s:8,rm:0});return q;};
+        const A=wind(un?9:14,-2.0,un?3.4:3.55,.00085,CUP,0),B=un?wind(9,-1.93,3.47,.00085,[.8,.25,.2],0):wind(2,-2.0,-1.3,.00085,[.8,.25,.2],.0018);if(un)wind(9,-1.86,3.54,.00085,[.3,.5,.8],0);
+        /* SO-239, antenna stud, ground stud */
+        K.box([0,-H/2-.002,0],[.025,.0025,.025],STEEL,.8);K.rod([0,-H/2,0],[0,-H/2-.015,0],.0078,STEEL,.8,{s:24});K.rod([0,-H/2-.012,0],[0,-H/2-.034,0],.0095,AL,.85,{s:10});K.rod([0,-H/2-.034,0],[0,-H/2-.055,0],.0052,BLK,.4,{s:18});K.rod([0,-H/2,0],[0,-H/2+.009,0],.0035,INSU,0);
+        K.rod([W/2-.006,.03,.006],[W/2+.02,.03,.006],.0025,BRASS,.85);K.rod([W/2+.003,.03,.006],[W/2+.007,.03,.006],.006,STEEL,.8,{s:6});K.box([W/2+.013,.03,.006],[.003,.02,.004],BRASS,.8);
+        K.path([[W/2+.01,.03,.006],[W/2+.022,.034,.008],[.105,.05,.012]],.0011,CUP,.7,{rm:.004});
+        K.rod([-W/2+.006,-.035,.006],[-W/2-.018,-.035,.006],.0025,BRASS,.85);K.rod([-W/2-.003,-.035,.006],[-W/2-.007,-.035,.006],.006,STEEL,.8,{s:6});
+        K.path([[A[A.length-1][0],A[A.length-1][1],zf],[.02,.044,.018],[W/2-.006,.03,.006]],.00085,CUP,.7,{rm:.0045});
+        K.path([[A[0][0],A[0][1],zf],[-.018,-.035,.014],[0,-H/2+.009,0]],.00085,CUP,.7,{rm:.0045});K.path([[-W/2+.006,-.035,.006],[-.03,-.048,.014],[-.008,-H/2+.004,.008]],.00085,[.2,.55,.35],.3,{rm:.0045});
+        if(!un){K.rod([.018,-.044,.01],[.018,-.044,.0135],.0055,[.2,.42,.72],.4,{s:20});K.path([[.014,-.047,.012],[.004,-H/2+.006,.004]],.0004,AL,.6,{rm:.003});K.path([[.022,-.047,.012],[.02,-H/2+.003,.006]],.0004,AL,.6,{rm:.003});K.tag([.018,-.044,.0135],'Capacitor','100 pF, 3 kV');}
+        K.tag([.0,cy+ro,zf+h2],un?'9:1 transformer':'49:1 transformer',un?'9 turns, three wires':'2 turns to 14');K.tag([.095,.046,.01],'To the wire','');K.tag([-W/2-.015,-.035,.006],un?'Counterpoise stud':'Ground stud','');K.tag([0,-H/2-.025,.009],'Coax connector','SO-239');}});}
+    const rw=part[0]==='r',L=rw?+part.slice(1)*.3048:r.hw,h=clamp(L*.24,min(L*.24,2.2),11),gy=-h,sg=L*.012,big=L>2.5;
+    const n=60,P=Array.from({length:n+1},(_,i)=>{const t=i/n;return [L*t,-4*sg*t*(1-t),0];}),pr=clamp(L*.004,.008,.05),x0=-L*.035,x1=L*1.05;
+    return ANT({vars:V,part,vlab:'Show',size:L*1.12,gy,B:[x0,gy,-L*.12,x1,L*.03,L*.14],yaw:-.3,pitch:.2,note:`Wire length to scale, wire drawn thicker. Height and supports are only for show.${big?' Person is 1.75 m tall.':''}`,
+      build(K,k){K.floor(L*.66,GRASS,L/2,0);K.path(P,.001,CUP,.7,{rm:.008});
+        K.rod([x0,gy,0],[x0,L*.015,0],pr,POLE,.5);K.rod([x1,gy,0],[x1,L*.015,0],pr,POLE,.5);
+        K.box([-.01/k,0,0],[.12,.12,.06],BLK,.3,.05);K.rod([x0,0,0],[0,0,0],.004,ROPE,0,{rm:.004});K.rod([L,0,0],[x1,0,0],.004,ROPE,0,{rm:.004});K.rod([L-.012/k,0,0],[L+.018/k,0,0],.01,INSU,0,{rm:.014});
+        K.path([[-.012/k,-.02/k,0],[-.022/k,-.12/k,0],[x0+.015/k,gy+.05/k,.02/k],[x0+.03/k,gy+.006/k,L*.1]],.004,BLK,.4,{rm:.0065});
+        K.dim([0,0,0],[L,0,0],[0,.085,0],rw?'Random wire':'Half-wave wire',L);K.tag([0,0,0],rw?'9:1 transformer':'49:1 transformer','feed point');K.tag([L,0,0],'Far end','high voltage');K.tag([x0+.02/k,gy+.02/k,L*.06],'Coax to radio','');
+        if(rw){K.path([[-.01/k,-.03/k,0],[.03/k,gy*.8,0],[.06/k,gy+.006/k,0],[L*.32,gy+.006/k,L*.05]],.001,[.35,.6,.85],.5,{rm:.006});K.tag([L*.24,gy+.006/k,L*.04],'Counterpoise','on the ground');}
+        else K.hit([0,-sg,0],[L,0,0],'Half-wave wire',both(L)+`<br>High current in the middle, high voltage at both ends`);
+        if(rw)K.hit([0,-sg,0],[L,0,0],'Random wire',both(L));if(big)K.ref(3,L*.16,L*.06);}});},
+
+  helix(v,r,st){if(!(r._lam>0)||!(r.S>0)||!pos(r.D,v.n)||v.a>45)return null;const V=[['a','Whole antenna'],['f','Feed end close up']],part=pick3(st,V),lam=r._lam,R=r.D/2,S=r.S,n=v.n,N=min(n,60),L=N*S,wr=lam*.0085,pt=clamp(lam*.008,.0008,.005),gR=r.gp/2,wire=n*hypot(r.C,S);
+    const P=(t)=>[t*S+wr*1.2,R*cos(t*TAU+PI),R*sin(t*TAU+PI)],coil=(a,b)=>{const q=[],m=ceil((b-a)*36);for(let i=0;i<=m;i++)q.push(P(a+(b-a)*i/m));return q;},fc=clamp(lam*.045/.0062*.35,.6,2.6);
+    if(part==='f'){const e=min(1.25,N);return ANT({vars:V,part,vlab:'Look at',size:r.gp*1.05,B:[-R*1.1,-gR,-gR,e*S+R*.3,gR,gR],yaw:.75,pitch:.22,note:'Only the first turn is drawn here. Wire thickness, standoffs and connector are typical.',
+      build(K){K.rod([-pt,0,0],[0,0,0],gR,AL,.6,{s:72});K.path(coil(0,e),wr,CUP,.85,{s:20});K.rod([-R*.5,0,0],[e*S+R*.25,0,0],R*.13,INSU,.1,{s:20});for(let t=.5;t<e;t+=.5){const p=P(t);K.rod([p[0],0,0],p,R*.05,INSU,.1);}
+        conn3(K,[-pt,-R,0],[-1,0,0],fc*1.6);K.rod([-pt,-R,0],P(0),wr*.6,BRASS,.8);
+        K.tag(P(0),'Feed',`about ${fix(r.z,0)} Ω`);K.dim([0,-gR,0],[0,gR,0],[.006,0,0],'Reflector diameter',r.gp,{at:.93});if(e>=1)K.dim([P(0)[0],-R,0],[P(1)[0],-R,0],[0,-.1,0],'Turn spacing',S);K.tag(P(.3),'Coil diameter',r.D);K.tag([-pt-.008*fc,-R,0],'Coax connector','behind the plate');}});}
+    const big=max(L,r.gp),gy=-gR*1.35,mx=-pt-R*.45,far=L+wr*2;
+    return ANT({vars:V,part,vlab:'Look at',size:max(L*1.25,r.gp*1.3),gy,B:[-R*1.1,gy,-gR,far+max(L*.2,R*.9),gR,gR],yaw:-.62,pitch:.3,note:`${n>60?`First 60 of ${fmtNum(n,4)} turns. `:''}Right-hand winding shown. Coil and plate to scale, supports typical. ${WHO(big)}`,
+      build(K,k){K.floor(max(L,r.gp)*.95,big>2.5?GRASS:BENCH,L/2,0);K.rod([-pt,0,0],[0,0,0],gR,AL,.6,{s:72});K.path(coil(0,N),wr,CUP,.85,{s:N>25?8:14});K.rod([mx-R*.2,0,0],[L+R*.2,0,0],R*.12,INSU,.1,{s:18});for(let t=.5;t<=N;t+=N>20?1:.5){const p=P(t);K.rod([p[0],0,0],p,R*.04,INSU,.1,{s:8});}
+        K.rod([mx,gy,0],[mx,R*.3,0],R*.14,POLE,.6,{s:18});K.box([mx,0,0],[R*.42,R*.42,R*.42],STEEL,.6);conn3(K,[-pt,-R,0],[-1,0,0],fc);K.path([[-pt-.009*fc,-R,0],[mx+R*.1,-R*1.15,0],[mx+R*.24,gy,0]],wr*.7,BLK,.4);
+        K.dim([0,-gR,0],[0,gR,0],[-.05,0,0],'Reflector diameter',r.gp,{at:.9});K.dim([0,gy,gR*.8],[L,gy,gR*.8],[0,.004,.05],'Coil length',L===r.len?L:r.len);if(N>=2){const j=floor(N/2);K.dim([P(j)[0],R,0],[P(j+1)[0],R,0],[0,.09,0],'Turn spacing',S);}K.dim([far,-R,0],[far,R,0],[.06,0,0],'Coil diameter',r.D,{at:.2});K.tag(P(min(N,1.25)),`Wire for ${fmtNum(n,4)} turns`,wire);
+        arrow3(K,[far+.12/k,0,0],[far+.12/k+.34/k,0,0],'Beam this way',`about ${fix(r.g,1)} dBi`);K.hit([0,-R,-R],[L,R,R],'Coil',`${fmtNum(n,4)} turns, ${fmtNum(v.a,3)}° pitch<br>${both(r.C)} around`);K.ref(big,L*1.06+(big>COIN?.05:.02),gR*.95);}});},
+
+  lpda(v,r,st){const P=r._P;if(!P||P.length>160||P.length<2)return null;const b=r._boom,L1=r._L1,n=P.length,R0=P[0].R,br=clamp(b*.006,.003,.02),gp=br*1.5,gy=-L1*.36,sz=max(b,L1)*1.15,LN=P[n-1].len;
+    return ANT({size:sz,gy,B:[-L1*.14,gy,-L1*.52,b+L1*.24,L1*.05,L1*.56],yaw:-.55,pitch:.52,note:`Halves alternate between the two booms to flip the phase. Tube thickness is typical. ${WHO(sz)}`,
+      build(K,k){K.floor(sz*.82,sz>2.5?GRASS:BENCH,b/2,0);for(const s of [-1,1])K.box([b/2,s*gp,0],[b+br*4,br*2,br*2],AL,.7,.013);K.box([-br,0,0],[br,gp*2,br*2],STEEL,.7);
+        for(const x of [.12,.5,.88])K.box([b*x,0,0],[br*3,gp*1.1,br*2.4],INSU);
+        P.forEach((p,i)=>{const x=R0-p.R,e=clamp(p.len*.0035,.0012,.0127),s=i%2?1:-1;K.rod([x,s*gp,0],[x,s*gp,p.len/2],e,AL,.75,{s:8,rm:.0045});K.rod([x,-s*gp,0],[x,-s*gp,-p.len/2],e,AL,.75,{s:8,rm:.0045});K.hit([x,0,-p.len/2],[x,0,p.len/2],'Element '+(i+1),`${both(p.len)} tip to tip${i<n-1?`<br>${both(p.R-P[i+1].R)} to the next`:''}<br>half-wave at ${engS(C0/(2*p.len),'Hz',3)}`);});
+        const mx=b*.32;K.rod([mx,gy,0],[mx,-gp,0],br*1.3,POLE,.6,{s:18});K.box([mx,-gp,0],[br*5,br*3.4,br*4],STEEL,.6);
+        K.box([b+br*2.5,0,0],[br*3,gp*2.6,br*2.4],BLK,.3,.03);K.path([[b+br*2,-gp*1.4,0],[b*.94,-gp-br*1.7,0],[mx+br*2,-gp-br*1.7,0],[mx+br*1.9,gy,0]],br*.35,BLK,.4,{rm:.006});
+        for(const s of [-1,1])K.G.line(K.w([0,0,s*L1/2]),K.w([b,0,s*LN/2]),G3.C.acc,.8);
+        K.dim([0,0,-L1/2],[0,0,L1/2],[-.1,0,0],'Longest element',L1,{at:.65});K.dim([b,0,-LN/2],[b,0,LN/2],[.09,0,0],'Shortest element',LN,{at:.2});K.dim([0,0,L1/2],[P[0].R-P[1].R,0,L1/2],[0,0,.06],'First spacing',P[0].R-P[1].R);K.dim([0,gy,L1/2],[b,gy,L1/2],[0,.004,.1],'Boom',b);
+        K.tag([b*.55,0,(L1+(LN-L1)*.55)/2],'Apex half-angle',fix(r.alpha,1)+'°');K.tag([b+br*2.5,0,0],'Feed end','');arrow3(K,[b+.17/k,0,0],[b+.17/k+.32/k,0,0],'Beam this way',r.gest);K.ref(sz,-L1*.27,-L1*.42);}});},
+
+  horn(v,r,st){if(!(r._lam>0))return null;const lam=r._lam,co=r._type===1,aH=r._ap[0],aE=co?r._ap[0]:r._ap[1],wa=min(lam*.76,aH*.9),wb=co?wa:min(lam*.34,aE*.9),Lx=max(r.le,r.lh),gl=lam*1.1,m=max(aH,aE),t=max(m*.008,.0006),gy=-aE/2-m*.1,sz=max(Lx+gl,m)*1.15;
+    return ANT({size:sz,gy,B:[-gl*1.02,gy,-aH*.54,Lx+m*.28,aE*.56,aH*.6],yaw:.72,pitch:.26,note:`${co?'':'Flare drawn to the longer of the two lengths. '}Waveguide sized for this frequency. ${WHO(sz)}`,
+      build(K,k){K.floor(sz*.85,BENCH,Lx*.3,0);const G=K.G,o=[.55,0,0,1],i=[.35,0,0,1],OUT=BRASS,IN=[.62,.47,.22],w=p=>K.w(p);
+        const ring=(x,h,wd,c)=>co?Array.from({length:c+1},(_,q)=>[x,h/2*sin(q/c*TAU),wd/2*cos(q/c*TAU)]):[[x,-h/2,-wd/2],[x,-h/2,wd/2],[x,h/2,wd/2],[x,h/2,-wd/2],[x,-h/2,-wd/2]];
+        const skin=(A,B,c,x)=>{for(let q=0;q<A.length-1;q++)G.quad(w(A[q]),w(B[q]),w(B[q+1]),w(A[q+1]),c,1,x);},C=56;
+        const a0=ring(-gl,wb+2*t,wa+2*t,C),a1=ring(0,wb+2*t,wa+2*t,C),a2=ring(Lx,aE+2*t,aH+2*t,C),b0=ring(-gl*.9,wb,wa,C),b1=ring(0,wb,wa,C),b2=ring(Lx,aE,aH,C);
+        K.fit([...a0,...a2].map(w));skin(a0,a1,OUT,o);skin(a1,a2,OUT,o);skin(b0,b1,IN,i);skin(b1,b2,IN,i);skin(b2,a2,[.95,.8,.48],o);
+        for(let q=1;q<a0.length-1;q++)G.tri(w(a0[0]),w(a0[q]),w(a0[q+1]),OUT,1,o);
+        const S=[[Lx,aE/2,0],[0,wb/2,0],[-gl,wb/2,0]];K.shade(S.map(w),wa*k*.6);const y=gy*k+.002;G.quad(w([0,0,-wa*.5]).map((x,q)=>q===1?y:x),w([Lx,0,-aH*.5]).map((x,q)=>q===1?y:x),w([Lx,0,aH*.4]).map((x,q)=>q===1?y:x),w([0,0,wa*.4]).map((x,q)=>q===1?y:x),[0,0,0],.3,[0,0,0,0]);
+        const fx=-gl*.3;K.box([fx,0,0],[wa*.12,wb+wa*.5,wa*1.5],BRASS,.6);const cx=-gl+lam*.3,f=clamp(wa/.0229,.7,3);conn3(K,[cx,wb/2+t,0],[0,1,0],f);K.rod([cx,wb/2,0],[cx,wb/2-min(wb*.6,lam*.22),0],lam*.012,BRASS,.7);
+        K.box([-gl*.62,(gy-wb/2)/2,0],[wa*.35,-gy-wb/2,wa*.8],POLE,.3);
+        K.dim([Lx,-aE/2,aH/2],[Lx,aE/2,aH/2],[0,0,.07],co?'Mouth diameter':'Mouth height',aE);if(!co)K.dim([Lx,aE/2,-aH/2],[Lx,aE/2,aH/2],[0,.07,0],'Mouth width',aH);K.dim([0,gy,aH/2],[Lx,gy,aH/2],[0,.004,.12],'Flare length',Lx);K.tag([cx,wb/2+.009*f,0],'Coax connector','');K.tag([fx,wb/2+wa*.2,wa*.6],'Waveguide flange','');
+        arrow3(K,[Lx+.06/k,0,0],[Lx+.06/k+.3/k,0,0],'Beam this way',fix(r.g,1)+' dBi');K.ref(sz,Lx*1.12,-aH*.62-(sz>COIN?.05:.02));}});},
+
+  patch(v,r,st){if(!pos(r.W,r.L,v.h))return null;const {W,L}=r,h=v.h,gW=W+6*h,gL=L+6*h,y0=isN(r.y0)?r.y0:0,z0=v.z>0?v.z:50,er=v.er;
+    const A=z0/60*sqrt((er+1)/2)+(er-1)/(er+1)*(.23+.11/er),q=377*PI/(2*z0*sqrt(er)),u=8*exp(A)/(exp(2*A)-2),fw=min(W*.3,h*(u<2&&u>0?u:2/PI*(q-1-ln(2*q-1)+(er-1)/(2*er)*(ln(q-1)+.39-.61/er)))||W*.05),gap=min(fw*.4,W*.08),ct=h*.05,m=max(gW,gL),gy=-h-m*.1,sf=clamp(m/.06,.35,3),e=gL/2;
+    return ANT({noax:1,size:m*1.35,gy,B:[-gW*.62,gy,-gL*.55,gW*.62,m*.08,gL*.5+.012*sf],yaw:.5,pitch:.72,note:`Board shown at the minimum ground plane size. ${WHO(m)}`,
+      build(K,k){K.floor(m*1.15,BENCH);K.rm=.001;K.box([0,-h/2,0],[gW,h,gL],PCBG,.25);K.box([0,-h-ct/2,0],[gW,ct,gL],CUP,.8,.004);
+        const cu=(x0,x1,z0,z1)=>K.box([(x0+x1)/2,ct/2,(z0+z1)/2],[x1-x0,ct,z1-z0],CUF,.45,.005),s=fw/2+gap;
+        if(y0>0){cu(-W/2,W/2,-L/2,L/2-y0);const j=L/2-y0-L*.02;cu(-W/2,-s,j,L/2);cu(s,W/2,j,L/2);cu(-fw/2,fw/2,j,e);}else{cu(-W/2,W/2,-L/2,L/2);cu(-fw/2,fw/2,L/2,e);}
+        K.box([0,-h/2,e+.0008*sf],[.0065*sf,.0065*sf,.0016*sf],BRASS,.8);K.rod([0,-h/2,e+.0016*sf],[0,-h/2,e+.0095*sf],.0031*sf,BRASS,.85,{s:20});K.rod([0,ct*2,e-.0025*sf],[0,ct*2,e+.001*sf],.0006*sf,BRASS,.8);
+        const T=ct*2;K.dim([-W/2,T,-L/2],[W/2,T,-L/2],[0,0,-.09],'Patch width W',W);K.dim([-W/2,T,-L/2],[-W/2,T,L/2],[-.1,0,0],'Patch length L',L);if(y0>0)K.dim([s,T,L/2-y0],[s,T,L/2],[.05,.01,0],'Inset',y0);K.tag([0,T,L/2+(e-L/2)*.5],`${fmtNum(z0,3)} Ω feed line`,fw);K.dim([gW/2,-h,e],[gW/2,0,e],[.05,0,0],'Board height h',h);K.tag([gW/2,-h/2,-e*.4],'Dielectric',`εr ${fmtNum(er,3)}`);
+        K.hit([-W/2,0,-L/2],[W/2,T,L/2],'Patch',`${lMm(W,4)} wide, ${lMm(L,4)} long`);K.ref(m,-gW*.62-(m>COIN?.045:.016),e*.3);}});},
+
+  dra(v,r,st){if(!isN(r.f)||!pos(v.a,v.h))return null;const {a,h}=v,p=max(a*3,h*1.6),t=max(a*.12,.0005),m=max(2*p,h),gy=-t-m*.16,sf=clamp(a/.005,.35,4),px=a+a*.06;
+    return ANT({size:m*1.3,gy,B:[-p*1.05,gy,-p*1.02,p*1.05,h*1.06,p*1.02],yaw:.5,pitch:.42,note:`Puck to scale. The ground plate and side probe are typical. ${WHO(m)}`,
+      build(K,k){K.floor(m*1.1,BENCH);K.rm=.002;K.box([0,-t/2,0],[2*p,t,2*p],CUF,.45);K.rod([0,0,0],[0,h,0],a,CERA,.35,{s:64});K.rod([px,-t,0],[px,h*.65,0],a*.055,BRASS,.85);
+        conn3(K,[px,-t,0],[0,-1,0],sf);K.dim([0,h,0],[a,h,0],[0,.02,0],'Radius a',a);K.dim([-a,0,0],[-a,h,0],[-.1,0,0],'Height h',h);K.tag([px,h*.55,0],'Feed probe','');K.tag([0,h,-a*.6],'Ceramic puck',`εr ${fmtNum(v.er,3)}`);K.tag([p*.8,0,p*.7],'Ground plate','');K.tag([px,-t-.006*sf,0],'Coax connector','under the plate');
+        K.hit([-a,0,-a],[a,h,a],'Ceramic puck',`resonates at ${engS(r.f,'Hz',4)}`);K.ref(m,-p*1.12-(m>COIN?.04:.014),p*.35);}});},
+
+  phasedarray(v,r,st){if(!isN(r._beta)||!pos(r._n,r._dl)||r._n<1||abs(v.th)>85)return null;const lam=C0/v.f,n=round(v.n),N=min(n,40),d=r._dl*lam,th=r._th,A=(N-1)*d,el=lam*.47,er=lam*.012,zb=-lam*.25,Wp=A+max(d,lam*.6),Hp=lam*.85,be=r._beta,F=max(A*.42,lam*1.4),gy=-Hp/2-lam*.12,s0=sin(th),c0=cos(th),x0=-A/2;
+    const reach=i=>F+(s0>0?(A/2-(x0+i*d))*s0:(-A/2-(x0+i*d))*s0);const ex=[0,N-1].map(i=>[x0+i*d+s0*reach(i),c0*reach(i)]),X0=min(-Wp/2,ex[0][0],ex[1][0]),X1=max(Wp/2,ex[0][0],ex[1][0]),Z1=max(ex[0][1],ex[1][1])+lam*.6,sz=max(X1-X0,Z1-zb)*1.02;
+    return ANT({size:sz,gy,B:[X0,gy,zb,X1,Hp/2,Z1],yaw:.42,pitch:.5,note:`${n>N?`First ${N} of ${fmtNum(n,4)} elements. `:''}Element color is its phase. Lines meet one flat wavefront. Dipoles over a reflector are shown as an example.`,
+      build(K,k){K.floor(sz*.8,BENCH,0,F*.4);K.box([0,0,zb],[Wp,Hp,lam*.02],STEEL,.45,.012);K.box([0,gy/2-Hp/4,zb],[Wp*.7,-gy-Hp/2,lam*.05],POLE,.3);
+        const ph=i=>(((i*be/360)%1)+1)%1,W=[];for(let i=0;i<N;i++){const x=x0+i*d,q=ph(i),c=[.5+.42*cos(TAU*q),.5+.42*cos(TAU*(q-.33)),.5+.42*cos(TAU*(q-.67))];for(const s of [-1,1])K.rod([x,s*er,0],[x,s*el/2,0],er,c,.5,{s:12,rm:.013});K.rod([x,0,zb],[x,0,0],er*.8,INSU,0);
+          const R=reach(i),e=[x+s0*R,0,c0*R];W.push(e);K.G.tube([K.w([x,0,er*2]),K.w(e)],.0028,c,1,1);K.hit([x,-el/2,0],[x,el/2,0],'Element '+(i+1),`phase ${neg(fix(((i*be)%360),1))}°<br>delay ${engS(abs(i*r.dt),'s',3)}`);}
+        if(N>1){const a=W[0],b=W[N-1],H=Hp*.36,Q=(p,y)=>K.w([p[0],y,p[2]]);K.G.quad(Q(a,-H),Q(b,-H),Q(b,H),Q(a,H),G3.C.acc,.22,[0,0,0,0]);K.G.tube([Q(a,0),Q(b,0)],.007,G3.C.acc,1,1);K.dim([x0,Hp/2,0],[x0+d,Hp/2,0],[0,.05,0],'Element spacing',d);K.dim([x0,-el/2,0],[x0+A,-el/2,0],[0,-.05,.06],N<n?'Drawn width':'Array width',A);}
+        const o=[0,Hp*.0,0],R=F*.62;K.G.line(K.w([0,0,0]),K.w([0,0,F]),G3.C.ink,.8);if(abs(th)>.01){K.G.tube(Array.from({length:25},(_,i)=>K.w([R*sin(th*i/24),0,R*cos(th*i/24)])),.005,G3.C.ink,1,1);K.tag([R*sin(th/2),0,R*cos(th/2)],'Steer angle',neg(fmtNum(v.th,3))+'°');}
+        const mid=N>1?[(W[0][0]+W[N-1][0])/2,0,(W[0][2]+W[N-1][2])/2]:W[0];arrow3(K,mid,[mid[0]+s0*lam*.5,0,mid[2]+c0*lam*.5],'Beam',isN(r.bw)?fix(r.bw,1)+'° wide':'');K.tag([x0+(N>1?d:0),el*.3,0],'Phase step',neg(fix(be,1))+'°');K.tag([x0+A,el/2,0],'Half-wave element',el);}});}
+});
+
+/* the two that already had a pattern keep it as a choice */
+{const pat={dipole:S3.dipole,dish:S3.dish};
+S3.dish=(v,r,st)=>{const V=[['a','The dish'],['p','Beam pattern']],part=pick3(st,V);if(!pos(v.D,v.f)||!isN(r.g))return null;if(part==='p'){const s=pat.dish(v,r,st);if(s){s.vars=V;s.part=part;s.vlab='Show';}return s;}
+  const D=v.D,R=D/2,f=.4*D,dp=R*R/(4*f),el=.42,ce=cos(el),se=sin(el),gy=-R*1.18,lam=C0/v.f,T=(a,y,z)=>[a*ce-y*se,a*se+y*ce,z],S=(q,ra)=>T(ra*ra/(4*f),ra*sin(q),ra*cos(q)),big=D*1.4;
+  return ANT({vars:V,part,vlab:'Show',size:D*1.45,gy,B:[-R*.62,gy,-R*1.02,f*1.12,R*1.05,R*1.02],yaw:.78,pitch:.18,note:`Diameter to scale. Drawn with focal length 0.4 of the diameter, a common depth. ${WHO(big)}`,
+    build(K,k){K.floor(D*.95,D>1.8?GRASS:BENCH,0,0);const G=K.G,t=max(D*.006,.0008);
+      G.sheet(72,16,(i,j)=>K.w(S(TAU*i/72,R*max(.001,j/16))),()=>[.82,.85,.88],()=>[.3,0,0,1]);G.sheet(72,16,(i,j)=>{const p=S(TAU*i/72,R*max(.001,j/16)),b=T(-t,0,0);return K.w([p[0]+b[0],p[1]+b[1],p[2]]);},()=>[.5,.54,.58],()=>[.2,0,0,1]);
+      for(let i=0;i<24;i++)K.fit([K.w(S(TAU*i/24,R))]);const rim=[];for(let i=0;i<=72;i++)rim.push(S(TAU*i/72,R));K.path(rim,D*.007,AL,.7,{s:10});
+      for(let i=0;i<8;i++){const q=[];for(let j=1;j<=8;j++){const p=S(TAU*i/8,R*j/8),b=T(-t*3,0,0);q.push([p[0]+b[0],p[1]+b[1],p[2]]);}K.path(q,D*.007,POLE,.4,{s:8,ns:1});}
+      const F=T(f,0,0),fr=clamp(lam*.6,D*.015,D*.09);for(const q of [PI/2,PI*7/6,PI*11/6])K.rod(S(q,R*.97),T(f,fr*.6*sin(q),fr*.6*cos(q)),D*.005,AL,.7,{s:8});
+      K.rod(T(f-fr*.4,0,0),T(f+fr*1.8,0,0),fr*.8,STEEL,.7,{s:24});K.rod(T(f-fr*1.1,0,0),T(f-fr*.4,0,0),fr*1.05,BRASS,.7,{s:24});
+      const h=T(-D*.1,0,0);K.rod(T(-t,0,0),h,D*.05,STEEL,.6,{s:20});K.rod([h[0],gy,0],[h[0],h[1]+D*.03,0],D*.035,POLE,.6,{s:20});K.box([h[0],h[1],0],[D*.09,D*.1,D*.11],STEEL,.5);K.rod([h[0],gy,0],[h[0],gy+D*.012,0],D*.13,POLE,.5,{s:28});
+      K.dim(S(-PI/2,R),S(PI/2,R),[0,0,0],'Dish diameter',D,{at:.8});K.dim(T(0,0,0),T(f,0,0),[0,-.0,0],'Focus, as drawn',f,{at:.45});K.tag(T(f+fr,0,0),'Feed','at the focus');K.tag(S(PI*.97,R*.7),'Gain',fix(r.g,1)+' dBi');K.tag(S(.2,R*.95),'Beamwidth',fix(r.bw,2)+'°');K.ref(big,R*.35,R*.95);}});};
+S3.dipole=(v,r,st)=>{if(!pos(r.hw,r.qw,r.fe,r.loop))return null;const V=[['a','Half-wave dipole'],['v','Quarter-wave ground plane'],['e','5/8-wave vertical'],['l','Full-wave loop'],['p','Dipole radiation pattern']],part=pick3(st,V);
+  if(part==='p'){const s=pat.dipole(v,r,st);if(s){s.vars=V;s.part=part;s.vlab='Show';}return s;}
+  const lam=r.lam,wr=clamp(lam*.0016,.0008,.006),who=WHO,base={vars:V,part,vlab:'Show'},fl=s=>s>2.5?GRASS:BENCH;
+  if(part==='a'){const H=r.hw/2,g=min(H*.02,.03),gy=-H*.62,x=H*1.14,pr=H*.018,sz=H*2.4;return ANT({...base,size:sz,gy,B:[-x,gy,-H*.2,x,H*.16,H*.22],yaw:-.3,pitch:.2,note:`Length to scale, conductor drawn thicker. Height and supports are only for show. ${who(sz)}`,
+    build(K,k){K.floor(H*1.35,fl(sz));for(const s of [-1,1]){K.rod([s*g,0,0],[s*H,0,0],wr,CUP,.8,{rm:.009});K.rod([s*H,0,0],[s*x,0,0],.002,ROPE,0,{rm:.004});K.rod([s*(H-.01/k),0,0],[s*(H+.03/k),0,0],.006,INSU,0,{rm:.015});K.rod([s*x,gy,0],[s*x,H*.05,0],pr,POLE,.5);}
+      K.box([0,0,0],[.04,.03,.02],BLK,.3,.05);K.path([[0,-.02/k,0],[0,gy*.6,0],[0,gy+.01/k,.02/k],[0,gy+.007/k,H*.2]],.003,BLK,.4,{rm:.0075});
+      K.dim([-H,0,0],[H,0,0],[0,.13,0],'Half-wave dipole',r.hw,{at:.42});K.dim([0,0,0],[H,0,0],[0,.06,0],'Each leg',r.leg,{at:.7});K.tag([0,0,0],'Feed point','at the center');K.tag([0,gy*.55,0],'Coax to radio','');K.tag([-H,0,0],'End insulator','');K.ref(sz,-H*.45,H*.06);}});}
+  if(part==='l'){const s=r.loop/4,h=s/2,gy=-h*1.5,sz=s*1.6;return ANT({...base,size:sz,gy,B:[-h*1.2,gy,-h*.3,h*1.2,h*1.16,h*.35],yaw:.42,pitch:.18,note:`Drawn as a square fed at the bottom. Perimeter to scale. ${who(sz)}`,
+    build(K,k){K.floor(s*1.1,fl(sz));const g=.02/k;K.path([[g,-h,0],[h,-h,0]],wr,CUP,.8,{rm:.009});K.path([[h,-h,0],[h,h,0]],wr,CUP,.8,{rm:.009});K.path([[h,h,0],[-h,h,0]],wr,CUP,.8,{rm:.009});K.path([[-h,h,0],[-h,-h,0]],wr,CUP,.8,{rm:.009});K.path([[-h,-h,0],[-g,-h,0]],wr,CUP,.8,{rm:.009});for(const a of [-1,1])for(const b of [-1,1])K.ball([a*h,b*h,0],.013/k,INSU);
+      const z=-.03/k;K.rod([0,gy,z],[0,h,z],h*.028,POLE,.5);K.rod([-h,h,z],[h,h,z],h*.018,INSU,0);K.rod([-h,-h,z],[h,-h,z],h*.018,INSU,0);K.box([0,-h,0],[.04,.03,.02],BLK,.3,.05);K.path([[0,-h-.02/k,0],[.01/k,gy+.02/k,0],[.02/k,gy+.007/k,h*.3]],.003,BLK,.4,{rm:.0075});
+      K.dim([-h,h,0],[h,h,0],[0,.09,0],'Each side',s);K.tag([h,h*.2,0],'Wire all around',r.loop);K.tag([0,-h,0],'Feed point','');K.tag([0,(gy-h)/2,0],'Coax to radio','');K.ref(sz,-h*.75,h*.2);}});}
+  const f58=part==='e',L=f58?r.fe:r.qw,rl=r.qw,dr=f58?0:.62,gy=-(rl*sin(dr)+L*.3),sz=max(L-gy,rl*2)*1.05,rr=max(wr*1.6,L*.004);
+  return ANT({...base,size:sz,gy,B:[-rl*cos(dr)*.9,gy,-rl*.72,rl*cos(dr)*.9,L*1.01,rl*.72],yaw:.35,pitch:.2,note:`Height to scale. ${f58?'The base coil and quarter-wave radials are typical and not calculated here.':'Radials drawn the same length as the vertical and sloped down.'} ${who(sz)}`,
+    build(K,k){K.floor(sz*.7,fl(sz));const y0=f58?L*.06:0;K.rod([0,y0,0],[0,L,0],rr,CUP,.8,{rm:.01});
+      if(f58){const q=[];for(let i=0;i<=120;i++){const t=i/120;q.push([.028/k*cos(t*TAU*5),y0*t,.028/k*sin(t*TAU*5)]);}K.path(q,.001,CUP,.8,{rm:.0055,s:8});K.rod([0,0,0],[0,y0,0],.004,INSU,0,{rm:.012});K.tag([.028/k,y0*.5,0],'Base coil','trim for match');}
+      for(let i=0;i<4;i++){const a=PI/4+i*PI/2;K.rod([0,0,0],[rl*cos(dr)*cos(a),-rl*sin(dr),rl*cos(dr)*sin(a)],rr*.8,AL,.7,{rm:.008});}
+      K.rod([0,-.015/k,0],[0,.015/k,0],.01,BLK,.3,{rm:.03});K.rod([0,gy,0],[0,-.01/k,0],L*.014,POLE,.5);K.path([[.02/k,-.02/k,.01/k],[.03/k,gy*.6,.01/k],[.03/k,gy+.007/k,.02/k],[.06/k,gy+.007/k,rl*.5]],.003,BLK,.4,{rm:.0075});
+      K.dim([0,0,0],[0,L,0],[-.14,0,0],f58?'5/8-wave vertical':'Quarter-wave vertical',L);K.tag([rl*cos(dr)*.6*cos(PI/4),-rl*sin(dr)*.6,rl*cos(dr)*.6*sin(PI/4)],'4 radials',f58?'typical':rl);K.tag([0,0,0],'Feed point','coax center');K.tag([.03/k,gy*.6,.01/k],'Coax to radio','');K.ref(sz,-rl*.5,rl*.45);}});};}
+/* these now open on the antenna itself */
+for(const id of ['dipole','patch','dra','phasedarray'])FLAT3.delete(id);NO3.delete('patch');
+/* callouts: a column each side of the part, joined by leaders that never cross */
+const CALL={fs:n=>n?[9.5,10]:[10.5,11.5],
+  lines:(c,n)=>[c.n,...(n?[c.a,c.b]:[[c.a,c.b].filter(Boolean).join(' · ')])].filter(Boolean),
+  font:(i,n,F,B)=>`${i?600:500} ${CALL.fs(n)[i?1:0]}px ${i?F:B}`,
+  fam(el){const s=getComputedStyle(el);return [s.getPropertyValue('--f-mono')||'monospace',s.getPropertyValue('--f-body')||'sans-serif'];},
+  width(c,s,n,el){const [F,B]=CALL.fam(el);let w=0;for(const q of s.C)CALL.lines(q,n).forEach((t,i)=>{c.font=CALL.font(i,n,F,B);w=max(w,c.measureText(t).width);});return ceil(w);},
+  layout(A,w,h,cw,rh,row){ /* A: anchors [x,y]; returns the slot for each. Left takes the left half, so the two sides cannot cross. */
+    const o=A.map((p,i)=>i).sort((a,b)=>A[a][0]-A[b][0]||A[a][1]-A[b][1]),out=[],mid=ceil(o.length/2);let nl=o.filter(i=>A[i][0]<w/2).length;nl=min(o.length,clamp(nl,mid-1,mid+1));if(row){const q=floor((h-2)/rh);nl=clamp(nl,o.length-q,q);}
+    for(const [sd,g] of [[-1,o.slice(0,nl)],[1,o.slice(nl)]]){g.sort((a,b)=>A[a][1]-A[b][1]);const x=sd<0?cw+12:w-cw-12,top=rh*.5+(row?1:8),bot=h-(row?1:34)-rh*.5,Y=g.map(i=>clamp(A[i][1],top,bot));
+      for(let i=1;i<Y.length;i++)Y[i]=max(Y[i],Y[i-1]+rh);const ov=Y.length?Y[Y.length-1]-bot:0;if(ov>0){Y[Y.length-1]=bot;for(let i=Y.length-2;i>=0;i--)Y[i]=min(Y[i],Y[i+1]-rh);}
+      const X=(p,a,q,b)=>{const c=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]),P=[x,a],Q=[x,b];return c(P,p,Q)*c(P,p,q)<0&&c(Q,q,P)*c(Q,q,p)<0;};
+      for(let k=0,ch=1;ch&&k<60;k++){ch=0;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)if(X(A[g[i]],Y[i],A[g[j]],Y[j])){[g[i],g[j]]=[g[j],g[i]];ch=1;}}
+      g.forEach((i,k)=>out[i]={x,y:Y[k],sd});}
+    return out;},
+  /* narrow: rows above and below instead of columns, the same layout turned on its side */
+  max:(w,cw)=>2*max(1,min(4,floor((w-6)/(cw+8)))),
+  draw(c,s,cam,w,h,n,cw,el){const [F,B]=CALL.fam(el),Cs=s.C.slice(0,n?CALL.max(w,cw):16),A=Cs.map(q=>cam.pr(q.p)),rh=n?40:36,S=n?CALL.layout(A.map(p=>[p[1],p[0]]),h-38,w,42,cw+8,1).map(p=>({x:p.y,y:p.x,sd:p.sd})):CALL.layout(A,w,h,cw,rh);CALL.last={A,S,w,h,cw,n};
+    c.lineJoin='round';Cs.forEach((q,i)=>{const a=A[i],p=S[i];if(a[2]<=0)return;for(const [st,lw] of [[TH.out+'b0',3],[TH.soft,1]]){c.strokeStyle=st;c.lineWidth=lw;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(a[0],a[1]);c.stroke();}
+      c.fillStyle=TH.mark;c.strokeStyle=TH.out;c.lineWidth=1.5;c.beginPath();c.arc(a[0],a[1],3,0,TAU);c.fill();c.stroke();});
+    Cs.forEach((q,i)=>{const p=S[i],L=CALL.lines(q,n),lh=n?12:14;let y=n?(p.sd<0?p.y-6-(L.length-1)*lh:p.y+12):p.y-(L.length-1)*lh/2+3.5;c.textAlign=n?'center':p.sd<0?'right':'left';L.forEach((t,j)=>{c.font=CALL.font(j,n,F,B);const x=n?p.x:p.x+p.sd*5;c.strokeStyle=TH.out+'d9';c.lineWidth=3.5;c.strokeText(t,x,y);c.fillStyle=j?TH.bright:TH.across;c.fillText(t,x,y);y+=lh;});});c.textAlign='left';}
+};
+
 /* ---- write a value back to the calculator ---- */
 function setIn3(st,id,x){const i=st.d.inputs.find(k=>k.id===id);if(!i||!isN(x)||id===st.solve)return;const fam=UNITS[i.unit];
   if(i.t==='sel'){let b=0;i.opts.forEach((o,k)=>{if(abs(o[1]-x)<abs(i.opts[b][1]-x))b=k;});st.els[id].value=String(b);update(st);return;}
@@ -3001,7 +3258,7 @@ class Stage3{
     STAGES.push(this);this.st=st;st.o3={};this.o={yaw:-.62,pitch:.42,zoom:1};this.rise=calm3.matches?1:0;this.vis=false;this.dirty=true;
     const flat=!!st.d.viz,sch=flat&&!FLAT3.has(st.d.id)&&!D3[st.d.id]&&!S3[st.d.id]&&!/chart\(/.test(String(st.d.viz));
     const e=this.el=document.createElement('figure');e.className='v3';e.hidden=true;
-    e.innerHTML=`<div class="v3-bar"><div class="v3-seg" role="group" aria-label="View">${(FLAT3.has(st.d.id)?[['2d','2D']]:[]).concat([['3d','3D'],['front','Front'],['top','Top']],flat&&!FLAT3.has(st.d.id)?[['2d',sch?'Drawing':'2D']]:[]).map(([k,t])=>`<button type="button" data-w="${k}" aria-pressed="false">${t}</button>`).join('')}</div><span class="v3-sp"></span>${st.d.id==='spectrum'?'<select class="v3-span" aria-label="Zoom"><option value="0">Full spectrum</option><option value="1">3 decades</option><option value="2">1 decade</option><option value="3">Close in</option></select>':''}<button type="button" data-a="hold" title="Keep this surface as a ghost, then change a value to compare">Hold</button><button type="button" data-a="spin" aria-pressed="false">Spin</button><button type="button" data-a="max">Expand</button></div><div class="v3-box"><canvas tabindex="0" role="img"></canvas><div class="v3-tip" hidden></div><div class="v3-name"></div></div><div class="v3-ax"></div>`;
+    e.innerHTML=`<div class="v3-bar"><div class="v3-seg" role="group" aria-label="View">${(FLAT3.has(st.d.id)?[['2d','2D']]:[]).concat([['3d','3D'],['front','Front'],['top','Top']],flat&&!FLAT3.has(st.d.id)?[['2d',sch||ANTS.has(st.d.id)?'Drawing':'2D']]:[]).map(([k,t])=>`<button type="button" data-w="${k}" aria-pressed="false">${t}</button>`).join('')}</div><span class="v3-sp"></span>${st.d.id==='spectrum'?'<select class="v3-span" aria-label="Zoom"><option value="0">Full spectrum</option><option value="1">3 decades</option><option value="2">1 decade</option><option value="3">Close in</option></select>':''}<button type="button" data-a="hold" title="Keep this surface as a ghost, then change a value to compare">Hold</button><button type="button" data-a="spin" aria-pressed="false">Spin</button><button type="button" data-a="max">Expand</button></div><div class="v3-box"><canvas tabindex="0" role="img"></canvas><div class="v3-tip" hidden></div><div class="v3-name"></div></div><div class="v3-ax"></div>`;
     st.viz?st.viz.before(e):st.slot.append(e);
     this.cv=e.querySelector('canvas');this.cx=this.cv.getContext('2d');this.tip=e.querySelector('.v3-tip');this.nm=e.querySelector('.v3-name');this.ax=e.querySelector('.v3-ax');
     this.view=sch||FLAT3.has(st.d.id)?'2d':'3d';this.wire();this.show();
@@ -3043,9 +3300,9 @@ class Stage3{
   make(){
     const st=this.st,d=st.d,v=st.v,r=st.r;if(!r||NO3.has(d.id))return null;
     const c=S3[d.id]&&this.st.o3.mode!=='x'?S3[d.id](v,r,st):null;
-    this.auto=this.choose(v,r);
+    this.auto=this.choose(v,r);this.sc=c;this.el.classList.toggle('ant',!!(c&&c.solid));
     this.menus(!!S3[d.id]);
-    if(c){this.key='c';let hm;if(!c.scene){c.y=this.yax(c);if(c.y)hm=this.aim(c);}if(!this.home||this.hk!==d.id+'c'){this.home=c.scene?{yaw:c.yaw,pitch:c.pitch}:hm||{yaw:-.62,pitch:.42};this.o={...this.home,zoom:1};this.hk=d.id+'c';}return c.scene||c.y?c:null;}
+    if(c){this.key='c';let hm;if(!c.scene){c.y=this.yax(c);if(c.y)hm=this.aim(c);}const hk=d.id+'c'+(c.part||'');if(!this.home||this.hk!==hk){if(c.part&&this.view!=='2d'){this.view='3d';this.show();}this.home=c.scene?{yaw:c.yaw,pitch:c.pitch}:hm||{yaw:-.62,pitch:.42};this.o={...this.home,zoom:1};this.hk=hk;}return c.scene||c.y?c:null;}
     if(!this.auto)return null;
     const [xi,zi,yo,o]=this.auto;
     const X=axis3(xi,v[xi.id],{...o,cat:d.cat},'x'),Z=axis3(zi,v[zi.id],{...o,cat:d.cat},'z');
@@ -3067,12 +3324,13 @@ class Stage3{
     return x&&z&&y&&x!==z?[x,z,y,o]:null;
   }
   menus(cust){
-    const u=this.st.o3,a=this.auto,m=cust&&u.mode!=='x',k=JSON.stringify([m,a&&a.slice(0,3).map(q=>q.id),this.I&&this.I.map(i=>i.id),this.Q&&this.Q.map(i=>i.id)]);if(k===this.mk)return;this.mk=k;
+    const u=this.st.o3,a=this.auto,m=cust&&u.mode!=='x',sc=this.sc,vs=m&&sc&&sc.vars,k=JSON.stringify([m,vs&&[sc.part,vs.length],a&&a.slice(0,3).map(q=>q.id),this.I&&this.I.map(i=>i.id),this.Q&&this.Q.map(i=>i.id)]);if(k===this.mk)return;this.mk=k;
     const S=(n,t,l,s)=>`<label><span>${t}</span><select data-m="${n}">${l.map(i=>`<option value="${i.id}"${i.id===s?' selected':''}>${strip3(i.label)}</option>`).join('')}</select></label>`;
-    let h=cust&&a?S('mode','Plot',[{id:'c',label:'Main view'},{id:'x',label:'Choose my own axes'}],m?'c':'x'):'';
+    let h=vs?S('part',sc.vlab||'Show',vs.map(q=>({id:q[0],label:q[1]})),sc.part):'';
+    if(cust&&a&&!(sc&&sc.noax))h+=S('mode','Plot',[{id:'c',label:m&&sc&&sc.solid||(!m&&ANTS.has(this.st.d.id))?'The antenna':'Main view'},{id:'x',label:'Choose my own axes'}],m?'c':'x');
     if(!m&&a)h+=S('x','Across',this.I,a[0].id)+S('z','Deep',this.I,a[1].id)+S('y','Height',this.Q,a[2].id);
     this.ax.innerHTML=h;this.ax.hidden=!h;
-    this.ax.querySelectorAll('select').forEach(s=>s.addEventListener('change',e=>{e.stopPropagation();const n=s.dataset.m;if(n==='x'&&s.value===a[1].id)u.z=a[0].id;if(n==='z'&&s.value===a[0].id)u.x=a[1].id;if(n!=='mode'){u.x=u.x||a[0].id;u.z=u.z||a[1].id;u.y=u.y||a[2].id;}u[n]=s.value;this.held=null;this.el.querySelector('[data-a=hold]').textContent='Hold';this.set();}));
+    this.ax.querySelectorAll('select').forEach(s=>s.addEventListener('change',e=>{e.stopPropagation();const n=s.dataset.m;if(n==='x'&&s.value===a[1].id)u.z=a[0].id;if(n==='z'&&s.value===a[0].id)u.x=a[1].id;if(n!=='mode'&&n!=='part'){u.x=u.x||a[0].id;u.z=u.z||a[1].id;u.y=u.y||a[2].id;}u[n]=s.value;this.held=null;this.el.querySelector('[data-a=hold]').textContent='Hold';this.set();}));
   }
   /* open from the side that shows most of the sheet */
   aim(s){
@@ -3134,14 +3392,14 @@ class Stage3{
       const hb=this.el.querySelector('[data-a=hold]');hb.hidden=!!s.scene;
     }
     if(SLOW.on)this.rise=1;if(this.rise<1){this.t0=this.t0||t;this.rise=min(1,(t-this.t0)/850);this.raf2=1;}
-    const e=1-pow(1-this.rise,3);
+    const e=s.solid?1:1-pow(1-this.rise,3);
     if(this.spin){this.o.yaw+=min(.05,(t-(this.lt||t))*.00035);}this.lt=t;
-    const nar=w<430,cam=this.cam=G3.camera(this.o,w,h,this.B,s.scene?[nar?34:62,nar?34:36,14]:[nar?50:74,nar?42:44,16]),c=this.cx;this.w=w;this.h=h;
+    const nar=w<(s.solid?520:430),cw=s.solid?CALL.width(this.cx,s,nar,this.el):0,cam=this.cam=G3.camera(this.o,w,h,s.solid&&s.pts.length?Object.assign([...this.B],{pts:s.pts}):this.B,s.solid?(nar?[16,84,36]:[cw+34,34,14]):s.scene?[nar?34:62,nar?34:36,14]:[nar?50:74,nar?42:44,16]),c=this.cx;this.w=w;this.h=h;
     c.setTransform(1,0,0,1,0,0);const g=c.createRadialGradient(W*.5,Hh*.42,0,W*.5,Hh*.5,W*.75);g.addColorStop(0,TH.in);g.addColorStop(1,TH.out);c.fillStyle=g;c.fillRect(0,0,W,Hh);
     const parts=[];
     if(!s.scene){parts.push([this.scaf,0]);const E=cam.eye;parts.push([this.walls[E[2]>0?0:1],0],[this.walls[E[0]>0?2:3],0]);}
     parts.push([this.mesh,1]);G3.draw(c,parts,cam,W,Hh,e);
-    c.setTransform(dpr,0,0,dpr,0,0);this.text(c,s,cam,w,h,e,nar);if(this.chain&&!fresh)slow3(t-this.lp);this.lp=t;this.chain=this.rise<1||this.spin;
+    c.setTransform(dpr,0,0,dpr,0,0);s.solid?CALL.draw(c,s,cam,w,h,nar,cw,this.el):this.text(c,s,cam,w,h,e,nar);if(this.chain&&!fresh)slow3(t-this.lp);this.lp=t;this.chain=this.rise<1||this.spin;
     if(this.rise<1||this.spin)this.need();
   }
   text(c,s,cam,w,h,e,nar){
